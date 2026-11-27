@@ -87,6 +87,7 @@ let page = await openPage(context);
 const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
 check(/default-src 'none'/.test(csp) && /connect-src 'none'/.test(csp) && !/unsafe/.test(csp), 'the policy is default-src none, connect-src none, with nothing unsafe');
 check(await page.$eval('#downloadBtn', (n) => n.disabled), 'the download button is off before any file is loaded');
+check(await page.$eval('#filledTemplateBtn', (n) => n.hidden), 'the filled template is not offered before the MAP files are loaded');
 check(/never uploaded|stay on this device/.test(await text(page, '#step1')), 'the upload panel states the privacy promise');
 
 await page.setInputFiles('#mapInput', csvNames.map(sample));
@@ -98,6 +99,10 @@ check(await text(page, '#statStudents') === '11', '11 students with MAP results'
 const rowsUsed = await page.$$eval('#mapFilesTable tbody tr td:nth-child(3)', (cells) => cells.map((c) => Number(c.textContent)));
 check(rowsUsed.every((n) => n > 0), 'every file shows how many rows were used');
 
+const filled = await saveDownload(page, '#filledTemplateBtn', 'filled.xlsx');
+const filledRows = sheetRows(fs.readFileSync(filled.file));
+check(filled.suggested === 'Internal_Grades_To_Complete.xlsx' && filledRows.length === 11 && filledRows.every((r) => r.student_id && r.student_name && r.grade && r.class && r.english_mark === null),
+  'the grades template downloads with the 11 students filled in and the marks empty');
 await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
 await page.waitForSelector('[data-count="T2"]');
 check(await page.inputValue('#f_school_name') === 'Sample Campus', 'school name prefilled from the MAP files');

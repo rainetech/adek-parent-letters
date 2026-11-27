@@ -63,7 +63,7 @@
         <div>
           <p class="eyebrow">Step 2</p>
           <h2 id="step2Title">Upload internal grades</h2>
-          <p class="step-help">One Excel or CSV file with a row per student: student ID, name, grade, class and the school mark for English, mathematics and science.</p>
+          <p class="step-help">One Excel or CSV file with a row per student: student ID, name, grade, class and the school mark for English, mathematics and science. Once your MAP files are loaded, you can download the template with every student's ID, name, grade and class already filled in, so you only type the marks.</p>
         </div>
       </div>
       <label class="file-label" id="gradesDrop">
@@ -75,6 +75,7 @@
         <input id="gradesInput" type="file" accept=".xlsx,.xls,.csv">
       </label>
       <div class="btn-row">
+        <button class="btn" id="filledTemplateBtn" type="button" hidden>Download template with your students filled in</button>
         <button class="btn small ghost" id="templateBtn" type="button">Download blank template</button>
         <button class="btn small ghost" id="sampleGradesBtn" type="button">Download sample grades</button>
       </div>

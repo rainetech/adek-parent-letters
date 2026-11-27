@@ -27,6 +27,21 @@ export function readRows(XLSX, bytes) {
 }
 
 /**
+ * The blank internal grades template with one row per student already filled in, so the school only types the marks.
+ * students: [{ student_id, student_name, grade, class }]. Values go under the template's own headings.
+ * Returns a Uint8Array holding the .xlsx file.
+ */
+export function fillGradesTemplate(XLSX, templateBytes, students) {
+  const workbook = XLSX.read(templateBytes, { type: 'array' });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const headings = XLSX.utils.sheet_to_json(sheet, { header: 1 })[0] || [];
+  const grid = students.map((s) => headings.map((h) => (s[h] === undefined || s[h] === '' ? null : s[h])));
+  XLSX.utils.sheet_add_aoa(sheet, grid, { origin: 'A2' });
+  sheet['!cols'] = headings.map((h) => ({ wch: h === 'student_name' ? 30 : Math.max(12, String(h).length + 2) }));
+  return new Uint8Array(XLSX.write(workbook, { type: 'array', bookType: 'xlsx', compression: true }));
+}
+
+/**
  * Write a workbook. sheets: [{ name, columns: [string], rows: [object keyed by column], widths?: { column: characters } }]
  * Returns a Uint8Array holding the .xlsx file.
  */

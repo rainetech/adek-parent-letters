@@ -24,7 +24,9 @@ This repository is public. It must never hold real student data. The sample file
    subject, and export as CSV. These are optional. With them, the site drafts the wording about strengths and
    skills to develop from each student's instructional areas.
 3. One internal grades file from the school, as .xlsx or .csv, with these columns: `student_id`, `student_name`,
-   `grade`, `class`, `english_mark`, `mathematics_mark`, `science_mark`. The site offers a blank template.
+   `grade`, `class`, `english_mark`, `mathematics_mark`, `science_mark`. The site offers a blank template. Once the
+   MAP files are loaded it also offers the template with every student's ID, name, grade and class filled in, so
+   the school only types the marks.
    Student IDs must match the IDs in NWEA.
 
 These are the same ASG and Class Profile files the teacher MAP dashboard reads.

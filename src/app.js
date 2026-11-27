@@ -4,8 +4,8 @@
 
 import { readNweaFiles } from './nwea.js';
 import { prepare } from './prepare.js';
-import { readRows, writeWorkbook } from './excel.js';
-import { buildDownload, letterLabel, wordingSheet, zipName } from './letters.js';
+import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
+import { buildDownload, gradesRoster, letterLabel, wordingSheet, zipName } from './letters.js';
 
 const ASSETS = globalThis.__ADEK_ASSETS__;
 const RULES = ASSETS.rules;
@@ -230,6 +230,7 @@ function renderGrades() {
   } else {
     setStatus('gradesStatus', `${state.grades.name} read. ${plural(state.grades.rows.length, 'row', 'rows')}.`, 'good');
   }
+  $('filledTemplateBtn').hidden = !(state.nwea && state.nwea.students.length);
   $('clearWordingBtn').hidden = !state.wording;
   if (!state.wording) setStatus('wordingStatus', 'No teacher wording file added.');
   else setStatus('wordingStatus', `${state.wording.name} read. ${plural(state.wording.rows.length, 'row', 'rows')}. Teacher wording replaces the drafts.`, 'good');
@@ -483,6 +484,10 @@ function start() {
   $('clearMapBtn').addEventListener('click', () => { state.mapFiles = []; recompute(); });
   $('clearWordingBtn').addEventListener('click', () => { state.wording = null; recompute(); });
   $('templateBtn').addEventListener('click', () => saveFile(bytesFromBase64(ASSETS.gradesTemplate), 'Internal_Grades_Template.xlsx', XLSX_TYPE));
+  $('filledTemplateBtn').addEventListener('click', () => {
+    if (!state.nwea) return;
+    saveFile(fillGradesTemplate(libs.XLSX, bytesFromBase64(ASSETS.gradesTemplate), gradesRoster(state.nwea)), 'Internal_Grades_To_Complete.xlsx', XLSX_TYPE);
+  });
   $('sampleGradesBtn').addEventListener('click', () => saveFile(bytesFromBase64(ASSETS.sample.grades), 'Sample_Internal_Grades.xlsx', XLSX_TYPE));
   $('wordingBtn').addEventListener('click', () => {
     if (state.result) saveFile(writeWorkbook(libs.XLSX, [wordingSheet(state.result)]), 'Teacher_Wording.xlsx', XLSX_TYPE);

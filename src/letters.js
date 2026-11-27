@@ -3,6 +3,7 @@
 // The Word, zip and Excel libraries are passed in. Nothing here is tied to the page.
 
 import { writeWorkbook } from './excel.js';
+import { parseGrade } from './routing.js';
 
 const TEMPLATE_NAME = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4' };
 const SCHOOL_DOCS = ['1A', '1B', '1C', 'FAQ'];
@@ -32,6 +33,17 @@ export function statusLabel(student) {
 
 export function zipName(school) {
   return `ADEK_Letters_${safeName(school.school_name, 'School')}_${safeName(school.assessment_window, 'Window')}.zip`;
+}
+
+/**
+ * The students found in the MAP files, as rows for the internal grades template: ID, name, grade and class.
+ * Sorted by grade, class and name so a school can type the marks class by class.
+ */
+export function gradesRoster(nwea) {
+  return nwea.students.map((s) => {
+    const grade = parseGrade(s.grade);
+    return { student_id: s.student_id, student_name: s.student_name, grade: grade === null ? s.grade : grade, class: s.class };
+  }).sort((a, b) => natural.compare(String(a.grade), String(b.grade)) || natural.compare(a.class, b.class) || natural.compare(a.student_name, b.student_name));
 }
 
 const gradeFolder = (s) => (s.grade === null || s.grade === undefined || s.grade === '' ? 'No grade' : `Grade ${s.grade}`);

@@ -6,8 +6,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
-import { readRows, writeWorkbook } from '../src/excel.js';
-import { buildDownload, planFiles, safeName, wordingSheet, zipName } from '../src/letters.js';
+import { fillGradesTemplate, readRows, writeWorkbook } from '../src/excel.js';
+import { buildDownload, gradesRoster, planFiles, safeName, wordingSheet, zipName } from '../src/letters.js';
 
 const require = createRequire(import.meta.url);
 const XLSX = require('xlsx');
@@ -131,4 +131,27 @@ test('with ASG files only, wording is missing and the wording file leaves those 
   assert.equal(asgOnly.counts.missing_teacher_wording, 7);
   assert.equal(asgOnly.counts.wording_drafted, 0);
   assert.ok(wordingSheet(asgOnly).rows.every((r) => r.strengths === ''));
+});
+
+test('the grades template can be filled with the students from the MAP files', () => {
+  const nwea = readNweaFiles(csvFiles);
+  const template = new Uint8Array(readFileSync(here('../data/Internal_Grades_Template.xlsx')));
+  const filled = fillGradesTemplate(XLSX, template, gradesRoster(nwea));
+  const rows = readRows(XLSX, filled);
+  assert.equal(rows.length, 11);
+  assert.deepEqual(Object.keys(rows[0]), ['student_id', 'student_name', 'grade', 'class', 'english_mark', 'mathematics_mark', 'science_mark']);
+  assert.deepEqual(rows.find((r) => r.student_id === 'A02'), { student_id: 'A02', student_name: 'Sample Student B', grade: 7, class: '7A', english_mark: null, mathematics_mark: null, science_mark: null });
+  assert.deepEqual(rows.map((r) => r.grade), [...rows.map((r) => r.grade)].sort((a, b) => a - b));
+  assert.equal(XLSX.read(filled).SheetNames.length, XLSX.read(template).SheetNames.length); // the instructions sheet is kept
+  // With the marks typed in, it routes like any other grades file.
+  rows.forEach((r) => { const f = fixture.find((x) => x.student_id === r.student_id); Object.assign(r, { english_mark: f.english_mark, mathematics_mark: f.mathematics_mark, science_mark: f.science_mark }); });
+  const routed = prepare(school, nwea, rows, [], rules);
+  assert.deepEqual([routed.counts.T2, routed.counts.T3, routed.counts.T4, routed.counts.held], [2, 2, 3, 3]);
+  assert.deepEqual(routed.missing_columns, []);
+});
+
+test('a student ID that looks like a number stays text in the filled template', () => {
+  const template = new Uint8Array(readFileSync(here('../data/Internal_Grades_Template.xlsx')));
+  const rows = readRows(XLSX, fillGradesTemplate(XLSX, template, [{ student_id: '00123', student_name: 'Sample Student', grade: 4, class: '4A' }]));
+  assert.equal(rows[0].student_id, '00123');
 });
