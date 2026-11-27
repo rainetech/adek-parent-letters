@@ -1,0 +1,162 @@
+// Turns the result of prepare() into the files a school downloads: the letters, the class print packs,
+// the all-family documents, the letter log and the teacher wording file.
+// The Word, zip and Excel libraries are passed in. Nothing here is tied to the page.
+
+import { writeWorkbook } from './excel.js';
+
+const TEMPLATE_NAME = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4' };
+const SCHOOL_DOCS = ['1A', '1B', '1C', 'FAQ'];
+const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+/** Letters, digits, spaces, hyphens and underscores only. Never empty. */
+export function safeName(value, fallback = 'Unnamed') {
+  const out = String(value === null || value === undefined ? '' : value)
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{M}\p{N} _-]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
+    .trim();
+  return out || fallback;
+}
+
+export function letterLabel(student) {
+  if (student.status === 'letter') return TEMPLATE_NAME[student.template];
+  if (student.status === 'no_map') return 'Template 1B only';
+  return '';
+}
+
+export function statusLabel(student) {
+  return { letter: 'Letter', no_map: 'Template 1B only', held: 'Held for review', skipped: 'Skipped' }[student.status] || student.status;
+}
+
+export function zipName(school) {
+  return `ADEK_Letters_${safeName(school.school_name, 'School')}_${safeName(school.assessment_window, 'Window')}.zip`;
+}
+
+const gradeFolder = (s) => (s.grade === null || s.grade === undefined || s.grade === '' ? 'No grade' : `Grade ${s.grade}`);
+const classFolder = (s) => safeName(s.class, 'No class');
+
+/** Render one Word template. A tag with no value is a bug in the data, so it throws instead of printing "undefined". */
+export function renderDocx(libs, templateBytes, data) {
+  const doc = new libs.Docxtemplater(new libs.PizZip(templateBytes), {
+    delimiters: { start: '{{', end: '}}' },
+    paragraphLoop: true,
+    linebreaks: true,
+    nullGetter(part) { throw new Error(`No value for {{${part.value}}}`); },
+  });
+  doc.render(data);
+  return doc.getZip().generate({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+/**
+ * List every Word file in the download, without rendering anything.
+ * Returns [{ path, template, kind: 'school' | 'pack' | 'single', letters }]
+ */
+export function planFiles(result, rules) {
+  const jobs = [];
+  for (const id of SCHOOL_DOCS) {
+    jobs.push({ path: `1_All_families/${rules.templates[id].file}`, template: id, kind: 'school', letters: null });
+  }
+  const withLetter = result.students.filter((s) => s.status === 'letter');
+  const groups = new Map();
+  for (const s of withLetter) {
+    const key = `${gradeFolder(s)}\u0000${classFolder(s)}\u0000${s.template}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  }
+  const keys = [...groups.keys()].sort((a, b) => natural.compare(a, b));
+  for (const key of keys) {
+    const [grade, cls, template] = key.split('\u0000');
+    const members = groups.get(key).slice().sort((a, b) => natural.compare(a.student_name, b.student_name));
+    jobs.push({
+      path: `2_Print_packs/${grade}/${cls}_${TEMPLATE_NAME[template].replace(' ', '_')}.docx`,
+      template, kind: 'pack', letters: members.map((s) => s.data),
+    });
+  }
+  const used = new Set();
+  const singles = withLetter.slice().sort((a, b) => natural.compare(gradeFolder(a), gradeFolder(b))
+    || natural.compare(classFolder(a), classFolder(b)) || natural.compare(a.student_name, b.student_name));
+  for (const s of singles) {
+    const stem = `3_Individual_letters/${gradeFolder(s)}/${classFolder(s)}/${safeName(s.student_id, 'No ID')}_${safeName(s.student_name, 'No name')}_${s.template}`;
+    let path = `${stem}.docx`;
+    for (let n = 2; used.has(path.toLowerCase()); n += 1) path = `${stem} ${n}.docx`;
+    used.add(path.toLowerCase());
+    jobs.push({ path, template: s.template, kind: 'single', letters: [s.data] });
+  }
+  return jobs;
+}
+
+const slug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const OUTCOME_TEXT = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4', REVIEW: 'Review' };
+const RECORD_COLUMNS = ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meeting_attendees', 'plan_agreed', 'next_review_date', 'notes'];
+
+/** Letter_Log.xlsx: one row per student, then empty columns for the school to complete as its record. */
+export function letterLog(result, rules) {
+  const outcomeColumns = rules.subjects.map((s) => `${slug(s.label)}_outcome`);
+  const columns = ['student_id', 'student_name', 'grade', 'class', 'status', 'letter', 'focus_subject', ...outcomeColumns,
+    'meeting_required', 'meeting_due_by', 'hold_reason', 'wording_source', ...RECORD_COLUMNS];
+  const rows = result.students.map((s) => {
+    const row = {
+      student_id: s.student_id, student_name: s.student_name, grade: s.grade === null ? '' : s.grade, class: s.class,
+      status: statusLabel(s), letter: letterLabel(s), focus_subject: s.data ? s.data.focus_subject : '',
+      meeting_required: s.meeting_required ? 'Yes' : 'No', meeting_due_by: s.meeting_due_by,
+      hold_reason: s.hold_reason, wording_source: s.wording_source || '',
+    };
+    rules.subjects.forEach((sub, i) => { row[outcomeColumns[i]] = OUTCOME_TEXT[s.outcomes[sub.key]] || 'Not tested'; });
+    return row;
+  });
+  const widths = { student_name: 28, focus_subject: 24, hold_reason: 60, meeting_due_by: 18, letter: 18, status: 18, meeting_attendees: 24, notes: 30 };
+  return { name: 'Letter log', columns, rows, widths };
+}
+
+/** Teacher_Wording.xlsx: the drafts for every student who gets a letter. Fields with no draft are left blank. */
+export function wordingSheet(result) {
+  const columns = ['student_id', 'student_name', 'class', 'letter', 'focus_subject', 'strengths', 'skills_to_develop', 'learning_goals'];
+  const rows = result.students.filter((s) => s.status === 'letter').map((s) => {
+    const row = { student_id: s.student_id, student_name: s.student_name, class: s.class, letter: letterLabel(s), focus_subject: s.data.focus_subject };
+    for (const f of ['strengths', 'skills_to_develop', 'learning_goals']) row[f] = s.missing_teacher_fields.includes(f) ? '' : s.data[f];
+    return row;
+  });
+  const widths = { student_name: 28, focus_subject: 24, strengths: 70, skills_to_develop: 70, learning_goals: 70 };
+  return { name: 'Teacher wording', columns, rows, widths };
+}
+
+/**
+ * Build the whole download.
+ * options: {
+ *   result, rules      from prepare() and data/letter_rules.json
+ *   templates          { 'Template_2_On_Track.docx': Uint8Array, ... }
+ *   libs               { PizZip, Docxtemplater, XLSX }
+ *   output             'blob' in the browser, 'uint8array' in Node
+ *   onProgress(done, total, path)   optional
+ *   pause()            optional async function, called now and then so the page can stay responsive
+ * }
+ * Returns { name, file, counts: { school, pack, single } }
+ */
+export async function buildDownload({ result, rules, templates, libs, output = 'uint8array', onProgress, pause }) {
+  const jobs = planFiles(result, rules);
+  const zip = new libs.PizZip();
+  const counts = { school: 0, pack: 0, single: 0 };
+  const total = jobs.length + 1;
+  let last = Date.now();
+  for (let i = 0; i < jobs.length; i += 1) {
+    const job = jobs[i];
+    const bytes = templates[rules.templates[job.template].file];
+    if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
+    const data = job.letters ? { ...result.school, letters: job.letters } : result.school;
+    // The Word files are already compressed, so the outer zip only stores them.
+    zip.file(job.path, renderDocx(libs, bytes, data), { binary: true, compression: 'STORE' });
+    counts[job.kind] += 1;
+    if (pause && Date.now() - last > 40) {
+      if (onProgress) onProgress(i + 1, total, job.path);
+      await pause();
+      last = Date.now();
+    }
+  }
+  zip.file('Letter_Log.xlsx', writeWorkbook(libs.XLSX, [letterLog(result, rules)]), { binary: true, compression: 'STORE' });
+  if (onProgress) onProgress(total, total, 'Letter_Log.xlsx');
+  if (pause) await pause();
+  const mimeType = 'application/zip';
+  return { name: zipName(result.school), file: zip.generate({ type: output, compression: 'STORE', mimeType }), counts };
+}

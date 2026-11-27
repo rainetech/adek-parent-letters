@@ -1,0 +1,18 @@
+{
+  "name": "adek-parent-letters",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build/build.mjs",
+    "check": "node build/check-site.mjs"
+  },
+  "devDependencies": {
+    "docxtemplater": "3.71.1",
+    "esbuild": "0.28.2",
+    "pizzip": "3.3.0",
+    "playwright": "1.65.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

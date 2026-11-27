@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="%%CSP%%">
+  <meta name="referrer" content="no-referrer">
+  <title>ADEK Parent Letters</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232454a6'/%3E%3Cpath d='M9 7h10l4 4v14H9z' fill='%23ffffff'/%3E%3Cpath d='M12 14h8M12 18h8M12 22h5' stroke='%232454a6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f5f7fb">
+  <style>%%CSS%%</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="brand-panel">
+      <p class="eyebrow">NWEA MAP Growth and school marks</p>
+      <h1>ADEK Parent Letters</h1>
+      <p class="lede">Upload the MAP Growth exports you already have and your internal grades. Download every parent letter for the school, ready to check and send.</p>
+      <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span>Private by design. Your files are read in this browser and never uploaded. This page makes no network requests, so it also works offline.</p>
+    </header>
+
+    <noscript><p class="notice bad">This page needs JavaScript to read your files and build the letters.</p></noscript>
+
+    <section class="step" id="step1" aria-labelledby="step1Title">
+      <div class="step-head">
+        <span class="step-number" aria-hidden="true">1</span>
+        <div>
+          <p class="eyebrow">Step 1</p>
+          <h2 id="step1Title">Upload MAP files</h2>
+          <p class="step-help">Add your Achievement Status and Growth (ASG) exports and your Class Profile exports, all at once. These are the same CSV files you use for the teacher MAP dashboard.</p>
+        </div>
+      </div>
+      <label class="file-label" id="mapDrop">
+        <span class="file-label-icon" aria-hidden="true">&#8682;</span>
+        <span class="file-label-text">
+          <strong>Choose or drop your MAP CSV files</strong>
+          <small>Click to browse, or drag files here. You can mix ASG and Class Profile files and add more later.</small>
+        </span>
+        <input id="mapInput" type="file" accept=".csv,text/csv" multiple>
+      </label>
+      <div class="btn-row">
+        <button class="btn ghost" id="sampleBtn" type="button">Try with sample data</button>
+        <button class="btn small ghost" id="clearMapBtn" type="button" hidden>Remove all MAP files</button>
+      </div>
+      <div class="mini-stats" id="mapStats" hidden>
+        <div class="mini-stat"><span class="label">Window</span><span class="value" id="statWindow"></span></div>
+        <div class="mini-stat"><span class="label">Students</span><span class="value" id="statStudents"></span></div>
+        <div class="mini-stat"><span class="label">Files</span><span class="value" id="statFiles"></span></div>
+      </div>
+      <div class="table-scroll" id="mapFilesWrap" hidden>
+        <table class="data-table" id="mapFilesTable">
+          <thead><tr><th>File</th><th>Recognised as</th><th class="num">Rows used</th><th><span class="sr-only">Remove</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="status-line" id="mapStatus" role="status" aria-live="polite">Waiting for MAP files.</div>
+      <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span>Student names and results stay on this device. Nothing is sent anywhere and nothing about students is saved.</p>
+    </section>
+
+    <section class="step" id="step2" aria-labelledby="step2Title">
+      <div class="step-head">
+        <span class="step-number" aria-hidden="true">2</span>
+        <div>
+          <p class="eyebrow">Step 2</p>
+          <h2 id="step2Title">Upload internal grades</h2>
+          <p class="step-help">One Excel or CSV file with a row per student: student ID, name, grade, class and the school mark for English, mathematics and science.</p>
+        </div>
+      </div>
+      <label class="file-label" id="gradesDrop">
+        <span class="file-label-icon" aria-hidden="true">&#8682;</span>
+        <span class="file-label-text">
+          <strong>Choose or drop your internal grades file</strong>
+          <small>One .xlsx or .csv file. The first sheet is used.</small>
+        </span>
+        <input id="gradesInput" type="file" accept=".xlsx,.xls,.csv">
+      </label>
+      <div class="btn-row">
+        <button class="btn small ghost" id="templateBtn" type="button">Download blank template</button>
+        <button class="btn small ghost" id="sampleGradesBtn" type="button">Download sample grades</button>
+      </div>
+      <div class="status-line" id="gradesStatus" role="status" aria-live="polite">Waiting for the internal grades file.</div>
+
+      <div class="sub-block">
+        <h3>Teacher wording (optional)</h3>
+        <p class="step-help">If teachers have edited the Teacher_Wording.xlsx file from step 3, add it here. Their wording replaces the drafts.</p>
+        <label class="file-label slim" id="wordingDrop">
+          <span class="file-label-text">
+            <strong>Choose or drop Teacher_Wording.xlsx</strong>
+          </span>
+          <input id="wordingInput" type="file" accept=".xlsx,.xls,.csv">
+        </label>
+        <div class="btn-row">
+          <button class="btn small ghost" id="clearWordingBtn" type="button" hidden>Remove teacher wording</button>
+        </div>
+        <div class="status-line" id="wordingStatus" role="status" aria-live="polite">No teacher wording file added.</div>
+      </div>
+    </section>
+
+    <section class="step" id="step3" aria-labelledby="step3Title">
+      <div class="step-head">
+        <span class="step-number" aria-hidden="true">3</span>
+        <div>
+          <p class="eyebrow">Step 3</p>
+          <h2 id="step3Title">School details and check</h2>
+          <p class="step-help">These details are printed on every letter. They are remembered on this device for next time. Student data is never saved.</p>
+        </div>
+      </div>
+
+      <form class="school-form" id="schoolForm" autocomplete="off" novalidate>
+        <label>School name<input id="f_school_name" name="school_name" type="text" maxlength="160"></label>
+        <label>Principal name<input id="f_principal_name" name="principal_name" type="text" maxlength="160"></label>
+        <label>Contact name and title<input id="f_contact_name_title" name="contact_name_title" type="text" maxlength="160" placeholder="For example: Ms Sample, Head of Middle School"></label>
+        <label>Contact details<input id="f_contact_details" name="contact_details" type="text" maxlength="200" placeholder="Email address or phone number"></label>
+        <label>Letter date<input id="f_letter_date" name="letter_date" type="date"></label>
+        <label>Assessment window<input id="f_assessment_window" name="assessment_window" type="text" maxlength="60" placeholder="For example: Fall 2026"></label>
+      </form>
+      <p class="notice warn" id="formNotice" hidden></p>
+
+      <p class="notice" id="checkWaiting">Add the MAP files and the internal grades file to see the check.</p>
+      <p class="notice bad" id="columnsNotice" hidden></p>
+
+      <div id="checkBody" hidden>
+        <div class="count-grid" id="countGrid"></div>
+
+        <details class="panel-list" id="warningsBox" hidden>
+          <summary id="warningsSummary"></summary>
+          <ul id="warningsList"></ul>
+        </details>
+
+        <div class="two-col">
+          <div class="list-card" id="noGradesCard">
+            <h3 id="noGradesTitle">Tested, but not in the grades file</h3>
+            <p class="step-help">These students have MAP results and no row in the internal grades file. They are held until their marks are added.</p>
+            <ul id="noGradesList"></ul>
+          </div>
+          <div class="list-card" id="noMapCard">
+            <h3 id="noMapTitle">In the grades file, with no MAP result</h3>
+            <p class="step-help">These students have no MAP Growth result in this window. In Grades 3 to 9 they get Template 1B only.</p>
+            <ul id="noMapList"></ul>
+          </div>
+        </div>
+
+        <div class="list-card" id="heldCard" hidden>
+          <h3 id="heldTitle">Held for review</h3>
+          <p class="step-help">No letter is made for these students. Fix the data, then upload the files again.</p>
+          <div class="table-scroll">
+            <table class="data-table" id="heldTable">
+              <thead><tr><th>Student</th><th>ID</th><th>Grade</th><th>Class</th><th>Reason</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="list-card" id="wordingCard">
+          <h3>Wording for teachers to check</h3>
+          <p class="step-help" id="wordingHelp"></p>
+          <div class="btn-row">
+            <button class="btn" id="wordingBtn" type="button">Download Teacher_Wording.xlsx</button>
+          </div>
+        </div>
+
+        <div class="list-card">
+          <h3>Students</h3>
+          <div class="filters">
+            <label>Letter
+              <select id="filterLetter">
+                <option value="">All</option>
+                <option value="T2">Template 2</option>
+                <option value="T3">Template 3</option>
+                <option value="T4">Template 4</option>
+                <option value="no_map">Template 1B only</option>
+                <option value="held">Held for review</option>
+                <option value="skipped">Skipped</option>
+              </select>
+            </label>
+            <label>Grade
+              <select id="filterGrade"><option value="">All</option></select>
+            </label>
+            <span class="filter-count" id="filterCount" role="status" aria-live="polite"></span>
+          </div>
+          <div class="table-scroll tall">
+            <table class="data-table" id="studentsTable">
+              <thead><tr><th>Student</th><th>Grade</th><th>Class</th><th>Letter</th><th>Focus subject</th><th>Meeting due by</th><th>Wording</th><th>Notes</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <button class="btn small ghost" id="showAllBtn" type="button" hidden></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step4" aria-labelledby="step4Title">
+      <div class="step-head">
+        <span class="step-number" aria-hidden="true">4</span>
+        <div>
+          <p class="eyebrow">Step 4</p>
+          <h2 id="step4Title">Download</h2>
+          <p class="step-help">One zip file with the letters for all families, a print pack for each class, a letter for each student and a log for your records. The zip is built on this device.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary large" id="downloadBtn" type="button" disabled>Download all letters</button>
+        <span class="download-name" id="downloadName"></span>
+      </div>
+      <progress id="buildProgress" max="100" value="0" hidden></progress>
+      <div class="status-line" id="downloadStatus" role="status" aria-live="polite">Finish steps 1 to 3 first.</div>
+      <ul class="zip-tree" aria-label="What is in the zip file">
+        <li><code>1_All_families</code> Template 1A, 1B and 1C and the Parent FAQ, with your school details filled in</li>
+        <li><code>2_Print_packs</code> one Word file per class per template, with a new page for each letter</li>
+        <li><code>3_Individual_letters</code> one Word file per student, in folders by grade and class</li>
+        <li><code>Letter_Log.xlsx</code> one row per student, with empty columns for your ADEK record</li>
+      </ul>
+    </section>
+
+    <footer class="site-foot">
+      <p>Letters are Word files, so you can check and edit them before they go out. Students held for review and students outside Grades 3 to 9 get no individual letter.</p>
+    </footer>
+  </div>
+  <script>%%JS%%</script>
+</body>
+</html>

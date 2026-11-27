@@ -1,0 +1,110 @@
+[
+  {
+    "student_id": "A01",
+    "student_name": "Sample Student A",
+    "grade": 7,
+    "class": "7A",
+    "english_mark": 88,
+    "mathematics_mark": 91,
+    "science_mark": 84
+  },
+  {
+    "student_id": "A02",
+    "student_name": "Sample Student B",
+    "grade": 7,
+    "class": "7A",
+    "english_mark": 90,
+    "mathematics_mark": 86,
+    "science_mark": 82
+  },
+  {
+    "student_id": "A03",
+    "student_name": "Sample Student C",
+    "grade": 8,
+    "class": "8B",
+    "english_mark": 62,
+    "mathematics_mark": 58,
+    "science_mark": 70
+  },
+  {
+    "student_id": "A04",
+    "student_name": "Sample Student D",
+    "grade": 6,
+    "class": "6A",
+    "english_mark": 85,
+    "mathematics_mark": 72,
+    "science_mark": 88
+  },
+  {
+    "student_id": "A05",
+    "student_name": "Sample Student E",
+    "grade": 9,
+    "class": "9A",
+    "english_mark": 80,
+    "mathematics_mark": 80,
+    "science_mark": 80
+  },
+  {
+    "student_id": "A06",
+    "student_name": "Sample Student F",
+    "grade": 5,
+    "class": "5C",
+    "english_mark": 70,
+    "mathematics_mark": 85,
+    "science_mark": 90
+  },
+  {
+    "student_id": "A07",
+    "student_name": "Sample Student G",
+    "grade": 4,
+    "class": "4A",
+    "english_mark": 92,
+    "mathematics_mark": 95,
+    "science_mark": 90
+  },
+  {
+    "student_id": "A08",
+    "student_name": "Sample Student H",
+    "grade": 3,
+    "class": "3B",
+    "english_mark": 84,
+    "mathematics_mark": null,
+    "science_mark": 81
+  },
+  {
+    "student_id": "A09",
+    "student_name": "Sample Student I",
+    "grade": 7,
+    "class": "7B",
+    "english_mark": 82,
+    "mathematics_mark": 83,
+    "science_mark": 85
+  },
+  {
+    "student_id": "A10",
+    "student_name": "Sample Student J",
+    "grade": 2,
+    "class": "2A",
+    "english_mark": 90,
+    "mathematics_mark": 90,
+    "science_mark": 90
+  },
+  {
+    "student_id": "A11",
+    "student_name": "Sample Student K",
+    "grade": 8,
+    "class": "8B",
+    "english_mark": 79,
+    "mathematics_mark": 80,
+    "science_mark": 80
+  },
+  {
+    "student_id": "A12",
+    "student_name": "Sample Student L",
+    "grade": 6,
+    "class": "6A",
+    "english_mark": 78,
+    "mathematics_mark": 60,
+    "science_mark": 75
+  }
+]

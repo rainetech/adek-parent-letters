@@ -1,0 +1,295 @@
+// Browser checks for the built page. Run with Playwright:
+//
+//   npm run build && npm run check
+//   TARGET=https://example.github.io/adek-parent-letters/ npm run check     (the live site)
+//   BROWSER=webkit npm run check                                            (Safari's engine)
+//   PW_CHANNEL=chrome npm run check                                         (an installed Chrome instead of Playwright's)
+//   BIG=0 npm run check                                                     (leave out the 3,000 student run)
+//
+// What it holds the page to:
+//   - it loads with no script errors and no Content-Security-Policy violations, and the policy has connect-src 'none';
+//   - from the first load to the last download it makes no network request other than the page itself;
+//   - the six sample CSVs and the sample grades give Template 2: 2, Template 3: 2, Template 4: 3,
+//     Template 1B only: 1, held: 3, skipped: 1, wording drafted: 7, wording missing: 0;
+//   - the zip holds 7 individual letters, the class packs, the 4 all-family documents and a log with 12 rows,
+//     with no {{ and no "undefined" in any letter, and every letter in a pack on a new page;
+//   - the two ASG files alone still route everyone, with wording missing: 7;
+//   - a grades file with a missing column is named and stops the download;
+//   - school details are remembered, student data is never stored;
+//   - a student name that looks like HTML is shown as text;
+//   - the page fits a 1366 px wide laptop screen and contains no em dash;
+//   - a school of 3,000 students builds while the page keeps responding.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const PizZip = require('pizzip');
+const XLSX = require('xlsx');
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const rawTarget = process.env.TARGET || path.join(root, 'dist', 'index.html');
+const TARGET = /^https?:/.test(rawTarget) ? rawTarget : pathToFileURL(path.resolve(rawTarget)).href;
+const engine = process.env.BROWSER || 'chromium';
+const sample = (name) => path.join(root, 'sample', name);
+const csvNames = fs.readdirSync(path.join(root, 'sample')).filter((f) => f.endsWith('.csv')).sort();
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'adek-check-'));
+
+let failures = 0;
+function check(condition, message) {
+  if (condition) console.log(`  ok   ${message}`);
+  else { failures += 1; console.log(`  FAIL ${message}`); }
+}
+
+const browser = await playwright[engine].launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+const requests = [];
+const problems = [];
+
+async function openPage(context) {
+  const page = await context.newPage();
+  page.on('request', (r) => { if (!/^(data|blob):/.test(r.url())) requests.push(r.url()); });
+  page.on('pageerror', (e) => problems.push(`error: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+  await page.goto(TARGET);
+  await page.waitForSelector('#downloadBtn');
+  return page;
+}
+
+const counts = (page) => page.$$eval('[data-count]', (nodes) => Object.fromEntries(nodes.map((n) => [n.dataset.count, Number(n.querySelector('.value').textContent.replace(/,/g, ''))])));
+const text = (page, selector) => page.$eval(selector, (n) => n.textContent.trim());
+
+async function fillSchool(page) {
+  await page.fill('#f_principal_name', 'Principal Name');
+  await page.fill('#f_contact_name_title', 'Ms Sample, Head of Middle School');
+  await page.fill('#f_contact_details', 'sample.contact@example.com');
+  await page.fill('#f_letter_date', '2027-01-05');
+  await page.waitForFunction(() => !document.getElementById('downloadBtn').disabled);
+}
+
+async function saveDownload(page, selector, name) {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
+  const file = path.join(tmp, name);
+  await download.saveAs(file);
+  return { file, suggested: download.suggestedFilename() };
+}
+
+const docXml = (zip, name) => new PizZip(zip.file(name).asUint8Array()).file('word/document.xml').asText();
+const sheetRows = (bytes) => { const b = XLSX.read(bytes); return XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]], { defval: null }); };
+
+// ---------- 1. The samples, all six CSVs ----------
+console.log(`\n${engine}: ${TARGET}\n\nSample files`);
+const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
+let page = await openPage(context);
+
+const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
+check(/default-src 'none'/.test(csp) && /connect-src 'none'/.test(csp) && !/unsafe/.test(csp), 'the policy is default-src none, connect-src none, with nothing unsafe');
+check(await page.$eval('#downloadBtn', (n) => n.disabled), 'the download button is off before any file is loaded');
+check(/never uploaded|stay on this device/.test(await text(page, '#step1')), 'the upload panel states the privacy promise');
+
+await page.setInputFiles('#mapInput', csvNames.map(sample));
+await page.waitForFunction(() => document.querySelectorAll('#mapFilesTable tbody tr').length === 6);
+const kinds = await page.$$eval('#mapFilesTable tbody tr td:nth-child(2)', (cells) => cells.map((c) => c.textContent));
+check(kinds.filter((k) => k === 'ASG').length === 2 && kinds.filter((k) => k === 'Class Profile').length === 4, 'two ASG and four Class Profile files recognised');
+check(await text(page, '#statWindow') === 'Fall 2026', 'window found: Fall 2026');
+check(await text(page, '#statStudents') === '11', '11 students with MAP results');
+const rowsUsed = await page.$$eval('#mapFilesTable tbody tr td:nth-child(3)', (cells) => cells.map((c) => Number(c.textContent)));
+check(rowsUsed.every((n) => n > 0), 'every file shows how many rows were used');
+
+await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
+await page.waitForSelector('[data-count="T2"]');
+check(await page.inputValue('#f_school_name') === 'Sample Campus', 'school name prefilled from the MAP files');
+check(await page.inputValue('#f_assessment_window') === 'Fall 2026', 'assessment window prefilled');
+check(/^\d{4}-\d{2}-\d{2}$/.test(await page.inputValue('#f_letter_date')), 'letter date defaults to today');
+const c1 = await counts(page);
+const want = { T2: 2, T3: 2, T4: 3, no_map: 1, held: 3, skipped: 1, wording_drafted: 7, wording_missing: 0 };
+check(JSON.stringify(c1) === JSON.stringify(want), `counts are ${JSON.stringify(want)} (got ${JSON.stringify(c1)})`);
+check(await page.$eval('#downloadBtn', (n) => n.disabled) && !(await page.$eval('#formNotice', (n) => n.hidden)), 'blank school details are named and hold the download');
+await fillSchool(page);
+
+check(/: 0$/.test(await text(page, '#noGradesTitle')), 'tested but not in the grades file: 0');
+check(/: 1$/.test(await text(page, '#noMapTitle')) && /Sample Student E/.test(await text(page, '#noMapList')), 'in the grades file with no MAP result: Sample Student E');
+check((await page.$$('#heldTable tbody tr')).length === 3, 'three held students listed with a reason');
+check((await page.$$eval('#heldTable tbody tr td:last-child', (cells) => cells.every((c) => c.textContent.length > 10))), 'each held student has a reason');
+check((await page.$$('#studentsTable tbody tr')).length === 12, 'the student table has 12 rows');
+await page.selectOption('#filterLetter', 'T4');
+check((await page.$$('#studentsTable tbody tr')).length === 3, 'filter by letter: Template 4 shows 3');
+await page.selectOption('#filterGrade', '6');
+check((await page.$$('#studentsTable tbody tr')).length === 1, 'filter by letter and grade: Grade 6 Template 4 shows 1');
+await page.selectOption('#filterLetter', '');
+await page.selectOption('#filterGrade', '');
+check(await page.evaluate(() => [...document.querySelectorAll('[hidden]')].every((n) => getComputedStyle(n).display === 'none')), 'everything marked hidden is hidden');
+check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'no sideways scrolling at 1366 px wide');
+check(!(await page.evaluate(() => document.body.innerText)).includes(String.fromCharCode(0x2014)), 'no em dash anywhere on the page');
+
+const wording = await saveDownload(page, '#wordingBtn', 'Teacher_Wording.xlsx');
+const wordingRows = sheetRows(fs.readFileSync(wording.file));
+check(wording.suggested === 'Teacher_Wording.xlsx' && wordingRows.length === 7, 'Teacher_Wording.xlsx has 7 rows');
+check(JSON.stringify(Object.keys(wordingRows[0])) === JSON.stringify(['student_id', 'student_name', 'class', 'letter', 'focus_subject', 'strengths', 'skills_to_develop', 'learning_goals']), 'with the expected columns');
+check(wordingRows.every((r) => r.strengths), 'and a drafted strength for every student');
+
+const template = await saveDownload(page, '#templateBtn', 'template.xlsx');
+check(template.suggested === 'Internal_Grades_Template.xlsx' && fs.readFileSync(template.file).equals(fs.readFileSync(path.join(root, 'data', 'Internal_Grades_Template.xlsx'))), 'the blank grades template downloads unchanged');
+const sampleGrades = await saveDownload(page, '#sampleGradesBtn', 'sample.xlsx');
+check(sheetRows(fs.readFileSync(sampleGrades.file)).length === 12, 'the sample grades file downloads');
+
+const pack = await saveDownload(page, '#downloadBtn', 'letters.zip');
+check(pack.suggested === 'ADEK_Letters_Sample Campus_Fall 2026.zip', `zip is named ${pack.suggested}`);
+const zip = new PizZip(fs.readFileSync(pack.file));
+const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
+const singles = names.filter((n) => n.startsWith('3_Individual_letters/'));
+const packs = names.filter((n) => n.startsWith('2_Print_packs/'));
+check(singles.length === 7, '7 individual letters');
+check(names.filter((n) => n.startsWith('1_All_families/')).length === 4, '4 documents for all families');
+check(packs.length >= 5 && packs.includes('2_Print_packs/Grade 7/7A_Template_3.docx'), `${packs.length} class packs, one per class per template`);
+check(singles.includes('3_Individual_letters/Grade 7/7A/A02_Sample Student B_T3.docx'), 'individual letters sit in grade and class folders');
+check(names.every((n) => /^[\p{L}\p{N} _\-/.]+$/u.test(n)), 'every file name is safe');
+const log = sheetRows(zip.file('Letter_Log.xlsx').asUint8Array());
+check(log.length === 12, 'Letter_Log.xlsx has 12 rows');
+check(['sent_on', 'sent_by', 'channel', 'meeting_date', 'meeting_attendees', 'plan_agreed', 'next_review_date', 'notes'].every((k) => k in log[0] && log.every((r) => r[k] === null)), 'the log ends with empty columns for the school record');
+check(log.find((r) => r.student_id === 'A02').meeting_due_by === '19 January 2027', 'meeting due 14 days after the letter date');
+const docs = names.filter((n) => n.endsWith('.docx'));
+check(docs.every((n) => { const x = docXml(zip, n); return !x.includes('{{') && !x.includes('}}') && !x.includes('undefined'); }), `no {{ and no "undefined" in any of the ${docs.length} Word files`);
+const singleXml = docXml(zip, '3_Individual_letters/Grade 7/7A/A02_Sample Student B_T3.docx');
+// Each letter starts with one "page break before" paragraph, so a pack has exactly one per student in it.
+const packStarts = packs.map((n) => (docXml(zip, n).match(/<w:pageBreakBefore\/>/g) || []).length);
+const packSizes = packs.map((n) => {
+  const [, grade, file] = n.split('/');
+  const [cls, , num] = file.replace('.docx', '').split('_');
+  return log.filter((r) => `Grade ${r.grade}` === grade && r.class === cls && r.letter === `Template ${num}`).length;
+});
+check(JSON.stringify(packStarts) === JSON.stringify(packSizes) && packStarts.reduce((a, b) => a + b, 0) === 7, `each letter in a pack starts on a new page (letters per pack: ${packStarts.join(', ')})`);
+check((singleXml.match(/<w:pageBreakBefore\/>/g) || []).length === 1, 'an individual letter is one letter');
+check(singleXml.includes('Sample Student B') && singleXml.includes('Principal Name') && singleXml.includes('5 January 2027'), 'an individual letter carries the student, the principal and the date');
+check(docXml(zip, '1_All_families/Template_1B_Grades_3-9_MAP_Growth.docx').includes('Sample Campus'), 'the all-family letters carry the school name');
+
+const stored = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+check(stored.includes('Principal Name') && !/Sample Student|A0\d/.test(stored), 'school details are remembered, student data is not');
+
+// Teacher wording uploaded back replaces the drafts.
+wordingRows[0].strengths = 'Edited by the teacher for the check.';
+const editedFile = path.join(tmp, 'Teacher_Wording_edited.xlsx');
+const book = XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(wordingRows), 'Teacher wording');
+XLSX.writeFile(book, editedFile);
+await page.setInputFiles('#wordingInput', editedFile);
+await page.waitForFunction(() => /read\./.test(document.getElementById('wordingStatus').textContent));
+const again = new PizZip(fs.readFileSync((await saveDownload(page, '#downloadBtn', 'letters2.zip')).file));
+const editedName = Object.keys(again.files).find((n) => n.startsWith('3_') && n.includes(`/${wordingRows[0].student_id}_`));
+check(docXml(again, editedName).includes('Edited by the teacher for the check.'), 'teacher wording uploaded in step 2 replaces the draft');
+
+// ---------- 2. A new visit remembers the school, then ASG files only ----------
+console.log('\nASG files only');
+await page.close();
+page = await openPage(context);
+check(await page.inputValue('#f_principal_name') === 'Principal Name', 'a later visit remembers the school details');
+await page.setInputFiles('#mapInput', csvNames.filter((n) => n.startsWith('ASG')).map(sample));
+await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
+await page.waitForSelector('[data-count="T2"]');
+const c2 = await counts(page);
+const wantAsg = { ...want, wording_drafted: 0, wording_missing: 7 };
+check(JSON.stringify(c2) === JSON.stringify(wantAsg), `everyone is still routed, with wording missing: 7 (got ${JSON.stringify(c2)})`);
+await page.fill('#f_letter_date', '2027-01-05');
+const asgZip = new PizZip(fs.readFileSync((await saveDownload(page, '#downloadBtn', 'letters3.zip')).file));
+const asgSingle = Object.keys(asgZip.files).find((n) => n.startsWith('3_') && n.endsWith('.docx'));
+check(docXml(asgZip, asgSingle).includes('[Teacher to complete: strengths]'), 'letters carry a clear placeholder for the teacher');
+
+// ---------- 3. Bad input ----------
+console.log('\nBad input');
+const noMaths = path.join(tmp, 'grades_no_maths.csv');
+fs.writeFileSync(noMaths, 'student_id,student_name,grade,class,english_mark,science_mark\nA01,Sample Student A,7,7A,88,84\n');
+await page.setInputFiles('#gradesInput', noMaths);
+await page.waitForFunction(() => !document.getElementById('columnsNotice').hidden);
+check(/mathematics_mark/.test(await text(page, '#columnsNotice')) && !/english_mark|science_mark/.test(await text(page, '#columnsNotice')), 'a missing column is named exactly');
+check(await page.$eval('#downloadBtn', (n) => n.disabled) && await page.$eval('#checkBody', (n) => n.hidden), 'and the check and the download stop');
+
+const hostile = path.join(tmp, 'ASG_hostile.csv');
+fs.writeFileSync(hostile, 'TermTested,SchoolName,ClassName,Subject,Course,StudentID,StudentLastName,StudentFirstName,StudentGrade,TestDate,StartRIT,StartPercentile\n'
+  + 'Fall 2026-2027,Sample Campus,7A,Mathematics,Math K-12,Z99,<img src=x onerror=window.__hit=1>,<b>Bold</b>,7,9/22/26,220,50\n');
+const hostileGrades = path.join(tmp, 'grades_hostile.csv');
+fs.writeFileSync(hostileGrades, 'student_id,student_name,grade,class,english_mark,mathematics_mark,science_mark\nZ99,Hostile,7,"<script>window.__hit=1</script>",88,90,84\n');
+await page.click('#clearMapBtn');
+await page.setInputFiles('#mapInput', hostile);
+await page.setInputFiles('#gradesInput', hostileGrades);
+await page.waitForSelector('#studentsTable tbody tr td.name');
+check(await page.evaluate(() => !window.__hit && !document.querySelector('#step3 img, #step3 b, #step1 img')), 'a name that looks like HTML is shown as text, not run');
+check((await text(page, '#studentsTable tbody tr td.name')).includes('<'), 'and is shown as typed');
+
+const notCsv = path.join(tmp, 'report.pdf');
+fs.writeFileSync(notCsv, '%PDF-1.4 not a csv');
+await page.setInputFiles('#mapInput', notCsv);
+await page.waitForFunction(() => /not a CSV/.test(document.getElementById('mapStatus').textContent));
+check(true, 'a file that is not a CSV is refused with a clear message');
+const wrongCsv = path.join(tmp, 'other.csv');
+fs.writeFileSync(wrongCsv, 'a,b,c\n1,2,3\n');
+await page.setInputFiles('#mapInput', wrongCsv);
+await page.waitForFunction(() => /Not recognised/.test(document.getElementById('mapFilesTable').textContent));
+check(true, 'a CSV that is not a MAP export is shown as not recognised');
+
+// ---------- 4. A school of 3,000 students ----------
+if (process.env.BIG !== '0') {
+  console.log('\n3,000 students');
+  const N = 3000;
+  const subjects = [['Language Arts', 'Reading'], ['Language Arts', 'Language Usage'], ['Mathematics', 'Math K-12'], ['Science', 'Science K-12']];
+  const asg = ['TermTested,SchoolName,ClassName,Subject,Course,StudentID,StudentLastName,StudentFirstName,StudentGrade,TestDate,StartRIT,StartPercentile'];
+  const grades = ['student_id,student_name,grade,class,english_mark,mathematics_mark,science_mark'];
+  for (let i = 0; i < N; i += 1) {
+    const grade = 3 + (i % 7);
+    const cls = `${grade}${'ABCDEFGHIJKLMNO'[Math.floor(i / 7) % 15]}`;
+    const id = `S${String(i).padStart(5, '0')}`;
+    subjects.forEach(([subject, course], k) => asg.push(`Fall 2026-2027,Big Sample School,${cls},${subject},${course},${id},FAMILY ${i},STUDENT,${grade},9/22/26,${190 + ((i * 7 + k * 11) % 50)},${1 + ((i * 13 + k * 17) % 99)}`));
+    grades.push(`${id},Student Family ${i},${grade},${cls},${82 + (i % 15)},${60 + (i % 40)},${85 + (i % 10)}`);
+  }
+  const bigAsg = path.join(tmp, 'ASG_big.csv');
+  const bigGrades = path.join(tmp, 'grades_big.csv');
+  fs.writeFileSync(bigAsg, `${asg.join('\n')}\n`);
+  fs.writeFileSync(bigGrades, `${grades.join('\n')}\n`);
+  await page.close();
+  page = await openPage(context);
+  let started = Date.now();
+  await page.setInputFiles('#mapInput', bigAsg);
+  await page.setInputFiles('#gradesInput', bigGrades);
+  await page.waitForSelector('[data-count="T2"]');
+  await page.fill('#f_letter_date', '2027-01-05');
+  await page.waitForFunction(() => !document.getElementById('downloadBtn').disabled);
+  const c3 = await counts(page);
+  const letters = c3.T2 + c3.T3 + c3.T4;
+  check(await text(page, '#statStudents') === '3,000' && letters + c3.held === N, `3,000 students read and routed in ${((Date.now() - started) / 1000).toFixed(1)} s (${letters} letters, ${c3.held} held)`);
+  check((await page.$$('#studentsTable tbody tr')).length === 200, 'the table shows the first 200 and offers the rest');
+  // While the zip builds, a timer on the page records the longest stretch it could not run.
+  await page.evaluate(() => { window.__gap = 0; let last = performance.now(); window.__tick = setInterval(() => { const now = performance.now(); window.__gap = Math.max(window.__gap, now - last); last = now; }, 20); });
+  started = Date.now();
+  const [bigDownload] = await Promise.all([page.waitForEvent('download', { timeout: 300000 }), page.click('#downloadBtn')]);
+  const bigFile = path.join(tmp, 'big.zip');
+  await bigDownload.saveAs(bigFile);
+  const seconds = (Date.now() - started) / 1000;
+  const gap = await page.evaluate(() => { clearInterval(window.__tick); return window.__gap; });
+  const bigZip = new PizZip(fs.readFileSync(bigFile));
+  const bigSingles = Object.keys(bigZip.files).filter((n) => n.startsWith('3_') && n.endsWith('.docx')).length;
+  check(bigSingles === letters, `${bigSingles} individual letters built in ${seconds.toFixed(1)} s (${(fs.statSync(bigFile).size / 1048576).toFixed(0)} MB zip)`);
+  const bigLog = sheetRows(bigZip.file('Letter_Log.xlsx').asUint8Array());
+  check(bigLog.length === N, 'the log has 3,000 rows');
+  const bigPacks = Object.keys(bigZip.files).filter((n) => n.startsWith('2_') && n.endsWith('.docx'));
+  const wrong = bigPacks.filter((n) => {
+    const [, grade, file] = n.split('/');
+    const [cls, , num] = file.replace('.docx', '').split('_');
+    const size = bigLog.filter((r) => `Grade ${r.grade}` === grade && r.class === cls && r.letter === `Template ${num}`).length;
+    const xml = docXml(bigZip, n);
+    return size < 1 || (xml.match(/<w:pageBreakBefore\/>/g) || []).length !== size || xml.includes('{{') || xml.includes('undefined');
+  });
+  check(bigPacks.length > 100 && wrong.length === 0, `${bigPacks.length} class packs, each with one new page per student in it`);
+  check(gap < 2000, `the page kept responding: longest pause ${Math.round(gap)} ms`);
+}
+
+// ---------- 5. Across the whole run ----------
+console.log('\nWhole run');
+const outside = requests.filter((u) => u.split('#')[0] !== TARGET.split('#')[0]);
+check(outside.length === 0, `no network request other than the page itself (${requests.length} page loads${outside.length ? `, plus ${outside.slice(0, 3).join(', ')}` : ''})`);
+check(problems.length === 0, `no script errors or policy violations${problems.length ? `: ${problems.slice(0, 3).join(' | ')}` : ''}`);
+
+await browser.close();
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
+process.exit(failures ? 1 : 0);

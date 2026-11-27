@@ -1,0 +1,134 @@
+// Run with: node --test
+// Checks the site's own Excel code and the download it builds, using the same libraries the page ships.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { readNweaFiles } from '../src/nwea.js';
+import { prepare } from '../src/prepare.js';
+import { readRows, writeWorkbook } from '../src/excel.js';
+import { buildDownload, planFiles, safeName, wordingSheet, zipName } from '../src/letters.js';
+
+const require = createRequire(import.meta.url);
+const XLSX = require('xlsx');
+const PizZip = require('pizzip');
+const Docxtemplater = require('docxtemplater');
+const libs = { XLSX, PizZip, Docxtemplater };
+
+const here = (p) => new URL(p, import.meta.url);
+const rules = JSON.parse(readFileSync(here('../data/letter_rules.json')));
+const school = JSON.parse(readFileSync(here('./fixtures/school.json')));
+const fixture = JSON.parse(readFileSync(here('./fixtures/internal_grades.json')));
+const sampleDir = here('../sample/');
+const csvFiles = readdirSync(sampleDir).filter((f) => f.endsWith('.csv')).map((name) => ({ name, text: readFileSync(new URL(name, sampleDir), 'utf8') }));
+const templates = Object.fromEntries(Object.values(rules.templates).map((t) => [t.file, new Uint8Array(readFileSync(here(`../templates/${t.file}`)))]));
+const bytesOf = (text) => new TextEncoder().encode(text);
+
+test('sample/Internal_Grades.xlsx read with the site code gives the fixture rows', () => {
+  const rows = readRows(XLSX, new Uint8Array(readFileSync(here('../sample/Internal_Grades.xlsx'))));
+  assert.deepEqual(rows, fixture);
+});
+
+test('the blank grades template has the expected headings and no rows', () => {
+  const book = XLSX.read(readFileSync(here('../data/Internal_Grades_Template.xlsx')));
+  const headings = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1 })[0];
+  assert.deepEqual(headings, ['student_id', 'student_name', 'grade', 'class', 'english_mark', 'mathematics_mark', 'science_mark']);
+  assert.deepEqual(readRows(XLSX, new Uint8Array(readFileSync(here('../data/Internal_Grades_Template.xlsx')))), []);
+});
+
+test('a CSV grades file keeps student IDs as text', () => {
+  const rows = readRows(XLSX, bytesOf('﻿student_id,student_name,grade,class,english_mark,mathematics_mark,science_mark\n00123,"Student, Sample",7,7A,88,,84\n'));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].student_id, '00123');
+  assert.equal(rows[0].student_name, 'Student, Sample');
+  assert.equal(rows[0].mathematics_mark, null);
+});
+
+test('a workbook written by the site reads back the same', () => {
+  const rows = [{ student_id: 'A01', strengths: 'Reads widely.' }, { student_id: 'A02', strengths: '' }];
+  const back = readRows(XLSX, writeWorkbook(XLSX, [{ name: 'Teacher wording', columns: ['student_id', 'strengths'], rows }]));
+  assert.deepEqual(back, [{ student_id: 'A01', strengths: 'Reads widely.' }, { student_id: 'A02', strengths: null }]);
+});
+
+test('file names are made safe', () => {
+  assert.equal(safeName('  7/A: "Blue"  '), '7 A Blue');
+  assert.equal(safeName('../../etc'), 'etc');
+  assert.equal(safeName('O’Brien-Smith_2'), 'O Brien-Smith_2');
+  assert.equal(safeName('', 'No class'), 'No class');
+  assert.equal(zipName({ school_name: 'Sample Campus', assessment_window: 'Fall 2026' }), 'ADEK_Letters_Sample Campus_Fall 2026.zip');
+});
+
+const result = prepare(school, readNweaFiles(csvFiles), fixture, [], rules);
+
+test('the download from the samples has every file in the right place', async () => {
+  const jobs = planFiles(result, rules);
+  assert.equal(jobs.filter((j) => j.kind === 'school').length, 4);
+  assert.equal(jobs.filter((j) => j.kind === 'single').length, 7);
+  assert.equal(jobs.filter((j) => j.kind === 'pack').reduce((n, j) => n + j.letters.length, 0), 7);
+  assert.ok(jobs.some((j) => j.path === '2_Print_packs/Grade 7/7A_Template_3.docx'));
+  assert.ok(jobs.some((j) => j.path === '3_Individual_letters/Grade 7/7A/A02_Sample Student B_T3.docx'));
+  assert.ok(jobs.every((j) => /^[\p{L}\p{N} _\-/.]+$/u.test(j.path)));
+
+  const built = await buildDownload({ result, rules, templates, libs });
+  assert.equal(built.name, 'ADEK_Letters_Sample Campus_Fall 2026.zip');
+  const zip = new PizZip(built.file);
+  const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
+  assert.equal(names.filter((n) => n.startsWith('1_All_families/')).length, 4);
+  assert.equal(names.filter((n) => n.startsWith('3_Individual_letters/')).length, 7);
+  assert.equal(names.length, jobs.length + 1);
+
+  const log = readRows(XLSX, zip.file('Letter_Log.xlsx').asUint8Array());
+  assert.equal(log.length, 12);
+  assert.deepEqual(Object.keys(log[0]).slice(-8), ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meeting_attendees', 'plan_agreed', 'next_review_date', 'notes']);
+  assert.equal(log.find((r) => r.student_id === 'A02').letter, 'Template 3');
+  assert.equal(log.find((r) => r.student_id === 'A02').meeting_due_by, '19 January 2027');
+
+  // Every Word file: no tags left, no "undefined", and in a pack one page break before each letter after the first.
+  for (const job of jobs) {
+    const xml = new PizZip(zip.file(job.path).asUint8Array()).file('word/document.xml').asText();
+    assert.ok(!xml.includes('{{') && !xml.includes('}}'), `${job.path} still has a tag`);
+    assert.ok(!xml.includes('undefined'), `${job.path} says undefined`);
+    if (job.kind !== 'school') {
+      const breaks = (xml.match(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/g) || []).length;
+      const perLetter = breaks / job.letters.length;
+      assert.ok(Number.isInteger(perLetter) && perLetter >= 1, `${job.path}: ${breaks} page breaks for ${job.letters.length} letters`);
+    }
+  }
+});
+
+test('two students with the same ID and name still get two files', () => {
+  const twin = JSON.parse(JSON.stringify(result));
+  const first = twin.students.find((s) => s.status === 'letter');
+  twin.students.push(JSON.parse(JSON.stringify(first)));
+  const singles = planFiles(twin, rules).filter((j) => j.kind === 'single').map((j) => j.path);
+  assert.equal(new Set(singles).size, singles.length);
+});
+
+test('a student with no class goes in a No class folder', () => {
+  const copy = JSON.parse(JSON.stringify(result));
+  const s = copy.students.find((x) => x.student_id === 'A02');
+  s.class = '';
+  const paths = planFiles(copy, rules).map((j) => j.path);
+  assert.ok(paths.includes('2_Print_packs/Grade 7/No class_Template_3.docx'));
+  assert.ok(paths.includes('3_Individual_letters/Grade 7/No class/A02_Sample Student B_T3.docx'));
+});
+
+test('the wording file carries the drafts, and uploading it back makes them the teacher wording', () => {
+  const sheet = wordingSheet(result);
+  assert.equal(sheet.rows.length, 7);
+  assert.ok(sheet.rows.every((r) => r.strengths && !r.strengths.includes('[Teacher to complete')));
+  const edited = readRows(XLSX, writeWorkbook(XLSX, [sheet]));
+  edited.find((r) => r.student_id === 'A02').strengths = 'Edited by the teacher.';
+  const again = prepare(school, readNweaFiles(csvFiles), fixture, edited, rules);
+  const b = again.students.find((s) => s.student_id === 'A02');
+  assert.equal(b.data.strengths, 'Edited by the teacher.');
+  assert.equal(b.wording_source, 'teacher');
+  assert.equal(again.counts.missing_teacher_wording, 0);
+});
+
+test('with ASG files only, wording is missing and the wording file leaves those cells blank', () => {
+  const asgOnly = prepare(school, readNweaFiles(csvFiles.filter((f) => f.name.startsWith('ASG'))), fixture, [], rules);
+  assert.equal(asgOnly.counts.missing_teacher_wording, 7);
+  assert.equal(asgOnly.counts.wording_drafted, 0);
+  assert.ok(wordingSheet(asgOnly).rows.every((r) => r.strengths === ''));
+});

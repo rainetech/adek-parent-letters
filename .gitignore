@@ -1,0 +1,6 @@
+node_modules/
+dist/
+sample_output/
+.DS_Store
+*.pdf
+CLAUDE_CODE_PROMPT.md

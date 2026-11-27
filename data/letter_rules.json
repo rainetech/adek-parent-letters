@@ -1,0 +1,37 @@
+{
+  "_about": "Routing rules for the ADEK ECO/2026/015 parent letters (American curriculum schools). Source: ADEK Schools and Parents Communication Guide, Part 3. Entries marked school_decision are not set by ADEK.",
+  "version": "2026-11-27",
+  "eligible_grades": [3, 4, 5, 6, 7, 8, 9],
+  "map_expected_percentile": 41,
+  "school_mark_expected": 80,
+  "school_mark_expected_note": "school_decision: ADEK says school marks 'high' or 'below the expected level' without a number. 80 is the default; change it to match your own grading scale.",
+  "meeting_due_days": 14,
+  "percentile_bands": [
+    { "min": 81, "max": 99, "level": "High" },
+    { "min": 61, "max": 80, "level": "High average" },
+    { "min": 41, "max": 60, "level": "Average" },
+    { "min": 21, "max": 40, "level": "Low average" },
+    { "min": 1,  "max": 20, "level": "Low" }
+  ],
+  "subjects": [
+    { "key": "eng_read", "label": "English: Reading",        "prose": "English reading",        "pct_column": "map_reading_percentile",        "mark_column": "english_mark" },
+    { "key": "eng_lang", "label": "English: Language Usage", "prose": "English language usage", "pct_column": "map_language_usage_percentile", "mark_column": "english_mark" },
+    { "key": "math",     "label": "Mathematics",             "prose": "mathematics",            "pct_column": "map_mathematics_percentile",    "mark_column": "mathematics_mark" },
+    { "key": "sci",      "label": "Science",                 "prose": "science",                "pct_column": "map_science_percentile",        "mark_column": "science_mark" }
+  ],
+  "outcomes": [
+    { "mark_ok": true,  "map_ok": true,  "outcome": "T2",     "severity": 1 },
+    { "mark_ok": true,  "map_ok": false, "outcome": "T3",     "severity": 2 },
+    { "mark_ok": false, "map_ok": false, "outcome": "T4",     "severity": 3 },
+    { "mark_ok": false, "map_ok": true,  "outcome": "REVIEW", "severity": 0, "note": "school_decision: not covered by the ADEK guide. No letter fits, so the student is held for the school to review." }
+  ],
+  "templates": {
+    "1A":  { "file": "Template_1A_Grades_1-2_Literacy_Screening.docx", "per": "school" },
+    "1B":  { "file": "Template_1B_Grades_3-9_MAP_Growth.docx",         "per": "school" },
+    "1C":  { "file": "Template_1C_Grades_10-12_PSAT10_SAT.docx",       "per": "school" },
+    "FAQ": { "file": "Parent_FAQ_Attachment.docx",                     "per": "school" },
+    "T2":  { "file": "Template_2_On_Track.docx",            "per": "student", "meeting": false, "teacher_fields": ["strengths", "learning_goals"] },
+    "T3":  { "file": "Template_3_Different_Results.docx",   "per": "student", "meeting": true,  "teacher_fields": ["strengths", "skills_to_develop"] },
+    "T4":  { "file": "Template_4_Additional_Support.docx",  "per": "student", "meeting": true,  "teacher_fields": ["strengths", "skills_to_develop"] }
+  }
+}
