@@ -1,7 +1,9 @@
-// The home learning plan: a page after each Template 3 and Template 4 letter with things to try at home
-// in the subjects the letter is about. The activities, goal areas and rules come from the Family Plan in
-// the teacher MAP dashboard (data/home_activities.json), and the goal area is picked the same way the
-// dashboard picks it. Pure functions, no dependencies. Nothing here is tied to the page.
+// The home learning plan: pages after each Template 3 and Template 4 letter with, for each subject the letter
+// is about, things to try at home, a worked example and practice questions with answers.
+//   plan.sets      the Family Plan activities from the teacher MAP dashboard, by band and goal area
+//   plan.more      this site's own further activities, by the same keys (data/home_activities_more.json)
+//   plan.practice  the questions from the dashboard's practice booklets, by grade and goal area
+// The goal area is picked the same way the dashboard picks it. Pure functions, no dependencies.
 
 const SUBJECT_CODE = { eng_read: 'rd', eng_lang: 'lu', math: 'ma', sci: 'sc' };
 
@@ -38,30 +40,81 @@ export function pickFocusArea(areas, overall, gap) {
   return { balanced: false, name: weakest.area.name, code: weakest.area.code || null };
 }
 
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+/** The answer as the adult sees it: the right option first, then the reason, as the dashboard's booklets print it. */
+export function answerText(item) {
+  if (!item.options.length) return item.a;
+  const right = item.options[item.correct];
+  const lead = `${LETTERS[item.correct]}. ${right}`;
+  if (!item.a || item.a === right) return lead;
+  return `${lead}${/[.)!?]$/.test(right) ? ' ' : '. '}${item.a}`;
+}
+
+/**
+ * The practice questions for one subject: the grade's booklet section for the named goal area, or, when no
+ * area stands out, a few questions from every area (Reading keeps to one section, because its questions are
+ * about that section's texts: the weakest area, or the first section when there are no area scores).
+ */
+export function practiceFor(plan, code, grade, focusCode, weakestCode, perArea = 3) {
+  const sections = (plan.areas[code] || []).map((a) => ({ code: a.code, sec: plan.practice[`${code}.${grade}.${a.code}`] })).filter((x) => x.sec);
+  if (!sections.length) return null;
+  const one = (x) => ({ passages: x.sec.passages, items: x.sec.items, example: x.sec.example, reviewed: x.sec.reviewed });
+  const named = focusCode && sections.find((x) => x.code === focusCode);
+  if (named) return one(named);
+  if (code === 'rd') return one(sections.find((x) => x.code === weakestCode) || sections[0]);
+  const mixed = sections.flatMap((x) => x.sec.items.slice(0, perArea));
+  return { passages: [], items: mixed, example: null, reviewed: sections.every((x) => x.sec.reviewed) };
+}
+
 /**
  * One subject of the plan. subject: an entry of rules.subjects. nweaSubject: { rit, areas } from nwea.js, or
- * undefined. Returns the data the template needs, or null when there is no activity set for this grade.
+ * undefined. grade: the student's grade (3 to 9). Returns the data the template needs, or null when there is
+ * no activity set for this grade.
  */
-export function planSubject(plan, subject, nweaSubject, band) {
+export function planSubject(plan, subject, nweaSubject, grade) {
+  const band = gradeBand(grade);
   const code = SUBJECT_CODE[subject.key];
   const areas = nweaSubject ? nweaSubject.areas.map((a) => ({ ...a, code: areaCode(plan, code, a.name) })) : [];
   const focus = nweaSubject ? pickFocusArea(areas, nweaSubject.rit, plan.area_gap_rit) : null;
   const known = focus && !focus.balanced && focus.code ? (plan.areas[code] || []).find((a) => a.code === focus.code && a.bands.includes(band)) : null;
-  const set = plan.sets[`${code}.${band}.${known ? known.code : 'bal'}`];
+  const setKey = `${code}.${band}.${known ? known.code : 'bal'}`;
+  const set = band && plan.sets[setKey];
   if (!set) return null;
   let focus_note;
-  if (known) focus_note = `The area to work on first is ${known.label.charAt(0).toLowerCase()}${known.label.slice(1)}. These activities practise it.`;
-  else if (focus) focus_note = 'No single area stands out in the results, so these activities build all-round skills in this subject.';
-  else focus_note = 'These activities build all-round skills in this subject.';
+  if (known) focus_note = `The area to work on first is ${known.label.charAt(0).toLowerCase()}${known.label.slice(1)}. These activities and questions practise it.`;
+  else if (focus) focus_note = 'No single area stands out in the results, so these activities and questions build all-round skills in this subject.';
+  else focus_note = 'These activities and questions build all-round skills in this subject.';
+
+  const more = (plan.more && Array.isArray(plan.more[setKey]) && plan.more[setKey]) || [];
+  const activities = [...set.activities.map((a) => ({ ...a, further: '' })), ...more]
+    .map((a) => ({ title: /[.?!]$/.test(a.title) ? a.title : `${a.title}.`, text: a.text, further: a.further || '', has_further: Boolean(a.further) }));
+
+  const weakest = areas.filter((a) => a.code && Number.isFinite(a.rit)).sort((a, b) => a.rit - b.rit)[0];
+  const practice = practiceFor(plan, code, Number(grade), known ? known.code : null, weakest ? weakest.code : null);
+  const example = (practice && practice.example) || set.example;
+  const questions = practice ? practice.items.map((item, i) => ({
+    number: String(i + 1),
+    q: item.q,
+    options: item.options.map((text, j) => ({ letter: LETTERS[j], text })),
+    has_line: !item.options.length,
+  })) : [];
   return {
     subject_label: subject.label,
     focus_note,
-    activities: set.activities.map((a) => ({ title: a.title, text: a.text })),
-    example_question: set.example.question,
-    example_steps: set.example.steps.map((step) => ({ step })),
-    example_answer: set.example.answer,
+    activities,
+    example_question: example.question,
+    example_steps: example.steps.map((step) => ({ step })),
+    example_answer: example.answer,
+    has_practice: questions.length > 0,
+    practice_intro: questions.length
+      ? `${questions.length} questions at Grade ${Number(grade)} level for your child to work through, a few at a time. Let them read each one twice before answering. The answers follow, for you.`
+      : '',
+    passages: practice ? practice.passages.map((pa) => ({ title: pa.title, paragraphs: pa.paragraphs.map((text) => ({ text })) })) : [],
+    questions,
+    answers: practice ? practice.items.map((item, i) => ({ number: String(i + 1), answer: answerText(item) })) : [],
     area_code: known ? known.code : 'bal',
-    reviewed: set.reviewed,
+    reviewed: set.reviewed && (!practice || practice.reviewed),
   };
 }
 
@@ -82,14 +135,13 @@ export function attachHomePlans(result, nwea, rules, plan, enabled = true) {
     s.data.plan_subjects = [];
     s.home_plan = false;
     if (!enabled || (s.template !== 'T3' && s.template !== 'T4')) continue;
-    const band = gradeBand(s.grade);
-    if (!band) continue;
+    if (!gradeBand(s.grade)) continue;
     const mine = byId.get(key(s.student_id));
     const pct = (k) => (mine && mine.subjects[k] && Number.isFinite(mine.subjects[k].percentile) ? mine.subjects[k].percentile : 100);
     const subjects = rules.subjects.filter((sub) => s.outcomes[sub.key] === s.template).sort((a, b) => pct(a.key) - pct(b.key));
-    const parts = subjects.map((sub) => planSubject(plan, sub, mine && mine.subjects[sub.key], band)).filter(Boolean);
+    const parts = subjects.map((sub) => planSubject(plan, sub, mine && mine.subjects[sub.key], s.grade)).filter(Boolean);
     if (!parts.length) continue;
-    parts.forEach((p) => { if (!p.reviewed) unreviewed.add(`${p.subject_label}, ${band}, ${p.area_code}`); });
+    parts.forEach((p) => { if (!p.reviewed) unreviewed.add(`${p.subject_label}, ${gradeBand(s.grade)}, ${p.area_code}`); });
     s.data.has_plan = true;
     s.data.plan_subjects = parts.map(({ area_code, reviewed, ...rest }) => rest);
     s.home_plan = true;

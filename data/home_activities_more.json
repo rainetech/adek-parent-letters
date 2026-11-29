@@ -1,0 +1,870 @@
+{
+  "_about": "This site's own further home activities, three for each Family Plan set, by the same keys (subject.band.area). Each has a title, the text and a way to take it further. Edit here, then run npm test.",
+  "ma.35.alg": [
+    {
+      "title": "Make the target number",
+      "text": "Make 40 small cards from paper, four of each number from 1 to 10, and keep some paper for working. Shuffle, then turn over four cards and choose a target between 10 and 40. Each player tries to reach the target using three or four of the cards, each one once, with +, -, x and /. Write every attempt as a number sentence. For example, with 3, 5, 6 and 2 and a target of 28, one answer is 3 x 6 + 5 x 2 = 28. Ask your child which parts they worked out first and why the multiplying comes before the adding. Score a point for each correct sentence, and two if it uses all four cards.",
+      "further": "Allow brackets, so that (5 + 2) x (6 - 3) = 21 becomes possible. Ask your child to work out the same line without brackets (5 + 2 x 6 - 3 = 14) and explain why the answers differ."
+    },
+    {
+      "title": "Two savings jars",
+      "text": "Use two jars or cups and some buttons, each standing for AED 1. Your child saves AED 3 each day and an imaginary cousin saves AED 6 each day, both starting from zero. Each evening for a week, add the buttons and fill in a table: day 1 is 3 and 6, day 2 is 6 and 12, day 3 is 9 and 18. Ask your child to say each rule in words, then to look across each row: what do they notice about the cousin's total compared with theirs? It is always double. Plot each pair as a point, such as (3, 6), on squared paper with two labelled axes.",
+      "further": "Change the starting amounts: your child begins with AED 10 and adds 2 a day, while the cousin starts at 0 and adds 4. Ask on which day they will have the same amount (day 5, AED 20 each) and why."
+    },
+    {
+      "title": "Toothpick square chains",
+      "text": "You need about 40 toothpicks or cotton buds. Build one square (4 sticks), then a row of two joined squares (7 sticks), then a row of three (10 sticks). Record a table of squares and sticks. Ask your child what stays the same and what changes each time: every new square needs only 3 more sticks because it shares a side with the one before. Before building any more, ask them to predict the sticks needed for 5 squares (16) and for 10 squares (31). Listen for an explanation such as one stick to start, then 3 for every square, and let them build to check.",
+      "further": "Build a row of joined triangles instead (3, 5, 7 sticks) and ask your child to find the sticks for 20 triangles (41). Then invite them to invent a growing pattern of their own for you to crack."
+    }
+  ],
+  "ma.35.geo": [
+    {
+      "title": "Paper angle tester",
+      "text": "Draw round a plate on card and cut out the circle. Fold it in half, then in half again, then once more, and open it out: the creases split the full turn into 8 equal parts. Explain that a full turn is 360 degrees, so a half turn is 180, a quarter turn (a right angle) is 90 and one eighth is 45. Cut out a quarter and an eighth to use as testers. Hunt for angles at home: an open door, a pair of scissors, the lid of a box, the hands on a clock. Ask your child whether each angle is smaller than, equal to or bigger than 90 degrees, and to estimate it in degrees.",
+      "further": "Use a clock face: the hour marks are 360 / 12 = 30 degrees apart. Ask your child for the angle between the hands at 1 o'clock, 2 o'clock and 4 o'clock (30, 60 and 120 degrees), then check with the testers."
+    },
+    {
+      "title": "Same fence, different gardens",
+      "text": "Use 24 toothpicks as a fence, with each toothpick standing for 1 metre. Give your child ten minutes to make as many different rectangles as they can using the whole fence and only whole metres, drawing each one on squared paper. Record the length, width and area in a table: 1 by 11 gives 11 square metres, 2 by 10 gives 20, 3 by 9 gives 27, 4 by 8 gives 32, 5 by 7 gives 35 and 6 by 6 gives 36. Ask: the fence is the same length every time, so why does the space inside change? Which shape would give a camel the most room, and why?",
+      "further": "Turn it round: give your child an area of 36 square metres and ask for every rectangle with that area (1 by 36, 2 by 18, 3 by 12, 4 by 9, 6 by 6). Which one needs the longest fence?"
+    },
+    {
+      "title": "Read the labels",
+      "text": "In the kitchen or at the supermarket, look at the labels on packets and bottles together. Remind your child that 1 litre is 1,000 millilitres and 1 kilogram is 1,000 grams. Ask questions using what you find. A 1.5 litre bottle of water holds 1,500 millilitres, so how many 250 millilitre glasses does it fill? (6). A 2 kilogram bag of rice is 2,000 grams; if one family meal uses 400 grams, how many meals is that? (5). Which is heavier, a 750 gram tin or a half-kilo bag of flour? Ask your child to explain each conversion aloud before answering.",
+      "further": "Make a conversion table together for 1 to 5 litres, then plan drinks for a family gathering: if each of 12 guests has two 200 millilitre cups, how many litres do you need? (4.8 litres)."
+    }
+  ],
+  "ma.35.dat": [
+    {
+      "title": "Measure and plot the dates",
+      "text": "Take ten dates (the fruit) and a ruler. Your child measures each one to the nearest half centimetre and writes the results, for example 3, 3 1/2, 3 1/2, 4, 4, 4, 4, 4 1/2, 4 1/2 and 5 centimetres. Draw a number line from 3 to 5 marked in halves and put an X above it for each date. This is called a line plot. Ask: which length is most common? What is the difference between the longest and the shortest date? (2 cm). If the four 4 cm dates were laid end to end, how long would the row be? (16 cm). Then enjoy the dates.",
+      "further": "Measure ten dates of a different variety and draw a second line plot underneath, using the same scale. Ask your child to describe how the two sets differ and which variety is generally longer."
+    },
+    {
+      "title": "Car colour count",
+      "text": "For one week, on the same journey each day, your child counts the cars of four colours they see in five minutes: white, silver, black and red. Keep a tally on a card in the car. At the end of the week, add up the totals, for example white 45, silver 30, black 20 and red 5. Draw a bar graph where each square on the scale stands for 5 cars, so the white bar is 9 squares tall. Ask how many more white cars than black cars there were (25), how many cars were counted altogether (100), and why a scale of 5 works better here than a scale of 1.",
+      "further": "Make a picture graph of the same totals where one car symbol stands for 10 cars. Ask your child how to show 45 with this key (four and a half symbols) and which graph is easier to read."
+    },
+    {
+      "title": "Spot the graph trick",
+      "text": "Draw two bar graphs of the same made-up data: a date stall sold 12 boxes on Monday and 14 boxes on Tuesday. On the first graph, start the scale at 0, so the two bars look nearly the same height. On the second, start the scale at 10, so the Monday bar is 2 squares tall and the Tuesday bar is 4 squares tall. Ask your child: which graph makes Tuesday look twice as good? Did the stall really sell twice as many? Let them explain in their own words why the starting number on the scale matters, and which graph is fairer to the reader.",
+      "further": "Ask your child to draw one graph that tells the truth and one that tricks the reader, using data from home such as glasses of water drunk each day, then see whether you can spot the trick."
+    }
+  ],
+  "ma.35.num": [
+    {
+      "title": "Rectangle capture",
+      "text": "Mark out a 20 by 20 square on squared paper. Players take turns to roll two dice, for example 4 and 6, then draw a 4 by 6 rectangle anywhere inside the square without overlapping another one, and write 4 x 6 = 24 inside it. If there is no space for your rectangle, you miss that turn. When neither player can fit a rectangle, each player adds up the squares they have covered, and the higher total wins. As you play, ask: is a 4 by 6 rectangle the same area as a 6 by 4 one? How did you find 24 without counting every square?",
+      "further": "Roll one die and choose a second number from 11 to 15, then work out the area by splitting the bigger number, such as 13 x 4 = 10 x 4 + 3 x 4 = 52."
+    },
+    {
+      "title": "Fold a fraction wall",
+      "text": "Cut six strips of paper the same length: 24 cm works well. Leave the first strip whole and label it 1. Fold the second in half, the third into quarters and the fourth into eighths, then label each part (1/2, 1/4, 1/8). For the fifth and sixth strips, use a ruler to mark thirds (every 8 cm) and sixths (every 4 cm). Line the strips up under each other to make a wall. Ask your child to find fractions that cover the same length, such as 1/2, 2/4 and 4/8, or 1/3 and 2/6. Then ask which is bigger, 2/3 or 3/4, and how the wall shows it.",
+      "further": "Use the wall to add fractions: show that 1/4 + 1/8 = 3/8 and that 1/2 + 1/3 = 5/6 by lining pieces up. Ask your child to explain why you cannot simply add the bottom numbers."
+    },
+    {
+      "title": "Factor pair hunt",
+      "text": "Write a number such as 24 in the middle of a page. Set a gentle two-minute timer and ask your child to find every pair of whole numbers that multiply to make it: 1 x 24, 2 x 12, 3 x 8 and 4 x 6. Afterwards, check together and talk about how they knew they had found them all (once the pairs start to repeat, as with 6 x 4, you can stop). Try 36 next (five pairs, including 6 x 6), then 13. Ask why 13 has only one pair, and explain that numbers like this are called prime. Keep a list of the numbers you try.",
+      "further": "Ask your child to find all the prime numbers up to 50 by crossing out multiples on a 1 to 50 grid, then to find the number below 50 with the most factors (48, with ten)."
+    }
+  ],
+  "ma.35.bal": [
+    {
+      "title": "Corniche picnic plan",
+      "text": "Over a week, ask your child to plan a family picnic at the corniche for 6 people with a budget of AED 120. Write a simple price list together, for example juice cartons AED 3 each, a bag of khubz AED 4, a fruit tray AED 25 and a box of dates AED 30. They work out quantities and totals (6 juices cost AED 18, so that list comes to AED 77, leaving AED 43) and decide what to change if they go over. Add time: if you leave at 4:40 pm and the drive takes 25 minutes, when do you arrive? Finally, measure the picnic mat and find its area.",
+      "further": "Add fractions: if half of 12 sandwiches have cheese and a third have egg, what fraction are left for other fillings? Ask your child to show the answer, 1/6, with a drawing of the 12 sandwiches."
+    },
+    {
+      "title": "Roll for a question",
+      "text": "Before playing, write five questions for each number on a die and keep them in six small piles: 1 for adding and subtracting (345 + 278), 2 for multiplying and dividing (7 x 8, or 56 / 7), 3 for fractions (which is bigger, 3/5 or 1/2?), 4 for shapes (how many right angles does a square have?), 5 for measuring (how many centimetres are in 2.5 metres?) and 6 for patterns (what comes next: 4, 9, 14, 19?). Take turns to roll and answer a question from that pile. A correct answer with a clear explanation earns two counters. Ask your child to write some questions for you too.",
+      "further": "Notice which piles your child finds trickiest and add more cards there, such as 3/4 of 28 (21) or the perimeter of a 7 by 5 rectangle (24), so the practice goes where it helps most."
+    },
+    {
+      "title": "Magic square puzzle",
+      "text": "Draw a 3 by 3 grid and write the numbers 1 to 9 on small pieces of paper. The challenge is to place every number once so that each row, each column and both diagonals add up to 15. Give it ten calm minutes, and put the pieces somewhere safe if you need to come back later. If your child gets stuck, give one hint at a time: the number in the centre is 5; 9 does not go in a corner; the even numbers go in the corners. When they finish, ask them to check all eight lines aloud and to explain why 5 belongs in the middle.",
+      "further": "Ask your child to make a new magic square by adding 1 to every number, so it uses 2 to 10. What do the lines add up to now, and why? (18, because each line gains 3)."
+    }
+  ],
+  "ma.68.alg": [
+    {
+      "title": "The think-of-a-number trick",
+      "text": "Ask your child to think of a number and keep it secret. Tell them to double it, add 10, halve the result, then take away the number they first thought of. Announce that their answer is 5. Repeat with a different number, then ask them to explain why it always works. Show it with algebra, using n for the secret number: 2n, then 2n + 10, then n + 5, then 5. Ask your child to say what each line means in words and why halving 2n + 10 gives n + 5. Then invite them to invent their own trick and prove it with letters.",
+      "further": "Try a longer trick: think of a number, add 3, multiply by 4, take away 8, divide by 4, then take away the first number. Ask your child to predict the answer with algebra before trying it (it is always 1)."
+    },
+    {
+      "title": "Which club deal?",
+      "text": "Compare two made-up deals for a swimming or football club. Deal A: AED 60 to join, then AED 10 per session. Deal B: no joining fee, but AED 25 per session. Ask your child to write an expression for each (60 + 10s and 25s) and make a table for 1 to 6 sessions. At 4 sessions both cost AED 100. Then solve it with algebra: 60 + 10s = 25s, so 60 = 15s and s = 4. Ask: which deal is better for someone who goes twice? And for someone who goes ten times? Listen for reasons that use both the table and the equation.",
+      "further": "Ask your child to plot both deals on one graph and point to where the lines cross, then to write the inequality 60 + 10s < 25s, which shows when Deal A is cheaper (more than 4 sessions)."
+    },
+    {
+      "title": "Stack the cups",
+      "text": "You need eight or more identical plastic or paper cups and a ruler. Measure the height of one cup, then two stacked inside each other, then three, and so on, recording a table. For example, one cup might be 12 cm and each extra cup adds 1.5 cm. Ask your child to find the pattern and write a rule: height = 12 + 1.5 x (n - 1), which simplifies to 10.5 + 1.5n. Ask what the 1.5 and the 10.5 mean in the real stack. Then ask how many cups would reach 60 cm (33 cups), and check by solving 10.5 + 1.5n = 60.",
+      "further": "Stack a different type of cup and write its rule too. Ask your child to find whether the two stacks are ever the same height, using a table, a graph or an equation, and to explain how they know."
+    }
+  ],
+  "ma.68.geo": [
+    {
+      "title": "Unfold a box",
+      "text": "Take an empty cereal or tissue box and carefully open it out flat along its edges. This flat shape is called a net. Ask your child to count the faces (6), find the matching pairs and measure each rectangle. For a box 20 cm long, 7 cm deep and 30 cm tall, the faces are two of 20 x 7 = 140, two of 20 x 30 = 600 and two of 7 x 30 = 210 square cm, giving a surface area of 1,900 square cm. Ask why the gluing flaps are not counted, and how the matching pairs give a shortcut.",
+      "further": "Ask your child to design a net on card for a box that holds the same volume, 4,200 cubic cm, but uses less card. Compare the surface areas and talk about why a shape closer to a cube helps."
+    },
+    {
+      "title": "Tear the triangle",
+      "text": "Ask your child to draw any triangle on paper, as odd a shape as they like, and colour each corner differently. Tear off the three corners and fit them together with the points touching. They always make a straight line, which is 180 degrees. Try it again with a long, thin triangle. Then talk it through: if one angle is 90 degrees and another is 35, what is the third? (55). Draw two straight lines crossing and ask your child to explain why the opposite angles are equal, using the fact that angles on a straight line add up to 180 degrees.",
+      "further": "Tear the corners off a four-sided shape and see what they make (a full turn of 360 degrees). Ask your child to explain why by drawing one diagonal to split the shape into two triangles."
+    },
+    {
+      "title": "Patterns that move",
+      "text": "Visit a mosque, a mall or a heritage building and look closely at the geometric tile and window patterns, or study a patterned rug at home. Ask your child to find a shape that has been slid (a translation), flipped (a reflection) and turned (a rotation). For an eight-pointed star, count the lines of symmetry (8) and how many times it fits onto itself in one full turn (8). At home, draw a small L shape on squared paper and ask your child to translate it 3 squares right and 2 up, reflect it in a line, and rotate it 90 degrees about one corner.",
+      "further": "Draw axes on squared paper and give the L shape coordinates. Ask your child to predict the new coordinates after reflecting in the y-axis, where (3, 1) becomes (-3, 1), before drawing it to check."
+    }
+  ],
+  "ma.68.dat": [
+    {
+      "title": "Two-way table survey",
+      "text": "At a family gathering, ask about 20 people two questions: are you under 18, and do you prefer mango or dates? Record the answers in a two-way table with rows for children and adults and columns for mango and dates. For example, of 8 children, 6 prefer mango and 2 prefer dates; of 12 adults, 4 prefer mango and 8 prefer dates. Ask your child to work out the percentage for each group: 6 out of 8 children is 75 percent, but 4 out of 12 adults is about 33 percent. Ask: does age seem linked to choice? Are 20 people enough to be sure?",
+      "further": "Ask a second question, such as whether people prefer the beach or the desert, and make another two-way table. Ask your child which question shows a stronger link with age, explaining with percentages rather than totals."
+    },
+    {
+      "title": "Camel race with dice",
+      "text": "Draw a track with 11 lanes numbered 2 to 12, each 8 squares long, and use buttons as camels. Roll two dice, add them, and move the camel with that number forward one square. Before you start, ask your child to predict which camel will win and why. Play until one camel reaches the end. Afterwards, draw a 6 by 6 grid showing all 36 ways two dice can land, and count the ways to make each total: 7 has 6 ways, but 2 and 12 have only 1 each. Ask: why is there no camel 1? Why does 7 come up so often?",
+      "further": "Write the probability of each total as a fraction of 36, such as 6/36 for 7. Then change the game to the difference between the two dice (0 to 5) and ask your child to predict the winner before playing."
+    },
+    {
+      "title": "Estimate a book by sampling",
+      "text": "Choose a thick book with few pictures and ask your child: how many words are in the whole book? Counting every word would take far too long, so take a sample instead. Open five pages at random, count the words on each, and find the mean. For example, 248, 262, 255, 240 and 270 words add up to 1,275, giving a mean of 255. If the book has 180 pages, the estimate is 255 x 180 = 45,900 words. Talk about the choices: why pick pages at random rather than the first five? What would make the estimate more reliable?",
+      "further": "Take a second random sample of five pages and compare the two estimates. Ask your child how much they differ, and whether a sample of ten pages would give a more trustworthy answer, and why."
+    }
+  ],
+  "ma.68.num": [
+    {
+      "title": "Unit price detective",
+      "text": "At the supermarket, or with packets from your kitchen, compare the same product in different sizes. Ask your child to find the price of one unit so the comparison is fair. For example, a 1.5 litre bottle at AED 4.50 costs AED 3.00 per litre, while a 500 millilitre bottle at AED 1.75 costs AED 3.50 per litre. A 5 kg bag of rice at AED 32.50 is AED 6.50 per kg, and a 2 kg bag at AED 14 is AED 7 per kg. Ask: is the bigger pack always cheaper per unit? When might the smaller one still be the sensible choice?",
+      "further": "Ask your child what percentage is saved per kilogram on the rice: 50 fils out of AED 7 is about 7 percent. Then look for a product where the bigger size is not the better deal."
+    },
+    {
+      "title": "Fraction, decimal, percent match",
+      "text": "Make 24 small cards in 8 sets of three, each set showing the same amount in different ways: 1/4, 0.25 and 25%; 1/2, 0.5 and 50%; 3/5, 0.6 and 60%; 1/8, 0.125 and 12.5%; 7/10, 0.7 and 70%; 3/4, 0.75 and 75%; 1/5, 0.2 and 20%; 2/5, 0.4 and 40%. Shuffle them and lay them face down. Take turns to turn over three cards; if all three match, keep them and go again. Ask your child to say how they changed one form into another, for example dividing 3 by 5 to get 0.6.",
+      "further": "Add harder sets, such as 1/3, 0.333... and 33 1/3%, or 5/4, 1.25 and 125%. Talk with your child about why some decimals stop and others repeat forever."
+    },
+    {
+      "title": "When do they meet again?",
+      "text": "Write three short puzzles on a card and give your child fifteen calm minutes. First: two buses leave the station together at 6:00 am; one leaves every 12 minutes and the other every 18 minutes. When do they next leave together? (6:36 am, because 36 is the lowest common multiple.) Second: you have 24 dates and 36 dried apricots to pack into identical gift bags with nothing left over. What is the greatest number of bags? (12, each with 2 dates and 3 apricots.) Third: write 36 as a product of prime numbers (2 x 2 x 3 x 3). Ask your child to explain each method.",
+      "further": "Ask your child to make up a puzzle of their own for you, then to explain how listing the prime factors of two numbers helps find both the highest common factor and the lowest common multiple."
+    }
+  ],
+  "ma.68.bal": [
+    {
+      "title": "Desert camping plan",
+      "text": "Over a week, plan an imaginary two-day desert camping trip for 5 people, one part each evening. First, fuel: the round trip is 240 km and the car uses 8 litres per 100 km, so it needs 19.2 litres; at AED 3 per litre that is AED 57.60. Next, water: at 3 litres per person per day for 2 days, that is 30 litres, or 20 bottles of 1.5 litres. Then the tent: a 3 m by 4 m tent has a floor area of 12 square metres. Will 5 sleeping mats of 2 m by 0.6 m fit? Finally, let your child present the plan.",
+      "further": "Add a ratio task: if the family packs dates and nuts in the ratio 3 to 2 and needs 1.5 kg in total, how much of each? (900 g and 600 g). Then add 10 percent extra water for safety."
+    },
+    {
+      "title": "What's my number?",
+      "text": "Think of a whole number between -20 and 100. Your child may ask only yes or no questions, and must use maths words: is it prime? is it a multiple of 3? is it a square number? is it negative? is it greater than 50? Count the questions they need, then swap roles. Afterwards, talk about which questions were most useful. A question such as is it greater than 40 cuts the possibilities roughly in half, while is it 37 rarely helps. Ask your child to explain why a question about factors can rule out many numbers at once.",
+      "further": "Widen the range to numbers with one decimal place between 0 and 10, such as 2.5 or 7.3. Ask your child how many questions it should take if every question halves the possibilities (7, because 2^7 = 128)."
+    },
+    {
+      "title": "Four fours challenge",
+      "text": "Write the numbers 0 to 10 down the side of a page. The challenge is to make each one using exactly four 4s and any of +, -, x, / and brackets. Give two examples to start: 1 = 44 / 44 and 3 = (4 + 4 + 4) / 4. Work on it together for ten minutes, then come back to it on another day. Each time your child finds one, ask them to read it aloud in the right order of operations, for example 5 = (4 x 4 + 4) / 4, because 16 + 4 = 20 and 20 / 4 = 5. Keep the page on the fridge all week.",
+      "further": "Extend to 11 to 20, allowing square roots and powers, so that the square root of 4 can be used as 2. Ask your child which numbers seem hardest to make and why."
+    }
+  ],
+  "ma.911.alg": [
+    {
+      "title": "Doubling or a steady wage?",
+      "text": "Offer your child an imaginary choice for a 30-day job. Option A pays AED 100 every day. Option B pays 1 fils on day 1, 2 fils on day 2, 4 fils on day 3, doubling each day (100 fils make AED 1). Ask which they would choose before any calculating. Then build a table together: Option A pays AED 100 a day, while Option B pays 2^(n - 1) fils on day n. Day 15 pays 16,384 fils, or AED 163.84, the first day it beats Option A. Day 30 alone pays over AED 5.3 million. Ask: why does Option B start so small, then race ahead?",
+      "further": "Ask your child to write the running totals as functions, AED 100n for A and 2^n - 1 fils for B, then find the first day on which B's total passes A's (day 18)."
+    },
+    {
+      "title": "Biggest camel pen",
+      "text": "You have 40 metres of fencing to make a rectangular pen for a camel. Ask your child: if one side is x metres, why is the other side 20 - x? Then the area is A = x(20 - x). Make a table for x = 0, 2, 4 and so on up to 20: x = 4 gives 4 x 16 = 64, x = 6 gives 84 and x = 10 gives 100 square metres. Plot the points on squared paper and join them with a smooth curve, which is a parabola. Ask your child where the highest point is, what it means for the pen, and why the curve is symmetrical.",
+      "further": "Build the pen against a long wall instead, so only three sides need fencing: A = x(40 - 2x). Ask your child to find the best width by graphing or completing the square (10 m, giving 200 square metres)."
+    },
+    {
+      "title": "Product and sum game",
+      "text": "Each player secretly picks two whole numbers between -9 and 9 and announces only their sum and their product, for example sum 2 and product -15. The other player scores a point by finding the pair (5 and -3). Take turns. Once your child is quick at it, show the link to factorising: x^2 + 2x - 15 needs two numbers that add to 2 and multiply to -15, so it factorises as (x + 5)(x - 3). Ask them to expand the brackets to check. Mix in pairs of negatives, such as -4 and -6, which give sum -10 and product 24.",
+      "further": "Move on to expressions such as 2x^2 + 7x + 3. Your child finds two numbers that multiply to 6 and add to 7 (6 and 1), splits the middle term, and factorises it as (2x + 1)(x + 3)."
+    }
+  ],
+  "ma.911.geo": [
+    {
+      "title": "How steep is the ramp?",
+      "text": "Lean a flat board, tray or large book against a stack of books to make a ramp. Measure the rise (the height of the stack) and the run (the flat distance along the floor). For a rise of 30 cm and a run of 60 cm, the tangent of the angle is 30 / 60 = 0.5, and a calculator gives an angle of about 26.6 degrees. Ask your child to predict what happens to the angle if you double the rise, then measure and check (45 degrees). Ask them to find the sloping length with Pythagoras too, and then the sine and cosine.",
+      "further": "Explore a common guideline for wheelchair ramps: 1 cm of rise for every 12 cm of run. Ask your child to find that angle (about 4.8 degrees) and the run needed to rise 60 cm (7.2 m)."
+    },
+    {
+      "title": "Is it really a square?",
+      "text": "On squared paper, draw axes and plot A(1, 2), B(4, 6), C(8, 3) and D(5, -1), then join them in order. It looks like a tilted square, but ask your child to prove it rather than trust the picture. First, find each side length with Pythagoras or the distance formula: AB is the square root of 3^2 + 4^2, which is 5, and the other three sides are 5 too. Next, find the gradients: AB is 4/3 and BC is -3/4. Ask why multiplying them to get -1 shows a right angle. Listen for a clear chain of reasons.",
+      "further": "Ask your child to find the midpoint of each diagonal, AC and BD, and explain what it shows (both are (4.5, 2.5)). Then challenge them to plot a rhombus that is not a square and prove it."
+    },
+    {
+      "title": "One big or two small?",
+      "text": "Next time you see a menu with round flatbreads, pizzas or cakes in different sizes, use it for a geometry question, with no need to buy anything. Suppose a 30 cm one costs AED 45 and a 20 cm one costs AED 25. Is one large better value than two small? Ask your child to find the areas: the large has radius 15 cm, so pi x 15^2 is about 707 square cm, while two small ones are 2 x pi x 10^2, about 628 square cm. One large gives more food for less money. Ask why making the width 1.5 times bigger makes the area 2.25 times bigger.",
+      "further": "Ask your child to find the cost per square centimetre of each size, then the diameter a single round bread would need to match three 20 cm ones (about 34.6 cm)."
+    }
+  ],
+  "ma.911.dat": [
+    {
+      "title": "Which route is more reliable?",
+      "text": "Over two school weeks, time the school run each morning, using one route for five days and another for the next five. Suppose Route A takes 18, 20, 19, 21 and 22 minutes and Route B takes 12, 28, 15, 25 and 20 minutes. Both have a mean of 20 minutes, so ask your child: are the routes the same? Find the range (4 and 16), then the standard deviation: for A, the squared distances from the mean add up to 10, so divide by 5 and take the square root to get about 1.4 minutes; for B it is about 6.0. Which route would you trust for an important appointment?",
+      "further": "Ask your child to find the interquartile range for each route as well and decide which measure of spread tells the story best. Then predict, with reasons, how one very foggy morning might change each statistic."
+    },
+    {
+      "title": "Spot the made-up coin flips",
+      "text": "Leave the room while your child does one of two things: either flips a coin 50 times and writes down the real results as H and T, or invents a list of 50 that looks random. When you come back, try to tell which they did. The secret: real flips very often contain a run of five or more the same in a row, while invented lists tend to switch too often. Play several rounds, then share the secret and ask your child to find the longest run in each real list. Talk about why a run of five is less surprising than it seems.",
+      "further": "Ask your child to work out the probability that five particular flips in a row are all heads (1/32), then to count how many places a run of five could start in a list of 50 (46)."
+    },
+    {
+      "title": "Receipt box plot",
+      "text": "Take a long shopping receipt and pick 11 item prices. Suppose they are AED 2, 3, 4, 4, 5, 6, 7, 9, 12, 15 and 48. Ask your child to find the median (6), the lower quartile (4) and the upper quartile (12), so the interquartile range is 8. Draw a box plot above a number line from 0 to 50. Then check for outliers: anything above 12 + 1.5 x 8 = 24 counts as one, so the AED 48 item is an outlier. Compare the mean (about 10.45) with the median, and ask your child which better describes a typical item, and why.",
+      "further": "Make a second box plot from a different shop's receipt on the same scale. Ask your child to compare the two using the median and the interquartile range, in two or three full sentences."
+    }
+  ],
+  "ma.911.num": [
+    {
+      "title": "Losing value year by year",
+      "text": "In the car, talk about how a vehicle loses value over time. Suppose a car worth AED 80,000 loses 15 percent of its value each year. Ask your child to find the value after one year without a calculator: 10 percent is 8,000 and 5 percent is 4,000, so it loses 12,000 and is worth 68,000. Then show the shortcut of multiplying by 0.85 each year: 57,800 after two years and 49,130 after three. Ask: is losing 15 percent three times the same as losing 45 percent? It is not: the car has lost about 38.6 percent. Ask your child to explain why.",
+      "further": "Ask your child to write the value as V = 80,000 x 0.85^t and use a calculator to find the first full year when the car is worth less than half its starting price (year 5)."
+    },
+    {
+      "title": "Rational or irrational?",
+      "text": "Write these on separate cards: the square root of 49, the square root of 50, 0.75, 1/3, pi, 22/7, 3.14, the square root of 2 x the square root of 8, and -5. Ask your child to sort them into rational numbers (ones that can be written as a fraction of two integers) and irrational numbers, explaining each choice aloud. Listen for the tricky ones: 22/7 and 3.14 are rational, even though they are close to pi, and the square root of 2 x the square root of 8 is the square root of 16, which is 4. Ask: what happens when you add a rational and an irrational number?",
+      "further": "Ask your child to find two irrational numbers whose product is rational, such as the square root of 3 x the square root of 12 = 6, and two whose sum is rational, explaining why each works."
+    },
+    {
+      "title": "Fractional powers race",
+      "text": "Write ten expressions on a card: 9^(1/2), 27^(1/3), 8^(2/3), 16^(3/4), 32^(2/5), 25^(-1/2), 4^(3/2), 1000^(2/3), 81^(1/4) and 64^(-1/3). Your child has eight calm minutes to work them out without a calculator, then checks with one. Remind them that the bottom of the fraction means a root and the top means a power, so 8^(2/3) is the cube root of 8, which is 2, then squared to give 4. A negative power means one over the answer. The answers are 3, 3, 4, 8, 4, 1/5, 8, 100, 3 and 1/4. Ask which they found hardest.",
+      "further": "Ask your child to simplify expressions that combine rules, such as 2^(1/2) x 2^(3/2) = 2^2 = 4, then to write the square root of x cubed as a single power of x (x^(3/2))."
+    }
+  ],
+  "ma.911.bal": [
+    {
+      "title": "Model the sunset",
+      "text": "For one week, note the sunset time each evening, from the maghrib time on a printed prayer timetable or from the sunset time in a weather forecast. Ask your child to turn each time into minutes after 5:00 pm and plot day number against minutes on squared paper. Do the points lie close to a straight line? Find the rate of change: if the time moves from 5:30 pm to 5:36 pm in 6 days, that is about 1 minute a day. Write an equation such as m = 30 + d and use it to predict 30 days ahead. Then ask: why will this straight-line model stop working later in the year?",
+      "further": "Look at a full year of sunset times, from a printed prayer timetable or an almanac, and sketch how the time changes over twelve months. Ask your child what shape of graph might model the whole year, and why."
+    },
+    {
+      "title": "Fermi estimates",
+      "text": "Ask a big question that has no exact answer to hand, such as: how many litres of water does our family use in a year? Your child breaks it into smaller estimates and says each one aloud. For example, 5 people x 150 litres each a day = 750 litres a day, and 750 x 365 = 273,750 litres, which is about 2.7 x 10^5 litres. Ask where each number came from, which is the shakiest guess, and how much the answer changes if it were 100 litres instead of 150. Other good questions: how many dates are eaten in Abu Dhabi during Ramadan? How many steps to walk the corniche?",
+      "further": "Ask your child to give a low and a high estimate for each step and work out a range for the final answer, then compare it with the real figure on your water bill."
+    },
+    {
+      "title": "Design a 1,000 litre tank",
+      "text": "Challenge your child to design a water tank for a farm that holds exactly 1,000 litres, which is 1 cubic metre. Option one is a cube with 1 m sides: its surface area is 6 square metres. Option two is a cylinder with a radius of 0.5 m. Ask them to find the height it needs from pi x r^2 x h = 1, which gives about 1.27 m, then its surface area with the top and bottom included: about 5.57 square metres. Which tank uses less metal? Build small card models at a scale of 1 to 10 to compare the shapes.",
+      "further": "Ask your child to try other radii, such as 0.4 m and 0.6 m, and make a table of surface areas to find the most efficient cylinder. Then ask what they notice about its height compared with its width."
+    }
+  ],
+  "rd.35.voc": [
+    {
+      "title": "Build-a-word card game",
+      "text": "Cut paper into small cards. On blue cards write word beginnings: un, re, pre, dis, mis. On green cards write endings: ful, less, ness, er, able. On white cards write base words: help, care, kind, play, read, agree, pack. Take turns joining cards to make a real word, such as un + pack or care + less. To keep the cards, your child must say what the word means and use it in a sentence: careless means without care, so a careless writer makes lots of mistakes. Listen for your child using the meaning of the word part, for example re means again, to explain the whole word.",
+      "further": "Add Greek and Latin roots such as tele (far), port (carry), micro (small) and graph (write), and ask your child to build and explain new words like teleport or micrograph, then check them in a dictionary."
+    },
+    {
+      "title": "Words with two jobs",
+      "text": "On a trip to the supermarket, the mall or the souq, hunt for words on signs, labels and packets that can mean more than one thing. Good examples are light (light yoghurt, a light shop), fresh, fair, present, change, bank and check. When your child spots one, ask: what does it mean here, and what else can it mean? How do the other words on the sign help you decide? For instance, on a yoghurt pot light means less fat, not bright. Listen for your child using the words around the word to choose the right meaning. Note your finds on your phone and talk about them at home.",
+      "further": "Ask your child to write two short sentences for each word, one for each meaning, then make a riddle such as: I can be on a cake or in a shop window. What am I? (light)."
+    },
+    {
+      "title": "Draw the idiom",
+      "text": "Choose four English idioms: it's a piece of cake, break the ice, under the weather, hold your horses. Fold a page into eight boxes. In the top box your child draws what the words would mean if they were true: a person holding real horses. In the box below they draw and write what the saying really means: wait and be patient. Ask: how do you know it is not meant to be taken literally? When would someone say it? Talk about sayings you use in Arabic at home that mean something similar. Listen for your child explaining the gap between the words and the meaning.",
+      "further": "Collect idioms and similes from a library book over the next week, add them to the drawing page, and ask your child to use one in a short story or a message to a grandparent."
+    }
+  ],
+  "rd.35.inf": [
+    {
+      "title": "You read, I follow",
+      "text": "Find a short set of instructions: a simple recipe for a fruit salad or a laban drink, the rules of a board game, or the steps for planting seeds. Your child reads each step aloud and you follow it exactly as written, no more and no less. If a step is unclear, pause and ask: what do you think the writer meant? What word would make it clearer? Point out order words such as first, next, after that and until. Afterwards, ask why the steps are in that order and what would happen if two were swapped. Listen for your child explaining how one step leads to the next.",
+      "further": "Ask your child to write their own set of instructions for something they know well, such as making a paper falcon or packing a school bag, and test them on you or a sibling."
+    },
+    {
+      "title": "Why did that happen?",
+      "text": "Read a short nonfiction page about something with clear causes and effects: why mangroves protect the coast, how an oasis forms in the desert, or why camels can go days without water. As you read, stop at signal words such as because, so, as a result, since and therefore. Ask: what happened, and what made it happen? Then ask: what happened next because of that? Help your child link the ideas into a chain, for example: less rain, so fewer plants, so animals move to find food. Listen for your child using the text to explain the link, not just guessing from what they already know.",
+      "further": "Have your child draw the chain as boxes joined by arrows and add one more link the text does not give, saying whether it is a fact from the text or their own reasonable guess."
+    },
+    {
+      "title": "Two books, one topic",
+      "text": "Over one week, become experts on one topic your child chooses, such as sea turtles, the date palm or the planet Mars. Borrow two books or find two articles about it from the school or public library. Each day, read a short section from one source. Keep a chart with three columns: facts from book one, facts from book two, facts both agree on. On the last day, ask: which source explained it better, and why? Did the two sources ever disagree? What do you still want to know? Finish with your child teaching the family five facts at dinner, saying which source each came from.",
+      "further": "Add a third source, such as a museum sign, a short video or an interview with a relative, and ask your child to make a one-page fact poster that combines all three sources."
+    }
+  ],
+  "rd.35.lit": [
+    {
+      "title": "Character in the hot seat",
+      "text": "After reading a story together, your child chooses a character and sits in the hot seat, answering as that character. You are the reporter. Ask questions such as: why did you do that? How did you feel when it went wrong? What did you want most at the start? Who helped you, and how? Would you do anything differently now? Your child must answer in a way that fits the story, for example: I hid the map because I was afraid my brother would laugh at me. If an answer does not fit, ask: what in the story makes you say that? Listen for answers that explain a character's reasons.",
+      "further": "Swap roles so that your child asks the questions and you answer as a different character from the same story, then compare how the two characters saw the same events."
+    },
+    {
+      "title": "Turn a scene into a play",
+      "text": "Pick a favourite scene from a story with two or three characters. Together, turn it into a short play script. At the top, write the cast list and the setting, for example: a busy souq on a hot afternoon. Then write each line of speech after the speaker's name, and add stage directions in brackets, such as (looks around nervously). Ask: what words from the story did you have to turn into actions? What did the narrator tell us that the actors must now show? Perform it for the family. Listen for your child noticing how a play is built differently from a story.",
+      "further": "Read a short published play from the library and compare it with your script: look at how the playwright uses scenes, stage directions and a narrator, and add one of those features to your own play."
+    },
+    {
+      "title": "A week of folktales",
+      "text": "Each evening for a week, read a short folktale or fable from a different place: a tale of Juha, a fable from Kalila and Dimna, one of Aesop's fables, or a folktale from India or Africa from the library. Grandparents can tell a tale in Arabic too, and your child can retell it in English. After each one, ask: what lesson does the story teach? Which character learned it, and how? Keep a simple chart with the title, the place it comes from and its lesson. At the end of the week, ask: which two stories teach a similar lesson? How are they the same and different?",
+      "further": "Ask your child to write their own short fable set in the UAE, with an animal such as a falcon, an oryx or a camel, and a clear lesson stated at the end."
+    }
+  ],
+  "rd.35.bal": [
+    {
+      "title": "Question dice",
+      "text": "Make a dice from paper, or number a list from one to six. Write a question starter for each number: 1 Who is this about? 2 Why do you think that happened? 3 What would you have done? 4 What does this word mean here? 5 What is the most important idea? 6 How do you know? Show me the words. After reading a story or an article, take turns rolling and answering about the text. Each answer earns a point if it uses something from the page. Listen for answers to number six in particular, where your child points to the exact sentence that supports what they said.",
+      "further": "Let your child write six new question starters of their own, such as How did the writer make this exciting? or What did the pictures add?, and use the new dice for a week."
+    },
+    {
+      "title": "Reading bingo",
+      "text": "Draw a grid of nine squares and write a different kind of reading in each: a poem, a recipe, a children's news story, a book about an animal, a story set in another country, a comic or graphic novel, a book a grandparent suggests, a nonfiction book with diagrams, and a book read aloud to someone younger. Over a week or two, your child colours a square for each one they read. After each, ask one question: what kind of text was this, and how did you know? Listen for your child noticing that a poem, a recipe and a story are each read in a different way.",
+      "further": "Make a second card with harder squares, such as a biography, a book of more than one hundred pages, a play script and a map with a key, and ask your child to choose a favourite and say why."
+    },
+    {
+      "title": "Prove it in a minute",
+      "text": "Choose a page your child has already read. Ask a question whose answer is on the page, for example: where did the family go after lunch? or how much does a baby camel weigh? Start a one-minute timer. Your child must find the answer, place a finger on the exact sentence and read it aloud. Then ask a harder question whose answer is not written down but can be worked out, such as: why do you think Mona smiled? Your child points to the clues. Keep it light and cheer each find. Listen for your child telling the difference between answers found right there and answers worked out from clues.",
+      "further": "Swap roles: your child writes three questions for you, one right-there question and two that need clues, and checks your answers against the page."
+    }
+  ],
+  "rd.68.voc": [
+    {
+      "title": "Analogy challenge game",
+      "text": "Take turns making word analogies and guessing how the words are linked. Start simply: desert is to dry as ocean is to wet. Then try other links: part to whole (page is to book as feather is to wing), cause and effect (rain is to flood as heat is to drought), item and category (falcon is to bird as camel is to mammal), and opposites. The other player names the link, then creates a new analogy using the same link. Use words from your child's science or social studies book when you can. Listen for your child naming the exact relationship, not just saying the words go together.",
+      "further": "Leave a blank for your child to fill, such as hungry is to food as tired is to ___, and add harder links like tool and its use or worker and workplace, using words from their current class novel."
+    },
+    {
+      "title": "My subject glossary",
+      "text": "Many words change meaning from one subject to another: volume, current, power, table, product, court, solution. Pick one school subject and, over a few days, help your child make a glossary page or small booklet for it. For each word, write the meaning in that subject, the everyday meaning, a sentence from their textbook or notes, and a small drawing. For example: current in science is a flow of electricity or water; in everyday life it means happening now. Ask: how did the sentence in your book tell you which meaning it was? Listen for your child using the subject to choose the meaning.",
+      "further": "Extend the glossary to a second subject and look for a word that appears in both, such as solution in maths and science, then write one sentence that shows each meaning clearly."
+    },
+    {
+      "title": "Five-minute figurative hunt",
+      "text": "Set a five-minute timer and have your child skim a chapter of their novel, a news feature or a poem. The goal is to find one example of each: personification (the wind whispered through the palms), hyperbole or exaggeration (I have told you a million times), an idiom (on the same page), and a pun or play on words, often found in headlines or comics. For each find, ask two questions: what do the words say exactly, and what do they really mean? Then ask: why did the writer choose this instead of saying it plainly? Listen for your child explaining the effect on the reader.",
+      "further": "Ask your child to rewrite one figurative sentence in plain words and then compare the two: which version creates a stronger picture or feeling, and how does that change the tone of the passage?"
+    }
+  ],
+  "rd.68.inf": [
+    {
+      "title": "Plan a trip from a timetable",
+      "text": "Give your child a real information text that uses tables, maps or charts: a bus timetable and route map, a weather forecast for the week, a museum floor plan, or a nutrition label. Set a real problem to solve, for example: we want to reach the corniche by 4 pm and be home by 7 pm; which buses should we take? Or: which day this week is best for a desert picnic, and why? Ask your child to explain how they found each piece of information and what the headings, keys and symbols told them. Listen for your child combining the words with the numbers and pictures to reach an answer.",
+      "further": "Find a short article on the same topic as a chart, such as rainfall in the UAE, and ask your child what the chart shows that the article does not, and what the article explains that the chart cannot."
+    },
+    {
+      "title": "Draw the text's skeleton",
+      "text": "Writers organise information in a few common ways: in time order, as cause and effect, as problem and solution, as compare and contrast, or as a description. After reading an article or textbook section, ask your child to decide which structure the writer used and draw a matching organiser: a timeline, a flow chart, a problem and solution box, a two-circle Venn diagram, or a web. Then fill it with key points from the text. Ask: which words gave the structure away, such as however, as a result, first or the problem is? Listen for your child explaining why that structure suits the topic.",
+      "further": "Ask your child to retell the same information using a different structure, for example turning a time-order article into a problem and solution, and discuss what is gained or lost."
+    },
+    {
+      "title": "Follow one news story",
+      "text": "Choose one ongoing news topic with your child, such as a space mission, a sports tournament, a new nature reserve or a science discovery. Each day, read one short report from a trusted news source for young people or a family newspaper. In a notebook, write the date, the headline, one new fact and the source. Ask: what is new today? Who is quoted, and why might the writer include them? Did two reports describe it differently? At the end of the week, your child writes a five-sentence summary of how the story developed. Listen for your child separating new facts from repeated background information.",
+      "further": "Compare how two different news sources reported the same event that week, looking at the headline, the facts chosen and the words used, and ask your child which seemed more balanced and why."
+    }
+  ],
+  "rd.68.lit": [
+    {
+      "title": "Move the story somewhere else",
+      "text": "After your child finishes a story or a chapter, ask them to imagine it happening in a different place and time: in Abu Dhabi today, in a desert camp one hundred years ago, or on a pearl-diving boat. Talk through it: what would have to change about the plot? Would the main problem still happen? Would the characters act the same way, or would the setting change their choices? Which events depend on the original setting? For example, a story about getting lost in snow becomes a story about a sandstorm. Listen for your child explaining how the setting shapes what the characters do and what can happen.",
+      "further": "Ask your child to rewrite the opening paragraph in the new setting, keeping the same characters, and then explain which details they changed and why the mood of the story changed too."
+    },
+    {
+      "title": "Build a plot mountain",
+      "text": "Draw a large mountain on a sheet of paper. Label the slopes: the beginning (who, where and the problem), rising action (events that build tension), the climax at the peak (the turning point), falling action, and the resolution. Your child writes each main event from a book on a sticky note or small square of paper and places it on the mountain. Ask: which moment is the real turning point, and why there? Which events could be removed without changing the ending? Which chapter made you want to keep reading? Listen for your child explaining how each part of the plot leads to the next.",
+      "further": "Map a second book or a family film on another mountain and compare the two: where does each climax happen, how long is the build-up, and which writer kept the tension going better?"
+    },
+    {
+      "title": "Family book club",
+      "text": "Choose a short novel, a graphic novel or a collection of short stories that you and your child can both read; borrow two copies from the library if you can. Agree how many chapters to read before each meeting, and meet twice a week for fifteen minutes. Take turns with roles: the questioner, the word finder (an interesting or unusual word), the passage picker (a part to read aloud), and the connector (a link to real life). Useful questions for any book: what surprised you? Whose side are you on, and why? What is the writer trying to tell us? Listen for opinions supported by the text.",
+      "further": "Watch a family-friendly film version of the book once you finish it, if there is one, and discuss what the director changed, cut or added, and whether those choices improved the story."
+    }
+  ],
+  "rd.68.bal": [
+    {
+      "title": "The headline game",
+      "text": "After you both read the same chapter, news article or short story, each person secretly writes a newspaper headline of no more than eight words that captures the most important point. Reveal them together. Then explain your headline: why did you choose those words, and what did you leave out? Vote on which headline gives the clearest picture of the text. For a story, a headline might be: Shy Boy Wins Over Whole Class With Poem. For an article: Oryx Numbers Rise After Years of Care. Listen for your child choosing the central idea and precise, strong words, rather than a small detail.",
+      "further": "Add a one-sentence subheading under the headline that gives the key reason or evidence, the way real newspapers do, and compare it with the real headline when you read an article."
+    },
+    {
+      "title": "Plan a family outing",
+      "text": "Let your child plan a family outing using real texts: a museum or park website, opening hours, ticket information, a map and a few visitor reviews. Choose somewhere such as the Louvre Abu Dhabi, a mangrove park, the falcon hospital or the public library. Ask your child to find the facts you need: when it opens, how to get there, what is allowed. Then ask: which parts are facts and which are opinions? Do the reviews agree? Is any information missing or unclear? Your child presents the plan with reasons. Listen for your child checking details carefully and weighing different sources before deciding.",
+      "further": "Ask your child to write a short, balanced review after the visit for other families, using one fact, one opinion with a reason and one practical tip, and compare it with the reviews they read."
+    },
+    {
+      "title": "Story and fact side by side",
+      "text": "Pair a story with a nonfiction text on the same subject: a novel about a pearl diver with an article on the history of pearl diving in the Gulf, or a story about a sea journey with a page about navigation by the stars. Read both, then talk them through. Ask: what does the story make you feel that the article does not? What facts did the story writer use, and what did they change or invent? Which text helped you understand the topic better, and why? Listen for your child comparing how a fiction writer and a nonfiction writer use the same facts for different purposes.",
+      "further": "Ask your child to write a short scene for a story using three real facts from the article, then underline the facts and explain how they made the scene feel real."
+    }
+  ],
+  "rd.911.voc": [
+    {
+      "title": "Read the formal print",
+      "text": "Find a real formal document that your child will meet in life: library membership rules, a summer programme application, a phone contract summary, a product warranty or a school policy. Ask your child to highlight words that sound formal or legal, such as eligible, prior to, comply, terminate, waive or in accordance with. For each, work out the meaning from the context first, then check a dictionary. Then ask your child to rewrite one paragraph in plain English for a younger sibling. Ask: what does this document allow you to do, and what does it not allow? Listen for precise meanings, not rough guesses.",
+      "further": "Compare two formal documents on a similar subject and list words they share, then discuss why formal writing uses these words and what could go wrong if a reader misunderstood one of them."
+    },
+    {
+      "title": "Word history detectives",
+      "text": "Many English words have long histories, and some came into English from Arabic: algebra, sugar, coffee, cotton, giraffe, zero, sofa, lemon, magazine, admiral, safari. Take turns choosing a word, guessing where it came from, and then checking its origin in a good dictionary, which often gives the history after the definition. Score a point for a correct guess about the language or the original meaning. Mix in words from Latin and Greek too, such as democracy, biography or manuscript. Ask: how does knowing the history help you remember or understand the word today? Listen for your child linking a word's origin to its current meaning.",
+      "further": "Ask your child to trace one word that has changed meaning over time, such as nice or awful, and write a short paragraph explaining the change and why words shift in meaning."
+    },
+    {
+      "title": "One event, three voices",
+      "text": "Choose a simple event, such as a new park opening on the corniche or a school team winning a match. Ask your child to write it three times, about five sentences each: as a formal news report, as a speech by the team captain, and as a friendly message to a cousin. Then read the three versions side by side and underline the words that set the tone in each. Ask: which words made the news report sound neutral? Which made the speech sound proud? How did sentence length change? Listen for your child explaining how word choices together build the tone of a whole piece.",
+      "further": "Find a real news article and an opinion column about the same event, underline the words that set the tone in each, and explain how the writers' word choices shape what the reader feels."
+    }
+  ],
+  "rd.911.inf": [
+    {
+      "title": "Spot the reasoning trap",
+      "text": "Play a quick game at dinner or in the car. One person makes an argument with a hidden flaw, and the other names the trap. Examples: Everyone at school has this phone, so it must be the best (following the crowd). I ate dates and then passed my quiz, so dates make you smart (false cause). If we allow one more minute of screen time, soon there will be no rules at all (slippery slope). Then find a real advert or opinion post and look for the same traps. Ask: is the evidence enough to support the claim? Listen for your child explaining why the reasoning does not hold, not only naming it.",
+      "further": "Ask your child to rewrite one flawed argument so that it uses fair evidence and sound reasoning, and then find a trap in a real opinion article and explain how the writer could fix it."
+    },
+    {
+      "title": "What each paragraph does",
+      "text": "Choose an opinion article, an essay or a speech. Your child reads it and, in the margin next to each paragraph, writes two short notes: what it says (the content) and what it does (its job). Jobs include: introduces the issue, gives a statistic, tells a personal story, answers an objection, compares, calls the reader to act. Then ask: why did the writer put the story before the numbers? Which paragraph is the most persuasive, and why? What would be lost if one paragraph were removed? Listen for your child explaining how the writer built the argument step by step.",
+      "further": "Ask your child to write a short reply to the article that follows the same plan of paragraph jobs but argues the other side, then compare which version is more convincing and why."
+    },
+    {
+      "title": "A famous speech in five days",
+      "text": "Over a week, study one important speech or historical document, such as the Universal Declaration of Human Rights or a well-known speech about education, leadership or the environment. Day one: find out who wrote it, when and why. Day two: read it aloud together. Day three: underline repeated words, questions and appeals to feelings, facts or values. Day four: discuss which ideas still matter today. Day five: your child explains the speech to the family in three minutes. Ask: who was the audience, and how did the speaker try to persuade them? Listen for your child connecting the words to the time and purpose.",
+      "further": "Compare the speech with a modern text on a similar theme, such as a recent news article or a youth leader's speech, and ask your child how the language and arguments have changed."
+    }
+  ],
+  "rd.911.lit": [
+    {
+      "title": "What they want, what they need",
+      "text": "Strong stories have characters with conflicting motives. Pick a main character from your child's class novel, a play or a family film, and talk about four questions. What does the character want? What do they truly need, which may be different? What do they say, and does it match what they do? What two motives pull them in opposite directions? For example, a character may want to win the race but need to help a friend who has fallen. Ask: at what moment does the character choose, and what does that choice show? Listen for your child pointing to scenes and lines that reveal the conflict.",
+      "further": "Ask your child to choose a minor character and answer the same four questions, then explain how that character's motives create tension with the main character or move the plot forward."
+    },
+    {
+      "title": "First lines challenge",
+      "text": "At the library, pick five novels of different kinds and read only the first paragraph of each. Your child ranks them from most to least gripping and explains the technique each writer used: starting in the middle of the action, asking a question, giving a strange detail, introducing a strong voice, or describing a vivid setting. Ask: what does the first paragraph make you want to know? What has the writer kept hidden on purpose? How does the order of the information create curiosity or tension? Listen for your child explaining the effect of the writer's choices, not only whether they liked the opening.",
+      "further": "Ask your child to write two different opening paragraphs for the same story idea, one that starts with action and one that starts with a mystery, and test which one the family wants to keep reading."
+    },
+    {
+      "title": "Book and film journal",
+      "text": "Over a week, read a novel or a play that has a family-friendly film version, then watch the film. Keep a journal in three columns: kept the same, changed, and left out. Note at least one scene, one character and one setting. Then ask your child to choose one big change and explain it: why might the director have made that choice? What does the film show with music, camera angles or actors' faces that the book shows with words? Which version handled the main theme better? Listen for your child explaining how each form tells the story in its own way, with examples.",
+      "further": "Ask your child to choose one key scene, write a short screenplay version of it from the book, and add camera directions explaining how they would film it to create the same mood."
+    }
+  ],
+  "rd.911.bal": [
+    {
+      "title": "Read it like an applicant",
+      "text": "Find a real opportunity your child might apply for: a summer programme, a volunteer role at a museum or library, a competition, or a future university course page. Read it together and ask your child to find the key facts: who can apply, the deadline, what documents are needed and how to apply. Then ask deeper questions: what kind of person are they looking for, and how can you tell? Which words show what they value most? Is anything unclear or missing? Listen for your child reading closely, inferring what is not said directly and noticing words like required and preferred.",
+      "further": "Ask your child to draft a short paragraph explaining why they would be a good fit, using words and ideas from the advert as evidence, and then check it against each requirement."
+    },
+    {
+      "title": "Write a one-page book review",
+      "text": "When your child finishes a book, ask them to write a one-page review for family or classmates. It should include: a short summary without giving away the ending, the book's main theme in one sentence, one short quotation that shows the writer's style with a sentence about why it works, one strength and one thing that could be better, and who would enjoy the book. Ask: what makes this book different from others like it? Would you read more by this writer? Listen for opinions backed by evidence from the book, and for your child describing how the writer wrote, not only what happened.",
+      "further": "Ask your child to read two published reviews of the same book in the library or a trusted website, and compare: where do the reviewers agree or disagree with them, and whose reasoning is strongest?"
+    },
+    {
+      "title": "The question ladder",
+      "text": "After your child reads any chapter or article, climb a ladder of four questions, one rung at a time. Rung one, what does it say: what happened, or what are the key facts? Rung two, what does it mean: what can you work out that is not stated? Rung three, how is it written: which word, image or structure did the writer use on purpose? Rung four, what do you think: do you agree, and what evidence persuades you? Then swap: your child writes a four-rung ladder for something you have read. Listen for your child climbing beyond rung one with clear evidence from the text.",
+      "further": "Use the ladder on two texts about the same topic, one fiction and one nonfiction, and ask your child to add a fifth rung: how do the two texts compare, and which was more convincing?"
+    }
+  ],
+  "lu.35.cps": [
+    {
+      "title": "Suffix rule card game",
+      "text": "Write base words on one set of cards (hop, hope, clap, bake, carry, play, cry, stop) and suffixes on another (-ing, -ed). Take turns to draw one of each, write the new word and say the rule out loud. Three rules cover most words. A short vowel with one final consonant: double it (hop, hopping). A silent e at the end: drop the e (hope, hoping). A consonant then y: change y to i before -ed (carry, carried), but keep the y before -ing (carrying). A vowel then y keeps the y (play, played). Listen for your child naming the rule, not just guessing. Score a point for each correct word and rule.",
+      "further": "Add -er and -est cards (big, bigger, biggest; happy, happier, happiest; late, later, latest) and ask your child to sort the new words into the same rule piles before writing a sentence with each."
+    },
+    {
+      "title": "Eid invitation with addresses",
+      "text": "Make a real invitation card for a family Eid lunch or a friend's visit. Your child writes the day and date with a comma between them (Saturday, March 14), the time, and the full address with commas between the parts (Villa 12, Al Mushrif, Abu Dhabi). Names of people, streets, areas, days, months and festivals all take capital letters. On the envelope, they write the guest's name and address on separate lines. Before you hand it over, ask your child to point to every capital letter and every comma and explain why it is there. Listen for clear reasons, such as: it is the name of a place.",
+      "further": "Write the date with the year (March 14, 2026) and add a comma after the year when the sentence continues, as in: On March 14, 2026, we will meet at the park."
+    },
+    {
+      "title": "Quotation mark quick-fire",
+      "text": "Set a timer for five minutes. Read aloud three short lines that someone at home might say, and your child writes each one as dialogue. Show the three patterns first. Speech first: \"We are going to the souq,\" said Baba. Question first: \"Can I come too?\" asked Sara. Speaker first: Mama said, \"Bring your water bottle.\" The comma, question mark or full stop that belongs to the spoken words goes inside the closing quotation marks, and the first spoken word starts with a capital letter. When the timer ends, check together and ask your child to circle each comma and explain its job. Careful lines matter more than speed.",
+      "further": "Try a split quotation, where the speaker comes in the middle: \"If we leave now,\" said Baba, \"we will find a parking space.\" Talk about why the second part starts with a lowercase letter."
+    }
+  ],
+  "lu.35.gru": [
+    {
+      "title": "Adjective order line-up",
+      "text": "Write adjectives on cards and sort them into groups: opinion (lovely, beautiful), size (big, little), age (old, new) and colour (red, golden). Add a few noun cards (boat, carpet, camel). Your child picks cards from two or three groups plus a noun and lines them up in the order English speakers expect: opinion, size, age, colour, then noun. For example: a lovely little red boat, or a beautiful old carpet. Then swap the order on purpose (a red little boat) and read both aloud. Ask which sounds right and why. Listen for your child noticing that the order changes how natural the phrase sounds, even with the same words.",
+      "further": "Add shape (round, square) and material (wooden, silk) groups, so the order becomes opinion, size, age, shape, colour, material, noun, and build phrases such as a beautiful old round wooden table."
+    },
+    {
+      "title": "Compare at the souq",
+      "text": "On a trip to the souq or the supermarket, or simply at the fruit bowl, choose three things to compare, such as three melons or three scarves. Your child makes comparing sentences aloud: The green melon is bigger than the yellow one. The striped scarf is the most colourful of all. Explain the pattern. Short words add -er or -est (big, bigger, biggest). Longer words use more or most (expensive, more expensive, most expensive). Some words change completely (good, better, best; bad, worse, worst). Use -er or more for two things, and -est or most for three or more. Listen for mixed forms such as more bigger, and ask your child to fix them.",
+      "further": "Ask your child to write a short shop sign that compares three items, using at least one irregular form, such as: Our dates are good, our honey is better, and our saffron is the best in the souq."
+    },
+    {
+      "title": "Fragment and run-on detective",
+      "text": "Write a short paragraph for your child with sentence fragments and run-on sentences hidden in it. For example: We went to the corniche. Because it was cool. We rode our bikes we saw a dhow. My brother on the green bike. Explain that a sentence needs a subject and a verb and must make sense on its own, and that two sentences cannot be squashed together without a joining word or a full stop. Your child reads it aloud, marks each problem and fixes it: We went to the corniche because it was cool. We rode our bikes, and we saw a dhow. My brother was on the green bike.",
+      "further": "Hide more problems in a longer paragraph about a family outing, and ask your child to fix each run-on in a different way: a full stop, a comma with and, but or so, or a joining word such as because or when."
+    }
+  ],
+  "lu.35.wri": [
+    {
+      "title": "Instructions a parent must follow",
+      "text": "Ask your child to write clear instructions for a simple task at home, such as making a cheese sandwich or folding a paper boat. They list what you need, then write numbered steps that start with time words: First, Next, After that, Finally. Now comes the fun part. You follow the instructions exactly as written, and nothing more. If a step says Put the cheese on the bread but never says to open the packet, you stop and look puzzled. Your child then revises the steps to fill every gap. Listen for exact verbs (spread, press, fold) and for steps that come in the right order.",
+      "further": "Add a short introduction that says why the task is useful and a closing tip, and ask your child to use one linking phrase such as for example or because in the tip."
+    },
+    {
+      "title": "A story in five days",
+      "text": "Build one short story over a school week, about fifteen minutes a day. Day 1: plan a character, a setting such as the desert at night, and a problem, such as a young falcon that will not return to the glove. Day 2: write the beginning, introducing the character with one line of dialogue. Day 3: write the middle, with two or three events joined by time words such as later, suddenly and after a while. Day 4: write an ending where the character solves the problem. Day 5: read the whole story aloud, change three words to more exact ones, and share it with the family.",
+      "further": "Ask your child to add one sentence that shows how the character feels at the end through an action or a thought, such as: Hamad smiled as the falcon landed softly on his arm."
+    },
+    {
+      "title": "Opinion talk at dinner",
+      "text": "Pick a question with no single right answer, such as: Which is the best place for a family day out, the beach or the desert? At dinner, your child states an opinion in one sentence, gives two reasons, and supports each with an example. Model the linking words first: because, for example, also, in addition and for these reasons. A spoken version might be: I think the desert is better because there is so much space. For example, we can climb the dunes. After the talk, your child writes the opinion as a paragraph of five sentences that ends with a concluding sentence. Listen for reasons that clearly link to the opinion.",
+      "further": "Ask your child to write a second paragraph for the opposite opinion, using the same linking words, then decide which paragraph has the stronger reasons and explain why."
+    }
+  ],
+  "lu.35.bal": [
+    {
+      "title": "Roll and write game",
+      "text": "You need a dice or six numbered slips of paper, and a notebook. Make a key: 1 is a sentence with the name of a person and a place; 2 is a question; 3 is a list with commas; 4 is a past-tense verb that changes its spelling (run, ran); 5 is two short sentences joined with but or so; 6 is a sentence with an adjective and an adverb. Take turns to roll and write a sentence about your day, for example: Mariam and I walked to Al Ain Zoo. Each player checks the other's sentence for capital letters, end punctuation and spelling. Score a point for every correct sentence.",
+      "further": "Change the key to harder targets, such as a sentence with quotation marks, a sentence that starts with a time phrase followed by a comma, or a sentence with a word that has a prefix such as un- or re-."
+    },
+    {
+      "title": "Family newsletter week",
+      "text": "Over one week, your child creates a one-page family newsletter by hand. Monday: choose a name for it and write headlines with capital letters for the important words (Big Day at the Beach). Tuesday: write a short news report about a family event, answering who, what, where and when. Wednesday: interview a relative and write two of their answers with quotation marks. Thursday: write a short review of a meal, a book or a park, with a star rating and a reason. Friday: check every section for capital letters, commas and spelling, then copy it neatly and read it aloud to the family.",
+      "further": "Add a section for a short how-to guide or a puzzle, and ask your child to write an editor's note that explains which section they improved most and what they changed."
+    },
+    {
+      "title": "Word family race",
+      "text": "Set a timer for three minutes. Write one root word in the middle of a page, such as help, kind, care or use. Your child writes as many real words as possible built from it by adding prefixes and suffixes: helpful, helpless, helper, helping, unhelpful. Then stop and check the spellings together. Talk about what each prefix or suffix does: un- means not, -ful means full of, -less means without, and -er can mean a person who does something. Ask your child to choose two of the new words and use each in a sentence about home or school. Listen for correct meaning as well as correct spelling.",
+      "further": "Use roots that change spelling when a suffix is added, such as happy (happiness, unhappily) or hope (hoping, hopeful), and ask your child to explain each change in their own words."
+    }
+  ],
+  "lu.68.cps": [
+    {
+      "title": "Comma or no comma adjectives",
+      "text": "Write pairs of adjectives with a noun on cards, such as a cool, breezy evening; a long, tiring journey; an old wooden boat; a little red car. Your child decides whether a comma belongs between the adjectives using two tests. The and test: can you put and between them (a cool and breezy evening)? The swap test: can you switch them (a breezy, cool evening)? If both tests work, the adjectives are coordinate and take a comma. If they sound odd (a little and red car, a red little car), leave the comma out. Score a point for each correct decision with a clear reason, then swap roles so your child makes the cards.",
+      "further": "Ask your child to write a short description of the souq with at least three pairs of adjectives, some needing commas and some not, and to defend each choice using the two tests."
+    },
+    {
+      "title": "A notice for the building",
+      "text": "Help your child write a real notice for the building lift, a community noticeboard or the family fridge. Use it to practise the difference between extra information and essential information. Extra information is set off with commas or parentheses: The swimming pool, which is on the roof, will close on Sunday for cleaning. Essential information that tells us which ones has no commas: Residents who park in the basement should move their cars by 8 a.m. Your child also checks capital letters for days, months and place names, and spells every word correctly. Before it goes up, ask them to read each sentence without the extra information and check it still makes sense.",
+      "further": "Add a sentence with a short detail in parentheses, such as: Please bring your key card (the white one) to the gym. Then rewrite it with commas and talk about which version reads more clearly."
+    },
+    {
+      "title": "My own spelling log",
+      "text": "Over one week, your child keeps a spelling log of words they really misspell in schoolwork or notes. Each entry has three parts: the correct spelling, the tricky part underlined, and a reason or memory trick. For example: definitely (find the word finite inside it), separate (there is a rat in it), receive (i before e, except after c), argument (argue drops its e). Each day, they look at each word, say it, cover it, write it and check it. On day 7, you read out sentences that use the log words, and your child writes each whole sentence. Listen for confidence with the tricky parts they underlined.",
+      "further": "Sort the log into families by pattern, such as doubled consonants (accommodate, embarrass) or silent letters (doubt, rhythm), and ask your child to add two new words that follow each pattern."
+    }
+  ],
+  "lu.68.gru": [
+    {
+      "title": "Funny modifier detective",
+      "text": "Write five sentences where a describing phrase is in the wrong place, so the meaning becomes silly. For example: Driving to Al Ain, a camel crossed in front of us. Hanging on the wall, Grandpa admired the painting. Your child reads each one, draws a quick picture of what the sentence actually says, and enjoys the joke. Then they rewrite it so the phrase sits next to the word it describes: Driving to Al Ain, we saw a camel cross in front of us. Grandpa admired the painting hanging on the wall. Listen for your child asking: who or what is doing the action in the opening phrase?",
+      "further": "Hunt for a misplaced or dangling modifier in a newspaper, a leaflet or your child's own writing, and ask them to fix it in two different ways and say which version is clearer."
+    },
+    {
+      "title": "I or me card game",
+      "text": "Make two cards for each player: one says I and one says me. Say sentences with a gap, and everyone holds up the right card. Omar and ___ went to the mall. The teacher gave the books to Omar and ___. Teach the cover trick: hide the other person's name and read the sentence again. I went to the mall, so it is Omar and I. The teacher gave the books to me, so it is Omar and me. Add we and us cards for sentences such as ___ students planted the trees (We) and The coach thanked ___ players (us). Listen for your child explaining the choice, not just guessing.",
+      "further": "Add he and him, she and her, and the tricky phrase between you and me. Then ask your child to write five gap sentences of their own to test you."
+    },
+    {
+      "title": "Plan a trip in five moods",
+      "text": "Plan a pretend family trip to Jebel Hafeet together, and ask your child to say one sentence in each verb mood. Indicative states a fact: We are leaving at six. Imperative gives a command: Pack your water bottle. Interrogative asks a question: Will the road be busy? Conditional shows what would or could happen: We would see the whole city from the top. Subjunctive shows a wish or an imagined situation: If I were a falcon, I would fly to the top. Talk about why formal English says If I were and not If I was for an imagined situation. Listen for your child naming each mood and choosing it on purpose.",
+      "further": "Ask your child to write packing instructions in the imperative mood only, then find and fix any shift, such as: Pack your bag, and you should bring a hat, which becomes: Pack your bag, and bring a hat."
+    }
+  ],
+  "lu.68.wri": [
+    {
+      "title": "Write a real review",
+      "text": "After a family outing, ask your child to write a review of the place for relatives or friends: a restaurant, a park, a museum or a book. Plan it in five parts: a hook that grabs attention, a sentence of context (where, when, who went), two specific points with evidence, one fair criticism, and a recommendation with a rating. Show the difference between general and specific: The food was nice, compared with The shawarma arrived hot and tightly wrapped, so nothing spilled. Your child writes a draft, reads it aloud, and replaces any vague word such as nice, good or fun. Listen for evidence that supports each opinion.",
+      "further": "Ask your child to rewrite the review for a different reader, such as a younger cousin or a visitor to the city, and to explain which words, sentence lengths and details they changed for that audience."
+    },
+    {
+      "title": "A one-week research report",
+      "text": "Choose a topic linked to the UAE that your child is curious about, such as how falcons are trained or the history of pearl diving. Day 1: write three questions to answer. Days 2 and 3: find answers in library books or by interviewing a grandparent, and take notes in short phrases, never whole copied sentences. Day 4: organise the notes under headings, one for each question. Day 5: write an introduction that defines a key term, such as: A dhow is a traditional wooden sailing boat. Days 6 and 7: write the sections and a conclusion, then list the sources at the end.",
+      "further": "Ask your child to add one short quotation from the grandparent or a book, introduced with a signal phrase such as According to my grandfather, and to explain why that quotation strengthens the report."
+    },
+    {
+      "title": "Transition chain game",
+      "text": "Write transition words on cards in four groups: adding (also, in addition, furthermore), contrast (however, on the other hand, instead), cause and effect (as a result, therefore, because of this) and order (first, meanwhile, finally). One person says a starting sentence, such as: The new park opened last week. The next player draws a card and continues with a sentence that uses the word correctly: However, there is very little shade. The next player draws again: As a result, most families visit in the evening. Keep the chain going for six sentences. Listen for transitions that match the logic, and for a comma after a transition at the start of a sentence.",
+      "further": "Ask your child to write the chain as one paragraph, then rewrite it so it argues the opposite view, keeping the same facts but changing the transitions to show the new logic."
+    }
+  ],
+  "lu.68.bal": [
+    {
+      "title": "Error codes detective",
+      "text": "Write a five-sentence paragraph about a trip to the corniche with four errors of different kinds and one sentence that is already correct. For example: After lunch, we walked to my uncles beach hut. Me and my cousin found a crab. Its shell was broken. Running along the sand, my hat blew away. We seperated the shells into two piles. Your child marks each error with a code: P for punctuation, G for grammar, S for spelling. Then they fix each one and say the rule: my uncle's beach hut; My cousin and I found; As I ran along the sand, my hat blew away; separated. Praise spotting the correct sentence too.",
+      "further": "Ask your child to write a similar paragraph for you with four hidden errors and an answer key on the back, including at least one error for each code, and then check your corrections."
+    },
+    {
+      "title": "A polite letter of request",
+      "text": "Find a real request your child cares about, such as asking the school library to stock a book series or asking the building manager for a bench near the play area. Plan four short paragraphs: who you are and why you are writing, the request, two reasons with details, and a thank-you with a clear next step. Teach the formal features: a greeting such as Dear Ms. Khan, no contractions, a colon before a list, and a closing such as Sincerely, followed by the full name. Model one polite sentence: Would it be possible to add a shaded bench near the playground? Your child drafts, checks spelling and punctuation, and writes a neat copy.",
+      "further": "Ask your child to add a short paragraph that answers one likely objection, such as cost or space, and to use a phrase such as Even so or Although this may cost money to introduce the reply."
+    },
+    {
+      "title": "Sentence combining sprint",
+      "text": "Set a timer for five minutes. Write three short sentences, such as: The souq was crowded. We found the spice stall. We bought saffron. Your child combines them into one sentence in as many correct ways as possible. For example: Although the souq was crowded, we found the spice stall and bought saffron. The souq was crowded, but we found the spice stall, where we bought saffron. When the timer ends, read each version aloud and check the commas: after an opening clause that starts with although, before but when it joins two full sentences, and before where when it adds extra detail. Choose the clearest version together.",
+      "further": "Use four or five short sentences from your child's own writing, and ask them to combine them using a participle phrase, such as: Pushing through the crowded souq, we found the spice stall."
+    }
+  ],
+  "lu.911.cps": [
+    {
+      "title": "Comma splice repair shop",
+      "text": "Write five sentences that join two complete thoughts with only a comma. These are called comma splices, for example: The match was cancelled, however we trained anyway. Explain that words such as however, therefore, moreover and otherwise cannot join two sentences on their own. Your child repairs each splice in two ways. With a semicolon and a comma: The match was cancelled; however, we trained anyway. With a full stop: The match was cancelled. However, we trained anyway. Then they try a third way using a joining word: Although the match was cancelled, we trained anyway. Listen for your child testing whether each side could stand alone as a sentence.",
+      "further": "Ask your child to find one comma splice in their own recent writing, repair it three ways, and explain which version best shows the relationship between the two ideas, such as contrast or cause."
+    },
+    {
+      "title": "A tribute with quotations",
+      "text": "Ask your child to write a short speech or card for a family occasion, such as a grandparent's birthday, that includes a saying from that person. Show three correct ways to bring in a quotation. After a signal phrase, use a comma: My grandmother often says, \"Patience opens every door.\" After a complete sentence, use a colon: My grandmother lives by one rule: \"Patience opens every door.\" When the quotation is blended into the sentence, add no extra punctuation: My grandmother believes that patience \"opens every door.\" In American style, the full stop goes inside the closing quotation marks. Your child writes the piece, then reads it aloud at the occasion.",
+      "further": "Ask your child to shorten a longer quotation using an ellipsis for the missing words, and to add a word of their own in square brackets so the shortened quotation still reads clearly and keeps its meaning."
+    },
+    {
+      "title": "Keep every letter challenge",
+      "text": "Set a timer for four minutes. Say a prefix or suffix and a base word, and your child writes the joined word. The rule: when you add a prefix, or a suffix that starts with a consonant, keep every letter of both parts. So mis + spell = misspell, un + necessary = unnecessary, dis + appear = disappear, il + legal = illegal, ir + relevant = irrelevant, final + ly = finally and open + ness = openness. Many common misspellings come from dropping or adding a letter at this join. After the timer, check together and ask your child to underline the place where the two parts meet. Listen for the reason, not just the answer.",
+      "further": "Add suffixes that do change the base word, such as hope + ing, deny + al and begin + ing, and ask your child to explain which rule changes each one: drop the e, change y to i, or double the final consonant."
+    }
+  ],
+  "lu.911.gru": [
+    {
+      "title": "Phrase add-on game",
+      "text": "Start with a plain sentence: The falcon returned to the glove. Write phrase types on cards: participial phrase, absolute phrase, appositive and prepositional phrase. Take turns to draw a card and add that phrase to the sentence. Participial: Spreading its wings, the falcon returned to the glove. Absolute: Its wings spread wide, the falcon returned to the glove. Appositive: The falcon, a young saker, returned to the glove. Prepositional: After a long flight over the dunes, the falcon returned to the glove. Score a point for a correct phrase with correct commas. Listen for your child explaining how each phrase changes the picture or the focus.",
+      "further": "Ask your child to combine three phrase types in one sentence without losing clarity, then take a paragraph of their own writing and add phrases to vary at least two sentence openings."
+    },
+    {
+      "title": "Teach me who and whom",
+      "text": "Ask your child to become the teacher and explain to you when to use who and when to use whom. Give them the test to teach: answer the question or rewrite the clause using he or him. If he fits, use who; if him fits, use whom. Who called you? He called me, so who. Whom did you invite? I invited him, so whom. The cousin who lives in Al Ain: he lives there, so who. Then you play the puzzled learner and ask harder questions, such as: what about To whom it may concern? Listen for a clear, patient explanation with examples of their own.",
+      "further": "Ask your child to teach you the difference between that and which: that for information that identifies which one, with no commas, and which for extra information, set off with commas, using one example of each."
+    },
+    {
+      "title": "Wordy and wrong detective",
+      "text": "Write a short paragraph full of wordy phrases and common usage errors, then hand it to your child to edit. For example: Due to the fact that there was less people at the mall, we could of finished early, but we stayed in order to look at the fountain. Your child crosses out extra words and fixes the errors: Because there were fewer people at the mall, we could have finished early, but we stayed to look at the fountain. Talk through each change. Fewer is for things you can count, and less is for amounts. Were agrees with the plural people. Could of comes from mishearing could've.",
+      "further": "Ask your child to edit a page of their own writing for concision, cutting at least ten unnecessary words without changing the meaning, and to keep a list of the wordy phrases they replaced."
+    }
+  ],
+  "lu.911.wri": [
+    {
+      "title": "Letter to a decision-maker",
+      "text": "Choose a real local issue your child has noticed, such as too little shade at a bus stop or a need for more water fountains along the corniche. Your child writes a formal letter to the person who could act on it, such as the school principal or a community centre manager. The structure: a precise claim in the opening paragraph, two body paragraphs each with evidence (an observation, a count, a short interview), and a closing with a clear request. Model a precise claim: Adding a shaded seating area at the north gate would protect students who wait there in the afternoon heat. Listen for a formal tone with no slang.",
+      "further": "Ask your child to gather one piece of numerical evidence first-hand, such as counting how many people wait at the stop over fifteen minutes, and to explain in the letter what that number shows."
+    },
+    {
+      "title": "Reverse outline talk",
+      "text": "After your child finishes a draft essay, ask them to write a one-line note in the margin saying what each paragraph does, such as gives the first reason or describes the setting. Then ask them to talk you through the list, explaining how each paragraph supports the thesis and why it comes in that order. Ask calm questions: Which paragraph could move? Does any paragraph do two jobs? Is anything missing between two paragraphs? Your child then reorders, splits or cuts paragraphs and adds a transition sentence where the jump between ideas is too big. Listen for a clear link back to the main claim every time.",
+      "further": "Ask your child to reverse outline a well-written newspaper opinion piece, compare its structure with their own essay, and borrow one organisational move, such as opening with a short story or ending with a question."
+    },
+    {
+      "title": "Personal narrative over a week",
+      "text": "Over one week, your child writes a personal narrative about a moment that changed them, such as a first full day of fasting, learning to swim in the sea, or a first trip on their own to visit a relative. Day 1: list five possible moments and choose one. Day 2: draft the scene as it happened, with what they saw and heard. Day 3: add dialogue and stretch the key moment with more detail and shorter sentences. Day 4: add reflection, using a starter such as: Looking back, I understand that. Day 5: revise the opening line so it pulls the reader straight in. Days 6 and 7: write a clean copy and read it aloud to the family.",
+      "further": "Ask your child to rewrite the opening in two different ways, one starting with dialogue and one starting with a striking image, and to choose the stronger version and give a reason."
+    }
+  ],
+  "lu.911.bal": [
+    {
+      "title": "Minutes of a family meeting",
+      "text": "Hold a short family meeting to plan something real, such as an Eid visit or a weekend trip to Liwa. Your child takes notes during the meeting, then writes formal minutes. They use the past tense for what happened, report what people said without quotation marks (Mama suggested that we leave early), use capital letters for names and places, and introduce lists with a colon. The action points must be parallel: Baba will book the hotel, Sara will pack the cool box, and Ali will check the car. Read the minutes aloud at dinner and ask everyone whether they are accurate. Listen for consistent tense and balanced lists.",
+      "further": "Ask your child to add a short summary at the top for a relative who missed the meeting, using no more than fifty words and including the date, the decisions and who is responsible for each one."
+    },
+    {
+      "title": "Twenty-word summary game",
+      "text": "Choose a short newspaper article or a page from a book you are both reading. Each player writes a summary of exactly twenty words, as one or two complete, correctly punctuated sentences. Count the words together, then compare. Does each summary name the main idea? Is anything included that is only a small detail? Are the grammar and punctuation correct? For example, a twenty-word summary of an article about a new park might be: Abu Dhabi has opened a new shaded park, which families are visiting in the evenings to avoid the daytime heat. Award a point for accuracy and a point for clean grammar.",
+      "further": "Try a ten-word summary of the same text, then a forty-word summary, and talk about which details your child kept or dropped at each length and why."
+    },
+    {
+      "title": "Ten-minute sentence imitation",
+      "text": "Find a well-built sentence in a book your child is reading, or use this one: When the final whistle blew, the stadium erupted, and the fans waved their flags. Talk about its parts: an opening clause followed by a comma, a main clause, then a comma and the word and before a second main clause. Set a timer for ten minutes. Your child writes three new sentences on different topics that copy the same structure, for example: When the sun set over the dunes, the sand cooled, and the camels lay down to rest. Check each comma together. Listen for your child explaining why each comma is there.",
+      "further": "Choose a sentence with a more complex pattern, such as one with an appositive or a semicolon, and ask your child to imitate it, then use the pattern once in their next piece of schoolwork."
+    }
+  ],
+  "sc.35.bio": [
+    {
+      "title": "Do seeds need water?",
+      "text": "You need two saucers, kitchen paper and 20 dried chickpeas or lentils. Line both saucers with folded kitchen paper. Keep one paper damp each day with a few spoons of water and leave the other dry. Put 10 seeds on each and place both saucers side by side in the same warm, shady spot, so water is the only difference. Ask your child to predict which seeds will sprout. Each day for five days, count the seeds with a root showing and measure the longest root in millimetres. Record the results in a table. The damp seeds sprout and the dry ones do not, which shows that seeds need water to start growing.",
+      "further": "Test a second need: keep two damp saucers, one in the fridge and one at room temperature. Compare how many sprout and how quickly, and ask your child why farmers plant at certain times of year."
+    },
+    {
+      "title": "Balcony animal watch",
+      "text": "Choose a spot you can watch for ten minutes at the same time each day for a week: a balcony, a garden, a park bench or the edge of a date farm. Your child keeps a tally of every animal they see, such as mynas, doves, sparrows, bulbuls, ants, beetles or cats, and notes what each one was doing: eating, drinking, resting in shade or building a nest. Each day, also record the weather. At the end of the week, ask: which animal was seen most? At what time or in what weather were animals most active? Where did they find food, water and shelter? This shows that a habitat must meet all of an animal's needs.",
+      "further": "Compare two habitats, such as the balcony and a park, using the same ten minute watch. Ask your child to explain why some animals were found in one place but not the other."
+    },
+    {
+      "title": "Beak tools challenge",
+      "text": "Birds have beaks shaped for the food they eat. Set out three 'beak' tools: a clothes peg, a teaspoon and a pair of chopsticks. Make three 'foods': a bowl of rice grains for seeds, a bowl of raisins for insects, and small pasta pieces floating in a bowl of water for fish. Your child predicts which tool will collect each food best, then has 30 seconds with each tool on each food, counting the pieces moved to a plate. Record the counts in a table. Talk about how a falcon's hooked beak tears meat, while a flamingo's beak filters tiny food from water. The best tool for each food shows how body shape helps an animal survive.",
+      "further": "Change the habitat by mixing the rice into a tray of sand. Ask your child which beak still works, and what might happen to birds whose beak no longer suits the food that is available."
+    }
+  ],
+  "sc.35.ear": [
+    {
+      "title": "A water cycle in a bowl",
+      "text": "Stir two spoons of salt into a cup of tap water and let your child taste one drop: salty. Pour it into a large bowl so it makes a shallow layer, and stand a small empty cup in the middle. Cover the bowl tightly with cling film and put a pebble on the film just above the cup, so it dips. Leave it in the sun for a few hours. Ask your child to predict what will collect in the cup. Drops form on the film and drip into the cup, and that water tastes fresh. The Sun's heat evaporated the water, which condensed on the cooler film, like clouds and rain. The salt was left in the bowl.",
+      "further": "Measure the water collected in millilitres after two hours on a hot day and on a cooler or cloudy day. Talk about how desalination plants in the UAE make fresh drinking water from seawater."
+    },
+    {
+      "title": "Day length from sunrise and sunset",
+      "text": "A printed prayer timetable shows the time of sunrise (shurooq) and of Maghrib, which starts at sunset, and a weather forecast or calendar shows the same times. Once a week for a month, your child copies the sunrise and sunset times into a table and works out the day length in hours and minutes. Ask them to predict first: will the days get longer or shorter over the coming weeks? Then draw a simple bar chart of day length. In Abu Dhabi the shortest days, in December, have about 10 hours and 45 minutes of daylight and the longest, in June, about 13 and a half. This pattern happens because the Earth is tilted as it travels around the Sun.",
+      "further": "Use a printed timetable for the whole year to find the longest and shortest days. Ask your child to explain why the days are longest in June and shortest in December, and why the fasting day is longer when Ramadan falls in summer."
+    },
+    {
+      "title": "Sandstorm shield challenge",
+      "text": "Sandstorms happen when strong winds lift dry sand into the air. Outdoors, put a small toy house or wooden block on a tray with a thin layer of dry sand in front of it. Your child fans the sand toward the house with a folded piece of card, five strong waves from 20 centimetres away, keeping their face back so no sand reaches their eyes. Look at how much sand landed on and around the house, then brush it off. Next, design barriers from household things: a row of pebbles, a strip of card, sponge pieces or a hedge of small leaves. Test each the same way, changing only the barrier. Which kept the house cleanest, and why?",
+      "further": "Measure more carefully by spooning up the sand that reached the house each time with a measuring spoon. Ask your child which barrier height worked best, and why trees and fences are placed beside desert roads."
+    }
+  ],
+  "sc.35.phy": [
+    {
+      "title": "How strong is a magnet?",
+      "text": "You need a fridge magnet, a steel paper clip and a ruler. First, your child tests ten small things, such as a coin, foil, a spoon, a key, a plastic lid and a pencil, and sorts them into attracted and not attracted. Then lay the ruler flat with the paper clip at the zero mark. Slide the magnet slowly along the ruler toward the clip and note the distance in millimetres when the clip jumps to it. Predict first, then test three times and find the average. Repeat with a second magnet, keeping the same clip and ruler. This shows that a magnet pulls without touching, and that its pull gets smaller as the distance grows.",
+      "further": "Test whether the pull passes through other materials: hold a sheet of paper, a plate, a book or foil between the magnet and the clip. Ask your child to explain which materials stop it, if any."
+    },
+    {
+      "title": "Make a box guitar",
+      "text": "Stretch four rubber bands of different thickness around an open shoebox or plastic food tub. Your child plucks each one and listens, then touches a band gently to feel it buzz. Sound is made by vibrations: the band moves back and forth very quickly and makes the air vibrate. Investigate one thing at a time. Which band makes the highest note, the thin or the thick one? What happens when you put a pencil under a band near one end, so the part you pluck is shorter? What changes when you pluck gently or hard? Record what you hear. Thinner, tighter or shorter bands vibrate faster and give a higher note, and a harder pluck makes a louder sound.",
+      "further": "Ask your child to tune the bands to play a simple tune, then explain to the family, using the words vibration, pitch and loudness, how their guitar makes each different note."
+    },
+    {
+      "title": "Where does the sugar go?",
+      "text": "This challenge needs a kitchen scale, a glass of water and some sugar. Put the glass of water on the scale and write down the mass in grams. Weigh three spoons of sugar on a piece of paper and write that down too. Ask your child to predict: after the sugar dissolves and seems to disappear, will the total mass go up, go down or stay the same? Stir the sugar into the water, then put the glass back on the scale with the empty paper beside it and read the mass. It stays the same, give or take a gram. A small taste proves the sugar is still there, in pieces far too small to see.",
+      "further": "Repeat the test with salt, and with an ice cube melting inside a closed jar. Ask your child to explain why the mass stays the same even when something seems to vanish or changes from solid to liquid."
+    }
+  ],
+  "sc.35.bal": [
+    {
+      "title": "Coloured water in a stem",
+      "text": "Stand a stalk of celery with its leaves, or a white flower, in a glass with a little water and ten drops of food colouring. Ask your child to predict where the colour will go and how long it will take. Check after one hour, after six hours and the next day, and draw what you see each time, marking how far up the colour has reached. The leaves slowly change colour. Then an adult cuts across the stalk with a knife so your child can see coloured dots: these are tiny tubes that carry water up from the roots to the leaves. Talk about how a tall date palm also lifts water up its trunk through tubes.",
+      "further": "Make it a fair test: stand one stalk in a warm, bright spot and one in a cool, shady spot, with the same water and colouring. Ask your child which drew the colour up faster, and why."
+    },
+    {
+      "title": "Settling soil in a jar",
+      "text": "Fill a clear jar one third full with a mix of garden soil, sand and a few small stones. Add water until the jar is nearly full, screw the lid on tightly and let your child shake it for one minute. Ask them to predict which pieces will settle first. Watch for five minutes, then leave the jar still until the next day. Your child draws the layers and measures each one in millimetres with a ruler. The biggest, heaviest pieces sink first, then sand, then fine mud on top, while bits of leaf float. Rivers and seas drop sand and mud in the same way, and over millions of years the layers can turn into rock.",
+      "further": "Add a small shell to the mix before shaking and see which layer it ends up in. Talk about how fossils are found in rock layers, and why the lowest layers are usually the oldest."
+    },
+    {
+      "title": "Energy in breakfast",
+      "text": "Pick three breakfast foods, such as a packet of dates, a box of cereal and a carton of laban or milk. Help your child find the energy on each food label, shown in kilocalories (kcal) or kilojoules (kJ) per 100 grams, and put the foods in order from most to least energy. Then trace each food back as far as it goes: dates come from a palm tree, cereal from wheat or oats, and milk from a cow that ate grass and hay. Ask: where did the plants get their energy? Every chain leads back to the Sun, because plants use sunlight to make food. Draw each chain with arrows.",
+      "further": "Compare a fresh fruit, such as grapes, with a dried one, such as raisins, using the energy per 100 grams. Ask your child to explain why drying makes the number so much higher."
+    }
+  ],
+  "sc.68.bio": [
+    {
+      "title": "Yeast balloons",
+      "text": "Yeast is a living fungus that uses sugar for cellular respiration and gives off carbon dioxide gas. You need three small plastic bottles, three balloons, dried baking yeast, sugar and warm tap water (an adult checks it is warm, not hot, about 40 °C). Put one teaspoon of yeast and 100 ml of warm water in each bottle. Add no sugar to the first, one teaspoon to the second and two to the third. Stretch a balloon over each neck. Ask your child to predict which balloon will grow most. After 30 minutes, measure each balloon's circumference with string and a ruler. The bottles with sugar make gas, showing that living cells release energy from sugar.",
+      "further": "Change a different variable: keep the sugar the same and use cold water from the fridge, room temperature water and warm water. Ask your child to explain which bottle makes gas fastest, and why."
+    },
+    {
+      "title": "Roots that find the way down",
+      "text": "Line the inside of a clear jar with damp kitchen paper and slide three dried broad beans or chickpeas between the paper and the glass, so you can see them. Keep the paper damp and check every day for two weeks. Your child draws the seeds each day and measures the root and shoot in millimetres. Once the roots are about two centimetres long, turn the jar on its side. Ask them to predict what the root and shoot will do next. Within a day or two the root bends to grow downward again and the shoot bends upward. This shows that plants respond to their environment: roots respond to gravity, and shoots grow up toward light.",
+      "further": "Grow a second jar in a dark cupboard and compare the shoots after a week. Ask your child to explain why the dark shoots are pale and tall, and what this shows about light and plant growth."
+    },
+    {
+      "title": "The journey of a date",
+      "text": "Ask your child to explain out loud how the sugar in a date ends up giving energy to the muscles in their legs, drawing a simple body outline on a large sheet as they talk. The date is broken down in the digestive system, and glucose passes into the blood through the wall of the small intestine. The heart pumps this blood to the muscles. Meanwhile the lungs take in oxygen, which the blood also carries. In each muscle cell, glucose and oxygen react in respiration, in tiny parts called mitochondria, to release energy. This makes carbon dioxide, which the blood carries back to the lungs to be breathed out. Label each organ with its job.",
+      "further": "Ask your child to add the nervous system: how does the brain make the heart beat faster when they run? Then ask them to teach the whole route to a younger family member."
+    }
+  ],
+  "sc.68.ear": [
+    {
+      "title": "Sand or sea: which heats faster?",
+      "text": "Fill one cup with dry sand and an identical cup with the same mass of water, weighed on a kitchen scale. Put a kitchen thermometer in each, about one centimetre below the surface, or move one thermometer between them and let it settle for a minute. Leave both in the shade for 15 minutes and record the starting temperatures. Then put both in the same sunny spot. Ask your child to predict which will warm up faster. Record every ten minutes for 40 minutes, then move both into the shade and record again as they cool. Plot both on one line graph. Sand heats up and cools down much faster than water does.",
+      "further": "Ask your child to draw the corniche on a sunny afternoon and at night, with arrows for the air. By day warm air rises over the hot land and a sea breeze blows in; at night the breeze reverses."
+    },
+    {
+      "title": "Why Ramadan moves each year",
+      "text": "Ask your child why Ramadan starts about 11 days earlier each year. In a darkened room, use a torch as the Sun, a ball as the Moon and your child's head as the Earth. They hold the ball at arm's length, slightly above their head, and turn slowly, watching the lit part grow from a thin crescent to full and back again. Ask: where is the Moon when it looks full, and where when it is new? One cycle of phases takes about 29.5 days. The Hijri calendar follows the Moon, so its 12 months add up to about 354 days. The solar year is about 365 days, so each Ramadan begins around 11 days earlier.",
+      "further": "Work out roughly how many years Ramadan takes to move through all the seasons and return to the same time of year (about 33). Ask your child to explain their working step by step."
+    },
+    {
+      "title": "Model an underground aquifer",
+      "text": "Much of the UAE's natural fresh water is stored underground. An adult cuts the top off a clear plastic bottle. Inside, your child makes layers: small stones at the bottom, then sand, then a layer of modelling clay pressed flat to the sides, then more sand on top. Ask them to predict where the water will go, then slowly pour in half a cup of water like rain. Watch it soak through the top sand, stop at the clay and spread out. Time how long it takes to reach the clay. Stones and sand have spaces that let water through, but clay does not. Talk about the aflaj of Al Ain: channels that use gravity to carry groundwater to farms.",
+      "further": "Make a well: push a straw down through the top sand to just above the clay, cover the top with a finger and lift out some water. Ask your child why wells can run dry if too much is taken."
+    }
+  ],
+  "sc.68.phy": [
+    {
+      "title": "Keep the ice cube frozen",
+      "text": "Challenge your child to find the wrap that keeps ice frozen longest. Put four identical ice cubes in four small cups. Leave one bare and wrap the other cups in different materials, such as foil, a woollen sock and bubble wrap. Keep all four in the same place, away from sunlight. Ask your child to predict the order and explain why. After one hour, unwrap them and pour the meltwater from each cup into a measuring jug or spoon, recording the millilitres. Thermal energy always moves from warmer things to cooler ones, so the best wrap is the one that slows the flow of heat from the room into the ice. Materials that trap still air usually work best.",
+      "further": "Design the best possible wrap from two or three layers and test it against the winner. Ask your child to explain how their design reduces heat transfer by conduction, convection and radiation."
+    },
+    {
+      "title": "Where does the heat go?",
+      "text": "Ask your child: an air conditioner makes a room cooler, so where does the heat go? Look at the indoor and outdoor units together, without touching the outdoor unit or opening any panels. Feel the cool air from the indoor unit, then, with an adult and at a safe distance, the warm air blowing from the outdoor unit. Inside the pipes, a liquid called the refrigerant evaporates in the indoor coil, taking in thermal energy from the room air. A compressor, powered by electricity, pumps it outside, where it condenses and gives the heat out. Find the drip pipe too: water vapour from the room condenses on the cold coil. A fridge works the same way.",
+      "further": "If the drip pipe is easy to reach, collect its water in a jug for one hour on a humid day and a dry day. Ask your child to explain the difference using the idea of water vapour."
+    },
+    {
+      "title": "Balloon rocket on a string",
+      "text": "Thread a piece of string about four metres long through a drinking straw and tie it tightly between two chair backs. Blow up a balloon, hold the neck closed and tape it under the straw. Let go and measure how far it travels along the string with a tape measure. Now investigate one variable: how full the balloon is. Blow it up to circumferences of 30, 40 and 50 centimetres, measured with string, keeping the same balloon, straw and tape. Predict first, then test each size three times and find the average. Air pushed out of the back pushes the balloon forward with an equal and opposite force, so a fuller balloon is pushed for longer.",
+      "further": "Raise one end of the string so the rocket has to climb, and measure again. Ask your child to draw a force diagram with labelled arrows and explain how gravity now acts against the motion."
+    }
+  ],
+  "sc.68.bal": [
+    {
+      "title": "Heart rate after exercise",
+      "text": "Show your child how to find their pulse on the inside of the wrist with two fingers. Count the beats for 15 seconds and multiply by four to get beats per minute. Record a resting pulse after sitting quietly for five minutes. Ask them to predict what will happen after one minute of gentle star jumps or jogging on the spot. After the exercise, take the pulse straight away and then every minute until it returns to the resting rate. Plot pulse against time on a line graph. The heart beats faster during exercise to deliver more oxygen and glucose to the muscles, and a quicker recovery usually means a fitter heart.",
+      "further": "Compare three activities of different intensity, such as walking, star jumps and climbing stairs, for one minute each with full rest between. Ask your child to explain the pattern using the idea of cellular respiration."
+    },
+    {
+      "title": "Evaporation race",
+      "text": "Pour exactly 200 ml of water into each of three identical shallow bowls. Put one in an air-conditioned room, one on a shady balcony and one in a sunny, breezy spot. Twice a day, at the same times, your child measures the depth of water in millimetres with a ruler held upright in the middle of the bowl. Ask them to predict which bowl will dry first. Keep going for several days until each is dry, recording results in a table and drawing a line graph for each bowl. Heat and moving air speed up evaporation, while humid air holds it back. The sea around the UAE loses so much water this way that it is saltier than most oceans.",
+      "further": "Run a fair test with only one variable: two bowls side by side indoors, one with a fan blowing across it. Ask your child to explain, using particles, why moving air speeds up evaporation."
+    },
+    {
+      "title": "Separate salt from sand",
+      "text": "Mix two spoons of salt with two spoons of sand in a cup and challenge your child to get both back, separately, using only kitchen things. If you have a kitchen scale, weigh each first. Give hints only if needed. One plan works well: add warm tap water and stir, so the salt dissolves but the sand does not. Pour the mixture through a coffee filter or kitchen paper in a sieve; the sand is caught. Pour the clear liquid into a wide dish and leave it in the sun for a day or two until the water evaporates and salt crystals appear. Weigh the dried sand and salt. The method works because the two substances have different properties.",
+      "further": "Add a third ingredient, such as dried lentils, and ask your child to plan all the steps in order before starting. Then ask them to explain why the order of the steps matters."
+    }
+  ],
+  "sc.911.bio": [
+    {
+      "title": "Potato strips in salt water",
+      "text": "An adult uses a knife to cut four potato strips of the same size, about 6 centimetres long and 1 centimetre thick. Make four cups, each with 100 ml of water and 0, 1, 3 or 5 teaspoons of salt. Your child measures each strip's length in millimetres and puts one strip in each cup. Ask them to predict what will happen to each strip. After 24 hours, measure again and work out the percentage change in length. Strips in plain water become firm and slightly longer, while strips in salty water go floppy and shrink. Water moves by osmosis across partially permeable cell membranes, from a more dilute solution to a more concentrated one.",
+      "further": "Plot percentage change against the amount of salt and find where the line crosses zero. Ask your child to explain what that point tells you about the solution inside the potato cells."
+    },
+    {
+      "title": "Crowded pots",
+      "text": "Fill three identical pots or cartons, cut down by an adult, with the same soil. Sow 5 cress seeds or lentils in the first, 20 in the second and 60 in the third, spread evenly. Give each pot the same water and light. Ask your child to predict how crowding will affect the plants. Every two or three days for two weeks, count the living seedlings and measure the height of five plants in each pot. At the end, an adult snips the shoots at soil level and your child weighs each pot's shoots, then works out the mass per plant. Plants compete for light, water and nutrients, so each environment can support only a limited population: its carrying capacity.",
+      "further": "Link the result to the Arabian oryx, which has been returned to protected reserves in the UAE. Ask your child which limiting factors, such as food, water and space, would set the carrying capacity there."
+    },
+    {
+      "title": "Camouflage and natural selection",
+      "text": "Your child cuts small squares of paper, about 1 centimetre across, in three colours, 20 of each, and scatters them on a sand-coloured towel or patterned rug. A family member is the predator and picks up as many as possible, one at a time, in 15 seconds. Count the survivors of each colour. For each survivor, add one new square of the same colour as its offspring. Repeat for five generations and record the numbers in a table. Ask your child to predict which colour will become most common. The best camouflaged colour usually spreads, as with sand-coloured desert animals. This models natural selection: individuals do not change, but the population does over generations.",
+      "further": "Change the environment after five generations by switching to a dark cloth, then continue for five more. Ask your child to explain why variation within a population matters when conditions change."
+    }
+  ],
+  "sc.911.ear": [
+    {
+      "title": "Draw a planet's orbit",
+      "text": "Lay a sheet of paper on thick cardboard and push in two drawing pins 6 centimetres apart (an adult handles the pins). Tie a loop of string 18 centimetres around, put it over the pins and pull it tight with a pencil to trace an oval: an ellipse. The pins are the two foci; in a planet's orbit, the Sun sits at one focus. Draw two more ellipses with the pins 3 centimetres apart and with a single pin, using the same loop. Measure each long axis and work out the eccentricity: the distance between the foci divided by the long axis. Earth's orbit has an eccentricity of about 0.017, so distance from the Sun does not cause our seasons.",
+      "further": "Draw Earth's orbit and that of Halley's Comet, whose eccentricity is about 0.97. Ask your child to use Kepler's second law to explain where in each orbit the object moves fastest, and why."
+    },
+    {
+      "title": "Track the Moon's movement",
+      "text": "Starting a few days after the new crescent appears, go outside at the same time on seven evenings in a row and stand in the same spot. Your child sketches the Moon's shape and its position against buildings or trees, and measures its height above the horizon using a fist held at arm's length: one fist is about 10 degrees. Ask them to predict where the Moon will be tomorrow. Each evening the Moon is further east and more of it is lit, because it moves about 12 to 13 degrees a day along its orbit. That is also why the Moon rises about 50 minutes later each day. Never look at the Sun while searching.",
+      "further": "Use the seven measurements to estimate how many days the Moon takes to go right round the sky and return to the same phase. Compare the estimate with the real value of about 29.5 days."
+    },
+    {
+      "title": "Follow a carbon atom",
+      "text": "Ask your child to tell the story of one carbon atom as it travels through the carbon cycle, drawing each stop on a large sheet. One possible route: carbon dioxide in the air is taken in by a date palm leaf in photosynthesis and becomes part of the sugar in a date. A camel eats the date, and respiration in its cells releases the carbon back into the air as carbon dioxide. Some dissolves in the sea, where a shellfish builds it into a shell of calcium carbonate. Over millions of years, shells can form limestone. Ancient buried plants and plankton became oil and gas, and burning them returns very old carbon to the air quickly.",
+      "further": "Ask your child to label how long the atom might stay at each stop, then mark which arrows human activity has made larger and explain how that affects carbon dioxide in the atmosphere and Earth's temperature."
+    }
+  ],
+  "sc.911.phy": [
+    {
+      "title": "Temperature and reaction rate",
+      "text": "You need three identical small plastic bottles, three balloons, vinegar and baking soda. Use a paper funnel to put one teaspoon of baking soda into each balloon. Pour 50 ml of vinegar into each bottle: one cold from the fridge, one at room temperature and one warmed in a bowl of warm tap water (an adult checks it is warm, not hot). Stretch each balloon over a bottle neck, then lift all three at the same moment so the powder drops in. Ask your child to predict which will fizz fastest. Measure each balloon's circumference with string after 10 seconds and again at the end. Warmer particles move faster and collide more often and with more energy.",
+      "further": "Change the concentration instead: compare full-strength vinegar with vinegar mixed half and half with water. Ask your child to explain both the rate and the final balloon size using collision theory."
+    },
+    {
+      "title": "Read the appliance labels",
+      "text": "Most appliances have a small rating label showing their power in watts (W). With an adult, and only with each appliance switched off and unplugged, your child finds the power of five, such as the kettle, iron, hair dryer, fan and toaster. They estimate how many hours a day each is used, then calculate the energy: power in kilowatts multiplied by time in hours gives kilowatt hours (kWh), the unit on the electricity bill. For example, a 2000 W kettle used for 6 minutes a day uses 2 kW x 0.1 h = 0.2 kWh. Rank the appliances by daily energy, then use the price per kWh on your bill to work out each one's cost.",
+      "further": "Estimate the air conditioner's share using the power from its label or manual and the hours it runs in summer. Ask your child to explain why cooling makes up such a large part of many UAE summer bills."
+    },
+    {
+      "title": "Egg drop challenge",
+      "text": "Challenge your child to protect a raw egg dropped from a measured height of one metre onto a tray, using only household things such as paper, straws, cotton wool, sponge, rubber bands and tape. First, ask them to explain the physics: the egg's momentum must fall to zero when it lands, and the force on it depends on how quickly that happens. If the stop takes longer, the force is smaller, which is why cars have crumple zones and airbags. They sketch a design, build it in 30 minutes, then test it while an adult holds it at the right height, with no climbing. Record what happened, then improve the design for a second egg.",
+      "further": "Raise the drop to 1.5 metres, or limit the materials to ten straws and one metre of tape. Ask your child to calculate the egg's speed just before landing using v squared = 2gh, with g = 9.8 m/s squared."
+    }
+  ],
+  "sc.911.bal": [
+    {
+      "title": "Why sweating cools you",
+      "text": "You need a kitchen thermometer, kitchen paper, water at room temperature and a piece of card to fan with. First, read the thermometer in the air of a room and record it. Then wrap the tip in kitchen paper soaked in the room temperature water, fan it steadily for two minutes and read it again. Ask your child to predict first: will the reading go up, go down or stay the same? The wet tip reads lower, because evaporating water takes thermal energy from its surroundings. This is how sweat helps the body keep a steady temperature. Repeat outdoors on a humid evening: the drop is smaller, because water evaporates less easily into air already full of water vapour.",
+      "further": "Measure the drop on three different days and record the weather each time. Ask your child to explain why a humid August day on the coast can feel worse than a hotter, drier day inland."
+    },
+    {
+      "title": "Measure the Sun's noon angle",
+      "text": "Stand a straight stick upright in modelling clay on a flat, sunny surface and measure its height. Dhuhr begins just after the Sun is highest, so in the half hour before Dhuhr, mark the tip of the shadow every few minutes and measure the shortest shadow. Your child draws a scale triangle, with the stick upright and the shadow along the ground, and measures the Sun's angle with a protractor, or uses tan of the angle = height divided by shadow length. Repeat once a week for six weeks. In Abu Dhabi the noon Sun is about 42 degrees up in late December and nearly overhead in June, because of Earth's tilted axis. Never look at the Sun.",
+      "further": "On a day close to 21 December, estimate your latitude as 90 minus 23.4 minus the noon angle. Ask your child to draw the tilted Earth and explain why this calculation works."
+    },
+    {
+      "title": "Red cabbage colour test",
+      "text": "An adult chops a quarter of a red cabbage and pours hot water from the kettle over it in a bowl. After 20 minutes, strain off the purple liquid: this is an indicator, which changes colour in acids and alkalis. Pour a little into several clear cups. Your child adds one kitchen substance to each: vinegar, lemon juice, baking soda dissolved in water, salt water, sugar water and plain water. Predict first, then record each colour in a table. Acids turn it pink or red, neutral liquids leave it purple and alkalis turn it blue or green. Sort the substances into acids, neutral and alkalis. Never test cleaning products, and never mix them.",
+      "further": "Make a colour scale by adding baking soda solution to vinegar a spoonful at a time, recording each colour. Ask your child to explain what happens to an acid as an alkali is added, and why it fizzes."
+    }
+  ]
+}

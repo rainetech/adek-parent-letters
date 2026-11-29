@@ -407,7 +407,7 @@ function renderPlanNote() {
   if (note.hidden) return;
   note.textContent = `${plural(state.plans.plans, 'letter', 'letters')} will have a home learning plan page. `
     + (state.plans.unreviewed_sets
-      ? 'The activities come from the Family Plan in the teacher MAP dashboard and are still marked as drafts awaiting review. Read the plan pages before you send them.'
+      ? 'The activities and questions come from the teacher MAP dashboard and are still marked as drafts awaiting review. Read the plan pages before you send them.'
       : 'The activities come from the Family Plan in the teacher MAP dashboard.');
 }
 

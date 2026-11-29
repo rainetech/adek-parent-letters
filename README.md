@@ -46,26 +46,36 @@ them. The school fixes the data and uploads again.
 
 ## Home learning plan
 
-Each Template 3 and Template 4 letter can be followed by a home learning plan page: two or three things to try
-at home, and a worked example, for each subject the letter is about. A tick box in step 4 turns it off.
+Each Template 3 and Template 4 letter can be followed by a home learning plan. For each subject the letter is
+about it gives:
 
-The activities are the Family Plan home activities from the teacher MAP dashboard
-(rainetech/teachermapdata.github.io), in English, for Grades 3 to 9. The goal area is picked the dashboard's
-way: the weakest instructional area in the Class Profile file, named only if it is more than 8 RIT below the
-student's overall score. Otherwise, or without Class Profile files, the plan uses the set for all-round skills.
-This rule is separate from the letter's own wording, which names the lowest area.
+- things to try at home: the Family Plan activities from the teacher MAP dashboard, then this site's own further
+  activities, each with a way to take it further;
+- a worked example at the student's grade;
+- practice questions at the student's grade, from the dashboard's practice booklets, with a reading text where the
+  questions need one, and the answers for the adult at the end.
 
-The activities live in `data/home_activities.json`, copied from the dashboard. Do not edit that file by hand.
-Change the activities in the dashboard, then copy them again and rebuild:
+A tick box in step 4 turns the plan off.
 
-```
-node tools/import-home-activities.mjs <path to a checkout of the dashboard>
-```
+The goal area is picked the dashboard's way: the weakest instructional area in the Class Profile file, named only
+if it is more than 8 RIT below the student's overall score. Then the activities and all the questions are for that
+area. Otherwise, or without Class Profile files, the activities are the all-round set and the questions are three
+from each area (Reading keeps to one section, because its questions are about that section's texts). This rule is
+separate from the letter's own wording, which names the lowest area.
 
-The dashboard marks every activity set as a draft awaiting review, and the page says so. Read the plan pages
-before they go to families.
+Where the content lives:
 
-The layout of the plan page is at the end of `templates/Template_3_Different_Results.docx` and
+| File | What it is | How to change it |
+| --- | --- | --- |
+| `data/home_activities.json` | Family Plan activities and booklet questions, copied from the dashboard | Change them in the dashboard, then run `node tools/import-home-activities.mjs <dashboard checkout>` |
+| `data/home_activities_more.json` | This site's further activities, three per set, by the same keys (`ma.68.geo`) | Edit the file, then run the tests |
+
+The tests check the further activities for length, repeats, em dashes, and words unsuitable for a UAE school.
+
+The dashboard marks its activities and booklets as drafts awaiting review, and the page says so. Read the plan
+pages before they go to families.
+
+The layout of the plan is at the end of `templates/Template_3_Different_Results.docx` and
 `templates/Template_4_Additional_Support.docx`, between `{{#has_plan}}` and `{{/has_plan}}`.
 
 ## Changing the letter wording
@@ -108,7 +118,7 @@ deploys `dist/` to GitHub Pages.
 | `src/excel.js` | Reads the grades and wording files and writes the Excel files. |
 | `src/letters.js` | Plans the zip, renders the Word files and writes the letter log. |
 | `src/homeplan.js` | Picks the goal area and the home activities for each plan page. |
-| `data/home_activities.json` | The home activities, copied from the dashboard. |
+| `data/home_activities.json`, `data/home_activities_more.json` | The plan's activities and questions. |
 | `src/app.js`, `src/page.html`, `src/styles.css` | The page itself. |
 | `build/build.mjs` | Puts everything into one `dist/index.html`. |
 | `build/check-site.mjs` | The browser checks. |

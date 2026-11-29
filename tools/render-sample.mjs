@@ -32,7 +32,7 @@ export function render(templateBytes, data) {
 }
 
 const tpl = (id) => readFileSync(new URL(`templates/${rules.templates[id].file}`, root));
-const homePlan = JSON.parse(readFileSync(new URL('data/home_activities.json', root)));
+const homePlan = { ...JSON.parse(readFileSync(new URL('data/home_activities.json', root))), more: JSON.parse(readFileSync(new URL('data/home_activities_more.json', root))) };
 const nwea = readNweaFiles(csvFiles);
 const prepared = prepare(schoolIn, nwea, gradeRows, [], rules);
 attachHomePlans(prepared, nwea, rules, homePlan); // a home learning plan page after each Template 3 and 4 letter

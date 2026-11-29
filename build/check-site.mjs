@@ -168,6 +168,7 @@ const packSizes = packs.map((n) => {
 check(JSON.stringify(packStarts) === JSON.stringify(packSizes) && packStarts.reduce((a, b) => a + b, 0) === 7, `each letter in a pack starts on a new page (letters per pack: ${packStarts.join(', ')})`);
 check((singleXml.match(/<w:pageBreakBefore\/>/g) || []).length === 1, 'an individual letter is one letter');
 check(singleXml.includes('Home learning plan') && singleXml.indexOf('Home learning plan') > singleXml.indexOf('With kind regards'), 'a Template 3 letter is followed by its home learning plan');
+check(singleXml.includes('To take it further') && singleXml.includes('Practice questions') && singleXml.includes('Answers, for you') && singleXml.includes('Grade 7 level'), 'the plan has further activities, Grade 7 practice questions and the answers');
 check(!docXml(zip, '3_Individual_letters/Grade 7/7A/A01_Sample Student A_T2.docx').includes('Home learning plan'), 'a Template 2 letter has no home learning plan');
 check(log.filter((r) => r.home_learning_plan === 'Yes').length === 5, 'the log records 5 home learning plans');
 check(!(await page.$eval('#planNote', (n) => n.hidden)) && /drafts awaiting review/.test(await text(page, '#planNote')), 'the page says the activities are drafts to read first');

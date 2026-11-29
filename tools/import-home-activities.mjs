@@ -1,5 +1,5 @@
-// Copies the home activities from the teacher MAP dashboard's Family Plan into data/home_activities.json,
-// in English, for the grade bands the letters cover (Grades 3 to 9), with the goal areas and the rules
+// Copies the home activities from the teacher MAP dashboard's Family Plan, and the questions from its
+// practice booklets, into data/home_activities.json, in English, for the grade bands the letters cover (Grades 3 to 9), with the goal areas and the rules
 // that pick one. The site reads only that JSON file, so it needs nothing from the dashboard at build time.
 //
 // Usage: node tools/import-home-activities.mjs <path to a checkout of rainetech/teachermapdata.github.io>
@@ -52,15 +52,49 @@ for (const slot of Core.allSlots()) {
   };
 }
 
+// The grade-level practice booklets: for each grade 3 to 9, subject and goal area, a worked example and 10 to 20
+// questions (most with four options), with a reading passage where the questions need one.
+const GRADES = [3, 4, 5, 6, 7, 8, 9];
+const practice = {};
+for (const subject of Object.keys(Core.AREAS)) {
+  for (const grade of GRADES) {
+    let booklet;
+    try { booklet = require(path.resolve(dashboard, `family/booklets/${subject}-${grade}.js`)); } catch { continue; }
+    for (const sec of booklet.sections) {
+      const key = `${subject}.${grade}.${sec.area}`;
+      const passages = (Array.isArray(sec.passage) ? sec.passage : sec.passage ? [sec.passage] : []).map((pa, i) => ({
+        title: clean(pa.title, `${key} passage ${i + 1} title`),
+        paragraphs: String(pa.text).split(/\n+/).map((x) => x.trim()).filter(Boolean).map((x, j) => clean(x, `${key} passage ${i + 1} paragraph ${j + 1}`)),
+      }));
+      practice[key] = {
+        reviewed: Boolean(booklet.reviewed && booklet.reviewed.en),
+        passages,
+        example: {
+          question: clean(sec.example.en.question, `${key} example`),
+          steps: sec.example.en.steps.map((x, i) => clean(x, `${key} example step ${i + 1}`)),
+          answer: clean(sec.example.en.answer, `${key} example answer`),
+        },
+        items: sec.items.map((it, i) => ({
+          q: clean(it.q.en, `${key} question ${i + 1}`),
+          options: it.options ? it.options.en.map((o, j) => clean(o, `${key} question ${i + 1} option ${j + 1}`)) : [],
+          correct: it.options ? it.correct : null,
+          a: clean(it.a.en, `${key} answer ${i + 1}`),
+        })),
+      };
+    }
+  }
+}
+
 const out = {
   _about: 'Home activities for the home learning plan page. Copied from the Family Plan in the teacher MAP dashboard by tools/import-home-activities.mjs. Do not edit by hand: change them in the dashboard and import again.',
-  source: { repository: 'rainetech/teachermapdata.github.io', commit, files: ['family/activities.js', 'family/core.js'] },
+  source: { repository: 'rainetech/teachermapdata.github.io', commit, files: ['family/activities.js', 'family/core.js', 'family/booklets/*.js'] },
   area_gap_rit: Core.AREA_GAP_RIT,
   bands: Object.fromEntries(BANDS.map((b) => [b, Core.BANDS[b].en])),
   areas,
   sets,
+  practice,
 };
 const file = new URL('../data/home_activities.json', import.meta.url);
 writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 const unreviewed = Object.values(sets).filter((s) => !s.reviewed).length;
-console.log(`data/home_activities.json: ${Object.keys(sets).length} activity sets from ${commit.slice(0, 7)}, ${unreviewed} not yet reviewed`);
+console.log(`data/home_activities.json: ${Object.keys(sets).length} activity sets and ${Object.keys(practice).length} practice sections from ${commit.slice(0, 7)}, ${unreviewed} sets not yet reviewed`);
