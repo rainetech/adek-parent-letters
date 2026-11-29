@@ -50,6 +50,45 @@ export function gradesRoster(nwea) {
 const gradeFolder = (s) => (s.grade === null || s.grade === undefined || s.grade === '' ? 'No grade' : `Grade ${s.grade}`);
 const classFolder = (s) => safeName(s.class, 'No class');
 
+// One colour scale for the five performance levels, shared with the templates' guide to the results:
+// [fill, text, bar]. Orange for the levels that need support, blue for those at or above the average.
+const LEVEL_COLOURS = {
+  High: ['2B5C8A', 'FFFFFF', '2B5C8A'],
+  'High average': ['CFE0F0', '1F4468', '6F97C0'],
+  Average: ['E6ECF2', '33475C', '9FB3C8'],
+  'Low average': ['FCE3C7', '8A4A0C', 'F0A65A'],
+  Low: ['F6C08A', '6B3405', 'E07B1A'],
+};
+const BAR_SEGMENTS = 20;
+const xmlText = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const shadedRun = (text, fill, colour, extra = '') => (text
+  ? `<w:r><w:rPr>${extra}<w:color w:val="${colour}"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/></w:rPr><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r>`
+  : '');
+const tableParagraph = (runs) => `<w:p><w:pPr><w:pStyle w:val="TableText"/><w:spacing w:before="40" w:after="0"/></w:pPr>${runs}</w:p>`;
+
+/**
+ * The parts of a letter that are drawn rather than written: for each subject, a coloured label for the
+ * performance level and a bar for the percentile (one segment for each 5 percentiles). They go into the
+ * template as raw Word XML ({{@eng_read_level_xml}}, {{@eng_read_bar_xml}}). Returns a new data object.
+ */
+export function decorateLetter(letter, rules) {
+  const out = { has_plan: false, plan_subjects: [], ...letter };
+  for (const sub of rules.subjects) {
+    const level = letter[`${sub.key}_level`] || '';
+    const pct = parseInt(letter[`${sub.key}_pct`], 10);
+    const colours = LEVEL_COLOURS[level];
+    out[`${sub.key}_level_xml`] = tableParagraph(colours ? shadedRun(`\u00a0${level}\u00a0`, colours[0], colours[1], '<w:b/><w:bCs/><w:sz w:val="19"/><w:szCs w:val="19"/>') : '');
+    if (Number.isFinite(pct) && colours) {
+      const on = Math.max(1, Math.min(BAR_SEGMENTS, Math.round(pct / (100 / BAR_SEGMENTS))));
+      const size = '<w:sz w:val="16"/><w:szCs w:val="16"/>';
+      out[`${sub.key}_bar_xml`] = tableParagraph(shadedRun('\u00a0'.repeat(on * 2), colours[2], colours[2], size) + shadedRun('\u00a0'.repeat((BAR_SEGMENTS - on) * 2), 'E3E8EE', 'E3E8EE', size));
+    } else {
+      out[`${sub.key}_bar_xml`] = tableParagraph('');
+    }
+  }
+  return out;
+}
+
 /** Render one Word template. A tag with no value is a bug in the data, so it throws instead of printing "undefined". */
 export function renderDocx(libs, templateBytes, data) {
   const doc = new libs.Docxtemplater(new libs.PizZip(templateBytes), {
@@ -157,8 +196,8 @@ export async function buildDownload({ result, rules, templates, libs, output = '
     const job = jobs[i];
     const bytes = templates[rules.templates[job.template].file];
     if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
-    // A letter with no home learning plan attached (attachHomePlans not called) renders without one.
-    const data = job.letters ? { ...result.school, letters: job.letters.map((l) => ({ has_plan: false, plan_subjects: [], ...l })) } : result.school;
+    // decorateLetter adds the drawn parts, and no home learning plan when attachHomePlans was not called.
+    const data = job.letters ? { ...result.school, letters: job.letters.map((l) => decorateLetter(l, rules)) } : result.school;
     // The Word files are already compressed, so the zip only stores them.
     zip.add(job.path, renderDocx(libs, bytes, data));
     counts[job.kind] += 1;

@@ -143,6 +143,15 @@ check(sheetRows(fs.readFileSync(sampleGrades.file)).length === 12, 'the sample g
 
 const pack = await saveDownload(page, '#downloadBtn', 'letters.zip');
 check(pack.suggested === 'ADEK_Letters_Sample Campus_Fall 2026.zip', `zip is named ${pack.suggested}`);
+// The coffee button and prompt, as on the teacher MAP dashboard: a plain link, and a prompt after the download.
+const coffee = await page.$eval('#supportDockCoffee', (a) => ({ href: a.href, rel: a.rel, target: a.target, shown: !a.closest('[hidden]') }));
+check(coffee.shown && coffee.href === 'https://www.buymeacoffee.com/Rainetech' && /noopener/.test(coffee.rel) && /noreferrer/.test(coffee.rel) && coffee.target === '_blank',
+  'the Buy me a coffee button is a plain link that opens in a new tab');
+await page.waitForSelector('#supportBackdrop:not([hidden])', { timeout: 8000 });
+check(/Was this useful/.test(await text(page, '#supportPrompt')) && await page.$eval('#supportPromptCoffee', (a) => a.href) === coffee.href, 'the coffee prompt appears after the letters download');
+await page.click('#supportPromptNever');
+check(await page.$eval('#supportBackdrop', (n) => n.hidden) && await page.evaluate(() => localStorage.getItem('adek-parent-letters.support-prompt-off')) === 'yes',
+  'Don\'t show this again closes it and is remembered');
 const zip = new PizZip(fs.readFileSync(pack.file));
 const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
 const singles = names.filter((n) => n.startsWith('3_Individual_letters/'));
@@ -169,7 +178,7 @@ const packSizes = packs.map((n) => {
 check(JSON.stringify(packStarts) === JSON.stringify(packSizes) && packStarts.reduce((a, b) => a + b, 0) === 7, `each letter in a pack starts on a new page (letters per pack: ${packStarts.join(', ')})`);
 check((singleXml.match(/<w:pageBreakBefore\/>/g) || []).length === 1, 'an individual letter is one letter');
 check(singleXml.includes('Home learning plan') && singleXml.indexOf('Home learning plan') > singleXml.indexOf('With kind regards'), 'a Template 3 letter is followed by its home learning plan');
-check(singleXml.includes('To take it further') && singleXml.includes('Practice questions') && singleXml.includes('Answers, for you') && singleXml.includes('Grade 7 level'), 'the plan has further activities, Grade 7 practice questions and the answers');
+check(singleXml.includes('Take it further') && singleXml.includes('Practice questions') && singleXml.includes('Answers, for you') && singleXml.includes('Grade 7 level'), 'the plan has further activities, Grade 7 practice questions and the answers');
 check(!docXml(zip, '3_Individual_letters/Grade 7/7A/A01_Sample Student A_T2.docx').includes('Home learning plan'), 'a Template 2 letter has no home learning plan');
 check(log.filter((r) => r.home_learning_plan === 'Yes').length === 5, 'the log records 5 home learning plans');
 check(!(await page.$eval('#planNote', (n) => n.hidden)) && /drafts awaiting review/.test(await text(page, '#planNote')), 'the page says the activities are drafts to read first');
@@ -194,6 +203,8 @@ await page.waitForFunction(() => /read\./.test(document.getElementById('wordingS
 const again = new PizZip(fs.readFileSync((await saveDownload(page, '#downloadBtn', 'letters2.zip')).file));
 const editedName = Object.keys(again.files).find((n) => n.startsWith('3_') && n.includes(`/${wordingRows[0].student_id}_`));
 check(docXml(again, editedName).includes('Edited by the teacher for the check.'), 'teacher wording uploaded in step 2 replaces the draft');
+await page.waitForTimeout(3500);
+check(await page.$eval('#supportBackdrop', (n) => n.hidden), 'the prompt does not come back after it was turned off');
 
 // ---------- 2. A new visit remembers the school, then ASG files only ----------
 console.log('\nASG files only');

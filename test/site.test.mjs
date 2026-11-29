@@ -169,3 +169,16 @@ test('the zip writer makes a valid zip that keeps every byte and UTF-8 names', a
   assert.deepEqual(back.file('3_Individual_letters/Grade 7/7A/A01_Maryam Al Nuaimi_T2.docx').asUint8Array(), docx);
   assert.equal(back.file('notes/مرحبا.txt').asText(), 'hello');
 });
+
+test('every template and every Word file in the download is well-formed XML', async () => {
+  const { DOMParser } = require('@xmldom/xmldom');
+  const strict = (xml, where) => new DOMParser({ onError: (level, msg) => { if (level !== 'warning') throw new Error(`${where}: ${msg}`); } }).parseFromString(xml, 'text/xml');
+  const parts = (bytes, where) => {
+    const z = new PizZip(bytes);
+    for (const n of Object.keys(z.files).filter((f) => /\.(xml|rels)$/.test(f))) strict(z.file(n).asText(), `${where} ${n}`);
+  };
+  for (const [name, bytes] of Object.entries(templates)) parts(bytes, name);
+  const built = await buildDownload({ result, rules, templates, libs });
+  const zip = new PizZip(built.file);
+  for (const n of Object.keys(zip.files).filter((f) => f.endsWith('.docx') || f.endsWith('.xlsx'))) parts(zip.file(n).asUint8Array(), n);
+});

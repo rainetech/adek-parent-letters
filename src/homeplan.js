@@ -88,7 +88,7 @@ export function planSubject(plan, subject, nweaSubject, grade) {
 
   const more = (plan.more && Array.isArray(plan.more[setKey]) && plan.more[setKey]) || [];
   const activities = [...set.activities.map((a) => ({ ...a, further: '' })), ...more]
-    .map((a) => ({ title: /[.?!]$/.test(a.title) ? a.title : `${a.title}.`, text: a.text, further: a.further || '', has_further: Boolean(a.further) }));
+    .map((a, i) => ({ n: String(i + 1), title: a.title.replace(/\.$/, ''), text: a.text, further: a.further || '', has_further: Boolean(a.further) }));
 
   const weakest = areas.filter((a) => a.code && Number.isFinite(a.rit)).sort((a, b) => a.rit - b.rit)[0];
   const practice = practiceFor(plan, code, Number(grade), known ? known.code : null, weakest ? weakest.code : null);

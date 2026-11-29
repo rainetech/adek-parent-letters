@@ -116,7 +116,8 @@ test('this site\'s further activities follow the dashboard\'s, each with a way t
       const part = planSubject(plan, sub, undefined, grade);
       assert.equal(part.activities.length, plan.sets[key].activities.length + plan.more[key].length);
       assert.equal(part.activities.at(-1).further, plan.more[key].at(-1).further);
-      assert.ok(part.activities.every((a) => /[.?!]$/.test(a.title) && !/[.?!]\.$/.test(a.title)), 'each title ends with one mark');
+      assert.deepEqual(part.activities.map((a) => a.n), part.activities.map((_, i) => String(i + 1)));
+      assert.ok(part.activities.every((a) => !/\.$/.test(a.title)), 'titles stand alone on the card, with no full stop');
       assert.equal(part.activities[0].has_further, false);
     }
   }

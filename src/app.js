@@ -24,6 +24,13 @@ const REMEMBERED = ['school_name', 'principal_name', 'contact_name_title', 'cont
 const STORE_KEY = 'adek-parent-letters.school';
 const PLAN_KEY = 'adek-parent-letters.home-plan';
 const TABLE_LIMIT = 200;
+
+// Support links. Plain links opened in a new tab: no third-party widget or script is loaded, so the page still
+// makes no network request of its own. An empty entry hides its button and stops the prompt.
+const SUPPORT_LINKS = { coffee: 'https://www.buymeacoffee.com/Rainetech' };
+// The prompt comes a moment after the letters have downloaded, when the tool has just done its job.
+const SUPPORT_PROMPT_DELAY_MS = 2500;
+const SUPPORT_KEY = 'adek-parent-letters.support-prompt-off';
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const state = {
@@ -36,6 +43,8 @@ const state = {
   auto: { school_name: '', assessment_window: '' },
   showAll: false,
   busy: false,
+  supportSnoozed: false,
+  supportReturnFocus: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -464,6 +473,7 @@ async function download() {
     const n = built.counts;
     setStatus('downloadStatus', `Done. ${built.name} holds ${plural(n.single, 'individual letter', 'individual letters')}, `
       + `${plural(n.pack, 'class print pack', 'class print packs')}, ${number(n.school)} documents for all families and the letter log.`, 'good');
+    queueSupportPrompt();
   } catch (error) {
     setStatus('downloadStatus', `The letters could not be built: ${error && error.message ? error.message : 'unknown error'}. Nothing was downloaded.`, 'bad');
   } finally {
@@ -471,6 +481,51 @@ async function download() {
     bar.hidden = true;
     $('downloadBtn').disabled = !state.result || Boolean(state.result.missing_columns.length) || Boolean(missingSchoolFields().length);
   }
+}
+
+// ---------- Support ----------
+
+const hasCoffee = () => typeof SUPPORT_LINKS.coffee === 'string' && /^https:\/\//.test(SUPPORT_LINKS.coffee.trim());
+
+function supportPromptOff() {
+  try { return localStorage.getItem(SUPPORT_KEY) === 'yes'; } catch { return false; }
+}
+
+function setupSupport() {
+  const coffee = hasCoffee();
+  $('supportDock').hidden = !coffee;
+  if (!coffee) return;
+  $('supportDockCoffee').href = SUPPORT_LINKS.coffee.trim();
+  $('supportPromptCoffee').href = SUPPORT_LINKS.coffee.trim();
+  $('supportClose').addEventListener('click', () => closeSupportPrompt(false));
+  $('supportPromptLater').addEventListener('click', () => closeSupportPrompt(false));
+  $('supportPromptNever').addEventListener('click', () => closeSupportPrompt(true));
+  // Someone who clicked through has done their bit: stop asking. The link itself opens the page.
+  $('supportPromptCoffee').addEventListener('click', () => closeSupportPrompt(true));
+  $('supportBackdrop').addEventListener('click', (event) => { if (event.target === $('supportBackdrop')) closeSupportPrompt(false); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('supportBackdrop').hidden) closeSupportPrompt(false); });
+}
+
+function queueSupportPrompt() {
+  if (!hasCoffee() || state.supportSnoozed || supportPromptOff()) return;
+  setTimeout(() => {
+    if (state.busy || state.supportSnoozed || supportPromptOff() || !$('supportBackdrop').hidden) return;
+    state.supportReturnFocus = document.activeElement;
+    $('supportBackdrop').hidden = false;
+    requestAnimationFrame(() => $('supportBackdrop').classList.add('is-open'));
+    $('supportClose').focus();
+  }, SUPPORT_PROMPT_DELAY_MS);
+}
+
+function closeSupportPrompt(permanently) {
+  if ($('supportBackdrop').hidden) return;
+  if (permanently) { try { localStorage.setItem(SUPPORT_KEY, 'yes'); } catch { /* storage is off */ } }
+  state.supportSnoozed = true; // either way, not again on this visit
+  $('supportBackdrop').classList.remove('is-open');
+  $('supportBackdrop').hidden = true;
+  const back = state.supportReturnFocus;
+  state.supportReturnFocus = null;
+  if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
 }
 
 // ---------- Wiring ----------
@@ -495,6 +550,7 @@ function wireDrop(zoneId, inputId, onFiles) {
 
 function start() {
   loadRemembered();
+  setupSupport();
   // A file dropped outside a drop area must not make the browser leave the page.
   for (const type of ['dragover', 'drop']) window.addEventListener(type, (event) => event.preventDefault());
 

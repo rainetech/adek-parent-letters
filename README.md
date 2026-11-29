@@ -84,6 +84,17 @@ The letters are the Word files in `templates/`. Open one in Word, edit the wordi
 exactly as they are. Templates 2, 3 and 4 are wrapped in `{{#letters}}` and `{{/letters}}` so one file can make a
 single letter or a whole class pack. Keep both of those tags too. Then rebuild.
 
+The results table draws each percentile as a bar and each performance level as a coloured label. These come
+from tags such as `{{@math_bar_xml}}` and `{{@math_level_xml}}`: leave them in their cells. The colours are set
+in `src/letters.js` (`LEVEL_COLOURS`) and match the guide to the results in Template 1B.
+
+## Support
+
+The page has a Buy me a coffee button, and a short prompt after the letters download, as the teacher MAP
+dashboard does. Both are plain links that open in a new tab: no third-party script is loaded, so the page still
+makes no network request of its own. "Don't show this again" is remembered on the device. The link is
+`SUPPORT_LINKS` in `src/app.js`; leave it empty to hide both.
+
 ## Changing the mark threshold
 
 `data/letter_rules.json` holds the rules. `school_mark_expected` is the school mark that counts as on track

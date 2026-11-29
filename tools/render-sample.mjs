@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
 import { attachHomePlans } from '../src/homeplan.js';
+import { decorateLetter } from '../src/letters.js';
 
 const require = createRequire(import.meta.url);
 const PizZip = require('pizzip');
@@ -41,11 +42,11 @@ mkdirSync(out, { recursive: true });
 
 // One file per student
 for (const s of students.filter((x) => x.status === 'letter')) {
-  writeFileSync(`${out}/${s.student_id}_${s.template}.docx`, render(tpl(s.template), { ...school, letters: [s.data] }));
+  writeFileSync(`${out}/${s.student_id}_${s.template}.docx`, render(tpl(s.template), { ...school, letters: [decorateLetter(s.data, rules)] }));
 }
 // One pack per template (the site makes these per class)
 for (const t of ['T2', 'T3', 'T4']) {
-  const letters = students.filter((x) => x.template === t && x.status === 'letter').map((x) => x.data);
+  const letters = students.filter((x) => x.template === t && x.status === 'letter').map((x) => decorateLetter(x.data, rules));
   if (letters.length) writeFileSync(`${out}/PACK_${t}.docx`, render(tpl(t), { ...school, letters }));
 }
 // School-level letters

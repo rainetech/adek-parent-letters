@@ -367,6 +367,62 @@ progress[hidden] { display: none; }
   .step { padding: 16px 14px; }
 }
 
+/* Support dock and coffee prompt, as on the teacher MAP dashboard. */
+.support-dock { position: fixed; left: 18px; bottom: 20px; z-index: 1200; display: flex; gap: 8px; }
+.support-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px;
+  border: 1px solid var(--line-strong); font-size: 0.82rem; font-weight: 800; text-decoration: none; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(23, 32, 51, 0.16); transition: transform 0.12s ease, background 0.12s ease;
+}
+.support-chip:hover { transform: translateY(-2px); }
+
+/* Buy Me a Coffee brand treatment, rebuilt locally. Their own button pairs white text with #5F7FFF, which
+   measures 3.52:1 and fails WCAG AA for text this size. #4A63E0 is the same hue a few steps darker (5.06:1). */
+:root { --bmc-blue: #4A63E0; --bmc-blue-hover: #3D51CC; }
+.coffee-btn, .support-chip.coffee { background: var(--bmc-blue); border-color: var(--bmc-blue); color: #fff; }
+.coffee-btn:hover, .support-chip.coffee:hover { background: var(--bmc-blue-hover); border-color: var(--bmc-blue-hover); color: #fff; }
+.coffee-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.coffee-cup { flex-shrink: 0; }
+
+.support-backdrop {
+  position: fixed; inset: 0; z-index: 1400; display: grid; place-items: center; padding: 20px;
+  background: rgba(9, 15, 26, 0.5); opacity: 0; transition: opacity 0.26s ease;
+}
+.support-backdrop.is-open { opacity: 1; }
+.support-prompt {
+  position: relative; width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 22px 48px rgba(23, 32, 51, 0.14); padding: 30px 28px 22px; text-align: center;
+}
+.support-prompt::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(90deg, #e5c11a, #f77f00);
+}
+.support-emoji { font-size: 34px; line-height: 1; display: block; margin-bottom: 8px; }
+.support-prompt h2 { margin: 0 0 8px; font-size: 20px; }
+.support-prompt p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.support-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+.support-close {
+  position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.support-close:hover { background: var(--slate-soft); color: var(--text); }
+.support-footnote { display: flex; gap: 16px; justify-content: center; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.link-button {
+  background: none; border: 0; padding: 2px 4px; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.link-button:hover { color: var(--text); }
+.app-shell { padding-bottom: 80px; }
+
+@media (max-width: 620px) {
+  .support-dock { left: 12px; bottom: 14px; }
+  .support-chip { padding: 8px 12px; font-size: 0.76rem; }
+}
+
+@media print {
+  .support-dock, .support-backdrop { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
 }
