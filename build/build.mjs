@@ -11,7 +11,7 @@ const base64 = (p) => readFileSync(new URL(p, root)).toString('base64');
 const sha256 = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
 // Our own text must not contain em dashes (house style). The libraries are not checked.
-const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/excel.js', 'src/letters.js', 'README.md'];
+const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/excel.js', 'src/letters.js', 'src/homeplan.js', 'data/home_activities.json', 'README.md'];
 for (const file of own) {
   let text = '';
   try { text = read(file); } catch { continue; }
@@ -25,6 +25,7 @@ const sampleCsv = readdirSync(new URL('sample/', root)).filter((f) => f.endsWith
   .map((name) => ({ name, text: read(`sample/${name}`) }));
 const assets = {
   rules,
+  homePlan: JSON.parse(read('data/home_activities.json')),
   templates,
   gradesTemplate: base64('data/Internal_Grades_Template.xlsx'),
   sample: { csv: sampleCsv, grades: base64('sample/Internal_Grades.xlsx') },

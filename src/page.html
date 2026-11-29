@@ -201,6 +201,8 @@
           <p class="step-help">One zip file with the letters for all families, a print pack for each class, a letter for each student and a log for your records. The zip is built on this device.</p>
         </div>
       </div>
+      <label class="check-row"><input id="planToggle" type="checkbox" checked> Add a home learning plan page after each Template 3 and Template 4 letter, with things to try at home in the subjects the letter is about</label>
+      <p class="notice warn" id="planNote" hidden></p>
       <div class="btn-row">
         <button class="btn primary large" id="downloadBtn" type="button" disabled>Download all letters</button>
         <span class="download-name" id="downloadName"></span>
@@ -209,7 +211,7 @@
       <div class="status-line" id="downloadStatus" role="status" aria-live="polite">Finish steps 1 to 3 first.</div>
       <ul class="zip-tree" aria-label="What is in the zip file">
         <li><code>1_All_families</code> Template 1A, 1B and 1C and the Parent FAQ, with your school details filled in</li>
-        <li><code>2_Print_packs</code> one Word file per class per template, with a new page for each letter</li>
+        <li><code>2_Print_packs</code> one Word file per class per template, with a new page for each letter and its home learning plan</li>
         <li><code>3_Individual_letters</code> one Word file per student, in folders by grade and class</li>
         <li><code>Letter_Log.xlsx</code> one row per student, with empty columns for your ADEK record</li>
       </ul>

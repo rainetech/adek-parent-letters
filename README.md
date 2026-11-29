@@ -44,6 +44,30 @@ ADEK_Letters_<school>_<assessment window>.zip
 Students whose data does not fit a letter are held for review and listed with the reason. No letter is made for
 them. The school fixes the data and uploads again.
 
+## Home learning plan
+
+Each Template 3 and Template 4 letter can be followed by a home learning plan page: two or three things to try
+at home, and a worked example, for each subject the letter is about. A tick box in step 4 turns it off.
+
+The activities are the Family Plan home activities from the teacher MAP dashboard
+(rainetech/teachermapdata.github.io), in English, for Grades 3 to 9. The goal area is picked the dashboard's
+way: the weakest instructional area in the Class Profile file, named only if it is more than 8 RIT below the
+student's overall score. Otherwise, or without Class Profile files, the plan uses the set for all-round skills.
+This rule is separate from the letter's own wording, which names the lowest area.
+
+The activities live in `data/home_activities.json`, copied from the dashboard. Do not edit that file by hand.
+Change the activities in the dashboard, then copy them again and rebuild:
+
+```
+node tools/import-home-activities.mjs <path to a checkout of the dashboard>
+```
+
+The dashboard marks every activity set as a draft awaiting review, and the page says so. Read the plan pages
+before they go to families.
+
+The layout of the plan page is at the end of `templates/Template_3_Different_Results.docx` and
+`templates/Template_4_Additional_Support.docx`, between `{{#has_plan}}` and `{{/has_plan}}`.
+
 ## Changing the letter wording
 
 The letters are the Word files in `templates/`. Open one in Word, edit the wording, and leave the `{{tags}}`
@@ -83,6 +107,8 @@ deploys `dist/` to GitHub Pages.
 | `src/routing.js` | Decides each student's letter and builds the data for the Word template. |
 | `src/excel.js` | Reads the grades and wording files and writes the Excel files. |
 | `src/letters.js` | Plans the zip, renders the Word files and writes the letter log. |
+| `src/homeplan.js` | Picks the goal area and the home activities for each plan page. |
+| `data/home_activities.json` | The home activities, copied from the dashboard. |
 | `src/app.js`, `src/page.html`, `src/styles.css` | The page itself. |
 | `build/build.mjs` | Puts everything into one `dist/index.html`. |
 | `build/check-site.mjs` | The browser checks. |

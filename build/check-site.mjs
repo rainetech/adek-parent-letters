@@ -167,9 +167,17 @@ const packSizes = packs.map((n) => {
 });
 check(JSON.stringify(packStarts) === JSON.stringify(packSizes) && packStarts.reduce((a, b) => a + b, 0) === 7, `each letter in a pack starts on a new page (letters per pack: ${packStarts.join(', ')})`);
 check((singleXml.match(/<w:pageBreakBefore\/>/g) || []).length === 1, 'an individual letter is one letter');
+check(singleXml.includes('Home learning plan') && singleXml.indexOf('Home learning plan') > singleXml.indexOf('With kind regards'), 'a Template 3 letter is followed by its home learning plan');
+check(!docXml(zip, '3_Individual_letters/Grade 7/7A/A01_Sample Student A_T2.docx').includes('Home learning plan'), 'a Template 2 letter has no home learning plan');
+check(log.filter((r) => r.home_learning_plan === 'Yes').length === 5, 'the log records 5 home learning plans');
+check(!(await page.$eval('#planNote', (n) => n.hidden)) && /drafts awaiting review/.test(await text(page, '#planNote')), 'the page says the activities are drafts to read first');
 check(singleXml.includes('Sample Student B') && singleXml.includes('Principal Name') && singleXml.includes('5 January 2027'), 'an individual letter carries the student, the principal and the date');
 check(docXml(zip, '1_All_families/Template_1B_Grades_3-9_MAP_Growth.docx').includes('Sample Campus'), 'the all-family letters carry the school name');
 
+await page.uncheck('#planToggle');
+const noPlan = new PizZip(fs.readFileSync((await saveDownload(page, '#downloadBtn', 'letters_noplan.zip')).file));
+check(Object.keys(noPlan.files).filter((n) => n.endsWith('.docx')).every((n) => !docXml(noPlan, n).includes('Home learning plan')), 'with the box unticked, no letter has a plan');
+await page.check('#planToggle');
 const stored = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
 check(stored.includes('Principal Name') && !/Sample Student|A0\d/.test(stored), 'school details are remembered, student data is not');
 

@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
+import { attachHomePlans } from '../src/homeplan.js';
 
 const require = createRequire(import.meta.url);
 const PizZip = require('pizzip');
@@ -31,7 +32,11 @@ export function render(templateBytes, data) {
 }
 
 const tpl = (id) => readFileSync(new URL(`templates/${rules.templates[id].file}`, root));
-const { school, students, counts, warnings } = prepare(schoolIn, readNweaFiles(csvFiles), gradeRows, [], rules);
+const homePlan = JSON.parse(readFileSync(new URL('data/home_activities.json', root)));
+const nwea = readNweaFiles(csvFiles);
+const prepared = prepare(schoolIn, nwea, gradeRows, [], rules);
+attachHomePlans(prepared, nwea, rules, homePlan); // a home learning plan page after each Template 3 and 4 letter
+const { school, students, counts, warnings } = prepared;
 mkdirSync(out, { recursive: true });
 
 // One file per student

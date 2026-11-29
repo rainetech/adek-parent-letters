@@ -4,6 +4,7 @@
 
 import { readNweaFiles } from './nwea.js';
 import { prepare } from './prepare.js';
+import { attachHomePlans } from './homeplan.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
 import { buildDownload, gradesRoster, letterLabel, wordingSheet, zipName } from './letters.js';
 
@@ -21,6 +22,7 @@ const SCHOOL_FIELDS = [
 ];
 const REMEMBERED = ['school_name', 'principal_name', 'contact_name_title', 'contact_details'];
 const STORE_KEY = 'adek-parent-letters.school';
+const PLAN_KEY = 'adek-parent-letters.home-plan';
 const TABLE_LIMIT = 200;
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -30,6 +32,7 @@ const state = {
   grades: null, // { name, rows }
   wording: null, // { name, rows }
   result: null,
+  plans: { plans: 0, unreviewed_sets: 0 },
   auto: { school_name: '', assessment_window: '' },
   showAll: false,
   busy: false,
@@ -87,6 +90,7 @@ function loadRemembered() {
     if (typeof saved[key] === 'string') $(`f_${key}`).value = saved[key].slice(0, 200);
   }
   $('f_letter_date').value = todayISO();
+  try { if (localStorage.getItem(PLAN_KEY) === 'off') $('planToggle').checked = false; } catch { /* storage is off: keep the default */ }
 }
 
 function remember() {
@@ -169,6 +173,7 @@ function recompute() {
   }
   const ready = state.nwea && state.nwea.students.length && state.grades && state.grades.rows.length;
   state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, state.wording ? state.wording.rows : [], RULES) : null;
+  state.plans = state.result ? attachHomePlans(state.result, state.nwea, RULES, ASSETS.homePlan, $('planToggle').checked) : { plans: 0, unreviewed_sets: 0 };
   render();
 }
 
@@ -390,8 +395,20 @@ function renderDownload() {
   else if (missing.length) setStatus('downloadStatus', 'Fill in the school details in step 3 first.');
   else {
     const c = result.counts;
-    setStatus('downloadStatus', `Ready: ${plural(c.T2 + c.T3 + c.T4, 'student letter', 'student letters')}, the class print packs, 4 documents for all families and the letter log.`);
+    const plans = state.plans.plans ? `, ${plural(state.plans.plans, 'home learning plan', 'home learning plans')}` : '';
+    setStatus('downloadStatus', `Ready: ${plural(c.T2 + c.T3 + c.T4, 'student letter', 'student letters')}${plans}, the class print packs, 4 documents for all families and the letter log.`);
   }
+}
+
+function renderPlanNote() {
+  const on = $('planToggle').checked;
+  const note = $('planNote');
+  note.hidden = !(on && state.plans.plans);
+  if (note.hidden) return;
+  note.textContent = `${plural(state.plans.plans, 'letter', 'letters')} will have a home learning plan page. `
+    + (state.plans.unreviewed_sets
+      ? 'The activities come from the Family Plan in the teacher MAP dashboard and are still marked as drafts awaiting review. Read the plan pages before you send them.'
+      : 'The activities come from the Family Plan in the teacher MAP dashboard.');
 }
 
 function renderSteps() {
@@ -409,6 +426,7 @@ function render() {
   renderGrades();
   renderCheck();
   renderDownload();
+  renderPlanNote();
   renderSteps();
 }
 
@@ -493,6 +511,10 @@ function start() {
     if (state.result) saveFile(writeWorkbook(libs.XLSX, [wordingSheet(state.result)]), 'Teacher_Wording.xlsx', XLSX_TYPE);
   });
   $('downloadBtn').addEventListener('click', download);
+  $('planToggle').addEventListener('change', () => {
+    try { localStorage.setItem(PLAN_KEY, $('planToggle').checked ? 'on' : 'off'); } catch { /* storage is off */ }
+    recompute();
+  });
 
   $('schoolForm').addEventListener('submit', (event) => event.preventDefault());
   $('schoolForm').addEventListener('input', () => { remember(); recomputeSoon(); });

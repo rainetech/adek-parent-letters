@@ -1,0 +1,1503 @@
+{
+  "_about": "Home activities for the home learning plan page. Copied from the Family Plan in the teacher MAP dashboard by tools/import-home-activities.mjs. Do not edit by hand: change them in the dashboard and import again.",
+  "source": {
+    "repository": "rainetech/teachermapdata.github.io",
+    "commit": "1927bd1d7e15fe336733e49e77f4f79a1c299890",
+    "files": [
+      "family/activities.js",
+      "family/core.js"
+    ]
+  },
+  "area_gap_rit": 8,
+  "bands": {
+    "35": "Grades 3 to 5",
+    "68": "Grades 6 to 8",
+    "911": "Grades 9 to 11"
+  },
+  "areas": {
+    "ma": [
+      {
+        "code": "alg",
+        "label": "Patterns, equations and algebra thinking",
+        "match": "algebra|equations|functions|patterns",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "geo",
+        "label": "Shapes, measuring and space",
+        "match": "geometry|measurement",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "dat",
+        "label": "Data, graphs and chance",
+        "match": "statistic|probability|data",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "num",
+        "label": "Numbers and calculating",
+        "match": "number|computation|operations|numeric",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      }
+    ],
+    "rd": [
+      {
+        "code": "voc",
+        "label": "Word meanings and how writers use words",
+        "match": "vocab|word",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "inf",
+        "label": "Reading nonfiction",
+        "match": "nonfiction|non-fiction|informational",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "lit",
+        "label": "Stories, poems and plays",
+        "match": "fiction|literar|poetry|literature",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      }
+    ],
+    "lu": [
+      {
+        "code": "cps",
+        "label": "Capital letters, punctuation and spelling",
+        "match": "capital|punctuation|spelling|mechanics",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "gru",
+        "label": "Grammar and word usage",
+        "match": "grammar|parts of speech|usage",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "wri",
+        "label": "Writing",
+        "match": "writing|composition|research|narrative|process",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      }
+    ],
+    "sc": [
+      {
+        "code": "bio",
+        "label": "Living things",
+        "match": "biolog|life|organism|ecosystem|heredity|inheritance",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "ear",
+        "label": "Earth and space",
+        "match": "earth|space",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      },
+      {
+        "code": "phy",
+        "label": "Matter, forces and energy",
+        "match": "physic|chemistry|matter|forces|energy",
+        "flags": "i",
+        "bands": [
+          "35",
+          "68",
+          "911"
+        ]
+      }
+    ]
+  },
+  "sets": {
+    "ma.35.alg": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Pattern hunt",
+          "text": "Look for repeating patterns at home and out and about: the stripes in a sadu woven rug, the tiles in a corridor, the windows on a tower. Ask your child to say the rule in words (for example, two red stripes then one black stripe) and to draw the next three steps. Then ask: what would the 10th stripe be? Let them work it out without drawing every step."
+        },
+        {
+          "title": "The balance puzzle",
+          "text": "Fill a small bag with a secret number of dates and tell your child that the bag and 7 loose dates weigh the same as 15 loose dates. How many dates are in the bag? Write it as a number sentence with a box for the mystery number (box + 7 = 15), then solve it by taking 7 from each side. Make three more puzzles together, and let your child set one for you."
+        },
+        {
+          "title": "Guess my rule",
+          "text": "Think of a secret rule such as double it and add 1. Your child says a number, you say the answer (3 gives 7, 5 gives 11). After three or four turns they guess the rule and test it. Swap roles. Keep a small table of in and out numbers on paper, because seeing the table is what helps them spot the rule."
+        }
+      ],
+      "example": {
+        "question": "Solve n + 17 = 40. Then say the rule of this pattern: 5, 11, 17, 23, __",
+        "steps": [
+          "To find n, undo the adding: 40 - 17 = 23, so n = 23.",
+          "Check it: 23 + 17 = 40. Yes.",
+          "For the pattern, look at the jumps: 11 - 5 = 6, 17 - 11 = 6, 23 - 17 = 6.",
+          "The rule is add 6, so the next number is 23 + 6 = 29."
+        ],
+        "answer": "n = 23, and the next number is 29"
+      }
+    },
+    "ma.35.geo": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Shape hunt",
+          "text": "Go on a ten-minute shape hunt at home, at the mall or on a walk: find a cylinder (a tin or a pillar), a rectangle (a door), a triangle (a roof or a road sign) and a circle (a clock). Ask your child to describe each one with maths words: how many sides, how many corners, are the sides equal? Then ask which shape is hardest to stack and why."
+        },
+        {
+          "title": "Measure the rug",
+          "text": "Estimate first, then measure a rug, a table or a balcony with a ruler or tape in centimetres or metres. Work out the perimeter (the distance round the edge) by adding all the sides. Then cover a small rectangle with square sticky notes to find its area by counting, and notice that multiplying the two sides gives the same answer."
+        },
+        {
+          "title": "Draw a map to scale",
+          "text": "Draw a map of the route from your home to school or to a favourite shop. Choose a scale together, for example 1 cm for every 10 metres. Ask your child to measure each part of the route on the map and to work out the real distance. Which turn is a right angle, and which is smaller or bigger than a right angle?"
+        }
+      ],
+      "example": {
+        "question": "A rectangular garden at a villa is 12 metres long and 5 metres wide. Find its area and its perimeter.",
+        "steps": [
+          "Area is length x width: 12 x 5 = 60 square metres.",
+          "Perimeter is the distance all the way round: 12 + 5 + 12 + 5 = 34 metres.",
+          "Area uses square units (m squared). Perimeter uses plain units (metres)."
+        ],
+        "answer": "Area 60 square metres, perimeter 34 metres"
+      }
+    },
+    "ma.35.dat": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Our family survey",
+          "text": "Ask ten people (family, neighbours or friends) which fruit they like best: dates, mango, watermelon or banana. Make a tally chart, then a bar graph with a title and labelled axes. Ask your child three questions about the graph: which is most popular, how many more chose dates than bananas, and how many people were asked altogether?"
+        },
+        {
+          "title": "Weather watch",
+          "text": "For one week, write down the afternoon temperature in degrees Celsius from a weather app or the news. Put the numbers in a table and draw a line graph. Find the hottest and coolest day and the range (highest minus lowest). Ask: was it getting warmer or cooler through the week, and how can you tell from the line?"
+        },
+        {
+          "title": "How likely is it?",
+          "text": "Put 3 red, 2 blue and 1 yellow paper slip in a bag. Before each draw ask your child to say whether red is likely, unlikely, certain or impossible, then give the chance as a fraction (3 out of 6). Draw 20 times, putting the slip back each time, and compare what happened with what they predicted. Talk about why the results are close but not exactly the same."
+        }
+      ],
+      "example": {
+        "question": "In a class vote, 8 children chose dates, 5 chose mango and 7 chose watermelon. How many more chose dates than mango? How many children voted?",
+        "steps": [
+          "Read the bars: dates 8, mango 5, watermelon 7.",
+          "How many more: 8 - 5 = 3.",
+          "How many voted: 8 + 5 + 7 = 20."
+        ],
+        "answer": "3 more chose dates, and 20 children voted"
+      }
+    },
+    "ma.35.num": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Shop and total",
+          "text": "Set out three or four things from the kitchen with price tags, in dirhams. Ask your child to add three prices, then work out the change from AED 50. Let them say each step aloud."
+        },
+        {
+          "title": "Ten more, a hundred less",
+          "text": "Write a four-digit number on paper. Ask: what is 10 more? 100 more? 1,000 less? Change one digit at a time and say how the number changed. This builds a feel for place value."
+        },
+        {
+          "title": "Share it fairly",
+          "text": "Count out 24 dates or pebbles and share them between 4 people. Then try 26. What is left over? Talk about what a quarter of the pile looks like."
+        }
+      ],
+      "example": {
+        "question": "36 x 4",
+        "steps": [
+          "Split 36 into 30 and 6.",
+          "30 x 4 = 120.",
+          "6 x 4 = 24.",
+          "Add the parts: 120 + 24 = 144."
+        ],
+        "answer": "144"
+      }
+    },
+    "ma.35.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Maths on the way",
+          "text": "While walking or driving, ask a quick question about what you see: how many windows on that building? If each floor has 6, how many floors? Which is longer, that bus or two cars?"
+        },
+        {
+          "title": "Cook and measure",
+          "text": "Let your child measure ingredients for a simple recipe, then double it or halve it. Ask them to explain how they worked out the new amounts."
+        },
+        {
+          "title": "Explain it to me",
+          "text": "Pick one maths problem from homework. Ask your child to teach it to you as if you were the student. Explaining out loud shows what is secure and what needs a second look."
+        }
+      ],
+      "example": {
+        "question": "A garden is 6 metres long and 4 metres wide. What is its area? How far is it around the edge?",
+        "steps": [
+          "Area is length x width: 6 x 4 = 24 square metres.",
+          "Around the edge: 6 + 4 + 6 + 4 = 20 metres."
+        ],
+        "answer": "Area 24 square metres, edge 20 metres"
+      }
+    },
+    "rd.35.voc": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "A new word each day",
+          "text": "Pick one word your child met in their reading. Ask them to guess its meaning from the sentence, then check it together. Use the word in a sentence at dinner."
+        },
+        {
+          "title": "Clues in the sentence",
+          "text": "Cover a hard word with your thumb and read the sentence. What word would fit? Then uncover it and compare. The words around it are often the clue."
+        },
+        {
+          "title": "A ladder of words",
+          "text": "Choose a plain word such as big. Together, list stronger words on a ladder: large, huge, enormous. Do the same with a word that means the opposite. Which rung fits best?"
+        }
+      ],
+      "example": {
+        "question": "Layla was reluctant to jump into the pool, so she stood at the edge and waited. What does reluctant mean?",
+        "steps": [
+          "Look at what Layla did: she stood at the edge and waited.",
+          "She did not jump straight away.",
+          "So reluctant means not wanting to do something yet, or feeling unsure."
+        ],
+        "answer": "Not wanting to do something yet"
+      }
+    },
+    "rd.35.inf": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Main idea in one sentence",
+          "text": "Choose a short nonfiction text: a page from a children's magazine, an article about the UAE, or a section of a school book. After reading, ask your child to tell you the main idea in one sentence, then to give three details that support it. If a detail does not support the main idea, it belongs somewhere else. Write the sentence and the three details on a small card."
+        },
+        {
+          "title": "Use the text features",
+          "text": "Before reading, look only at the title, headings, pictures, captions and any words in bold. Ask your child to predict what the text will teach them and what they already know. Then read it and check the predictions. Ask: what did the heading tell you, and why did the writer put that word in bold? These features are a map for the reader."
+        },
+        {
+          "title": "Fact or opinion?",
+          "text": "Read a paragraph from a travel leaflet, a menu or an advertisement. Take turns picking out one fact (something that can be checked, such as the tower has 160 floors) and one opinion (what someone thinks, such as it is the most beautiful building). Ask how you could check each fact, and which words give opinions away, such as best, beautiful or delicious."
+        }
+      ],
+      "example": {
+        "question": "Falcons have been part of life in the Emirates for hundreds of years. Long ago, families used trained falcons to help find food in the desert. Today falcons are cared for in special hospitals and are a symbol of the country. What is the main idea?",
+        "steps": [
+          "Ask what the whole paragraph is about, not just one sentence.",
+          "Every sentence talks about falcons and their place in the Emirates, then and now.",
+          "A good main idea sentence: Falcons have been important in the Emirates for a very long time."
+        ],
+        "answer": "Falcons have been important in the Emirates for a very long time."
+      }
+    },
+    "rd.35.lit": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Story map",
+          "text": "After your child reads or hears a story, draw four boxes on a page: characters, setting, the problem, and how it was solved. Ask them to fill each box in their own words. Then ask what the character learned, because that is often the theme of the story. Use stories from school, a library book or one a grandparent tells."
+        },
+        {
+          "title": "Show me the evidence",
+          "text": "Pick one feeling in a story (worried, proud, curious). Ask your child to find the exact words or actions that show it, not just to name the feeling. For example, her hands shook shows she was nervous. Then ask how they would feel in the same place, and how the writer wants the reader to feel."
+        },
+        {
+          "title": "Read a poem aloud",
+          "text": "Choose a short poem, in English or in Arabic. Read it aloud together twice: once plainly, then once with feeling, using loud and soft, fast and slow. Ask your child to point out any sounds that repeat, any comparison (a simile uses like or as), and any picture the poet makes in your mind. Then let them write two lines of their own about the desert, the sea or a rainy day."
+        }
+      ],
+      "example": {
+        "question": "Omar's kite got stuck in a palm tree. He frowned and kicked the sand. Then he took a deep breath, and thought, There must be a way. What does the story show about Omar?",
+        "steps": [
+          "Look at what he does: he frowns and kicks the sand, so he is upset at first.",
+          "Then he takes a deep breath and tells himself there must be a way.",
+          "He is calming himself and deciding not to give up. That shows he is determined."
+        ],
+        "answer": "Omar is upset at first but determined not to give up"
+      }
+    },
+    "rd.35.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Ten minutes, shared reading",
+          "text": "Read aloud together for ten minutes a day, taking turns by page or by paragraph. Pick books that are a little hard and let your child choose some of them. Pause once or twice to ask three small questions: what just happened, why do you think it happened, and what do you think will happen next? Keep a simple reading log of the titles."
+        },
+        {
+          "title": "Retell in three sentences",
+          "text": "After reading, ask your child to retell what they read in exactly three sentences: a beginning, a middle and an end. Then ask them to add one sentence that starts with I think, to share an opinion with a reason. Retelling in their own words shows what they truly understood."
+        },
+        {
+          "title": "Read the world",
+          "text": "Read real things together: a recipe, a museum sign, a bus timetable, a short news story for children. Ask what the text wants you to do or know, and how you can tell. Reading many kinds of text builds the flexibility the test looks for."
+        }
+      ],
+      "example": {
+        "question": "Noura carried an umbrella to the date farm, even though the sky was blue. Later, a short shower fell, and the farmer ran for cover while Noura stayed dry. Why did Noura carry an umbrella?",
+        "steps": [
+          "The text does not say why directly, so we make an inference.",
+          "Clue 1: the sky was blue, so the umbrella was not for rain at that moment.",
+          "Clue 2: a shower fell later, and she stayed dry. She probably expected the shower."
+        ],
+        "answer": "She expected rain, or was prepared for it"
+      }
+    },
+    "lu.35.cps": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Sign and label hunt",
+          "text": "Look at real writing around you: shop signs, a metro map, food labels, a school letter. Ask your child to spot capital letters (at the start of sentences and for names of people and places such as Dubai or Sharjah), full stops, commas in lists and question marks. Find one mistake in a sign if you can, and talk about how to fix it."
+        },
+        {
+          "title": "Edit my note",
+          "text": "Write a short note to your child with five deliberate mistakes in it: a missing capital letter on a name, a missing full stop, a missing apostrophe, a comma missing in a list, and one misspelled word. Let them be the editor, with a coloured pencil, and find all five. Then they write you a note with mistakes for you to find."
+        },
+        {
+          "title": "Tricky words in many colours",
+          "text": "Choose five words your child often spells wrongly, such as because, friend, necessary, different and favourite. Write each in pencil, then trace over it three times in three colours while saying the letters aloud. Cover the word and write it from memory the next day, and again after three days."
+        }
+      ],
+      "example": {
+        "question": "Fix this sentence: on friday noura and i went to dubai mall we bought a book a pen and a bag",
+        "steps": [
+          "Start with a capital letter and name the days and places with capitals: On Friday, Noura, Dubai Mall.",
+          "The word I is always a capital.",
+          "Split into two sentences with a full stop after Mall.",
+          "Add commas in the list: a book, a pen and a bag."
+        ],
+        "answer": "On Friday Noura and I went to Dubai Mall. We bought a book, a pen and a bag."
+      }
+    },
+    "lu.35.gru": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Sentence builders",
+          "text": "Write nouns, verbs, adjectives and adverbs on separate slips of paper, using words from daily life in the UAE (camel, majlis, sparkling, quietly, sail). Your child draws one of each and builds a sentence, such as The golden camel walked slowly. Swap one slip at a time and talk about how the meaning changes. Ask which word class each slip is."
+        },
+        {
+          "title": "The time machine",
+          "text": "Say a sentence about now, such as I walk to the park. Ask your child to travel back (I walked to the park) and forward (I will walk to the park). Try with irregular verbs too: go, went; eat, ate; fly, flew. Keep a list of the ones that change in surprising ways and test each other once a week."
+        },
+        {
+          "title": "Who is doing it?",
+          "text": "Say sentences where the verb must agree with the subject, some right and some wrong: The camels walks across the sand. A falcon fly over the dunes. Your child listens, says thumbs up or thumbs down, and fixes the wrong ones. Explain the rule simply: one thing takes walks, many things take walk."
+        }
+      ],
+      "example": {
+        "question": "Choose the right verb: The falcons (fly / flies) over the desert every morning.",
+        "steps": [
+          "Find the subject: falcons. It is plural, more than one.",
+          "A plural subject takes the plain verb without s: fly.",
+          "Read it aloud: The falcons fly over the desert every morning."
+        ],
+        "answer": "fly"
+      }
+    },
+    "lu.35.wri": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Plan, write, improve",
+          "text": "Choose a topic your child knows well, such as a day at the beach or a family meal. Plan it in four boxes: a topic sentence, three details, and a closing sentence. Write one paragraph from the plan. Read it aloud and ask what word or sentence could be stronger. Change two things, then copy it neatly."
+        },
+        {
+          "title": "Five senses place",
+          "text": "Describe a place using the five senses: the souq, the date farm, a creek boat ride, the beach at sunset. Make five columns (see, hear, smell, touch, taste) and fill each with a short exact phrase, such as the clink of small tea glasses. Then use three of the phrases in a paragraph. Exact words beat general words such as nice."
+        },
+        {
+          "title": "A real letter",
+          "text": "Help your child write a real letter or email to a grandparent, a friend abroad or the teacher: a greeting, three sentences about what has happened, one question, and a closing. Write a first draft, check it with a reader's eyes, and then send it. Writing for a real reader gives the effort a purpose."
+        }
+      ],
+      "example": {
+        "question": "Make this sentence more exact: The food was good.",
+        "steps": [
+          "Ask: what food? What was good about it, and how did it taste?",
+          "Replace good with a precise word, and add one detail.",
+          "For example: The warm, sweet dates melted on my tongue."
+        ],
+        "answer": "The warm, sweet dates melted on my tongue."
+      }
+    },
+    "lu.35.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Postcard Friday",
+          "text": "Once a week, write a short postcard together to a friend or relative: three or four sentences about what happened this week. Before you send it, check it in three ways: capital letters and full stops, a verb that matches its subject, and one sentence made stronger. Keep copies in a folder and watch the writing improve over time."
+        },
+        {
+          "title": "Edit a paragraph together",
+          "text": "Write or find a paragraph with a few errors of different kinds: spelling, punctuation and grammar. Read it aloud so that your child hears where it sounds wrong. Take turns to find and fix each error, and say the rule that helped: for example, a name needs a capital letter."
+        },
+        {
+          "title": "Word of the week",
+          "text": "Each week, choose one interesting word, such as magnificent, curious or generous. Look up what it means, say it three times, and use it in a sentence every day: at breakfast, in a note, in a story. By the end of the week it will feel like your child's own word."
+        }
+      ],
+      "example": {
+        "question": "Fix the mistakes: yesterday me and layla goes to the library we borrow three book",
+        "steps": [
+          "Capital letters: Yesterday, Layla, and the first word.",
+          "Use I for the speaker: Layla and I.",
+          "Past tense: went, borrowed. Plural: books.",
+          "Full stop and capital after library."
+        ],
+        "answer": "Yesterday Layla and I went to the library. We borrowed three books."
+      }
+    },
+    "sc.35.bio": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Plant parts walk",
+          "text": "Visit a date palm, a garden, a park or even a herb pot on the balcony. Find the roots (which drink water and hold the plant), the stem or trunk (which carries water up and holds the plant tall), the leaves (which use sunlight to make food) and the fruit or flower (which makes seeds). Ask your child to draw one plant and label its four parts with what each part does."
+        },
+        {
+          "title": "Built for the desert",
+          "text": "Choose a desert animal such as a camel, an Arabian oryx, a gecko or a desert fox, and find out how its body helps it live where it is hot and dry. For example, a camel has wide feet that do not sink in sand and long eyelashes that keep sand out of its eyes. Make a table with three columns: the part of the body, what it does, and why that helps in the desert."
+        },
+        {
+          "title": "A food chain at the creek",
+          "text": "Draw a food chain for a mangrove or creek in the Emirates: sunlight, then a mangrove leaf, then a small crab, then a heron. Use arrows to show which way the energy goes (the arrow points to the one that eats). Ask your child which one is the producer (it makes its own food), which are consumers, and what would happen if the crabs disappeared."
+        }
+      ],
+      "example": {
+        "question": "In this food chain: mangrove leaf, crab, heron. Which is the producer? Which is a consumer? What does an arrow mean?",
+        "steps": [
+          "A producer makes its own food from sunlight: the mangrove.",
+          "Consumers eat other living things: the crab eats the leaf, the heron eats the crab.",
+          "An arrow shows the direction energy moves, from the food to the one that eats it."
+        ],
+        "answer": "Producer: mangrove. Consumers: crab and heron. The arrow shows the energy moving to the eater."
+      }
+    },
+    "sc.35.ear": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Shadow tracker",
+          "text": "On a sunny day stand a stick or a pencil in a ball of modelling clay on a flat sheet of paper outdoors. Trace the shadow and write the time at 9 am, 12 noon and 3 pm. Ask your child: how does the length and direction change, and why? Help them explain that the Earth spins once a day, so the Sun seems to move across the sky."
+        },
+        {
+          "title": "Moon diary",
+          "text": "For two weeks, look at the moon each evening and draw its shape on a calendar. Ask your child to notice how the lit part grows and shrinks, and to guess what the next shape will be. The Moon does not make its own light. It reflects sunlight, and the shape we see depends on how much of the lit half faces us."
+        },
+        {
+          "title": "Water and wind change the land",
+          "text": "Pour a little water over a pile of sand in a tray and watch it carve a channel, then blow gently across the sand and watch it move. Talk about how wind shapes sand dunes in the desert, and how rain over time has worn the rocks of the Hajar mountains. Ask your child: which changes are fast, and which take thousands of years?"
+        }
+      ],
+      "example": {
+        "question": "Why does the Sun seem to rise in the morning and set in the evening?",
+        "steps": [
+          "The Sun is not really moving across our sky.",
+          "The Earth spins like a top, one full turn in about 24 hours.",
+          "As our part of the Earth turns toward the Sun it is day, and as it turns away it is night."
+        ],
+        "answer": "Because the Earth spins once a day"
+      }
+    },
+    "sc.35.phy": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Solid, liquid or gas?",
+          "text": "Put an ice cube in a dish in the shade and another in a dish in the sun, and time how long each takes to melt. Ask your child to predict first, then explain: heat from the Sun gives the particles energy so they move apart and the solid becomes a liquid. Next, sort ten things around the home into solid, liquid or gas, and talk about what happens to water when it boils or freezes."
+        },
+        {
+          "title": "Ramp and friction",
+          "text": "Make a ramp from a tray or a piece of cardboard propped on books. Let a toy car roll down onto a smooth floor, then onto a towel, and measure how far it travels each time. Ask: why did it stop sooner on the towel? Introduce the word friction, a force that slows things that rub together. Change one thing at a time, such as the height of the ramp, to keep the test fair."
+        },
+        {
+          "title": "Sun power",
+          "text": "Wrap one jar in black paper and leave another in plain white or clear, each with the same amount of water, in the sun for an hour. Safely feel or measure which water is warmer. Talk about why the UAE uses solar panels, such as the large solar parks in the desert, to turn sunlight into electricity, and why dark surfaces take in more heat."
+        }
+      ],
+      "example": {
+        "question": "A toy car rolls 80 cm on a smooth floor and 30 cm on a towel. Why did it go less far on the towel?",
+        "steps": [
+          "The car, the ramp and the push were the same, so the surface made the difference.",
+          "A rough surface like a towel has more friction.",
+          "Friction is a force that opposes movement, so it slows the car sooner."
+        ],
+        "answer": "The towel has more friction, which slows the car"
+      }
+    },
+    "sc.35.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "A fair test at home",
+          "text": "Choose a simple question, such as: does a plant grow better with light or in a dark cupboard? Plant two identical seeds in two identical pots with the same soil and water. Change only one thing (the light), measure the shoots every two days in centimetres and record in a table. Ask: what did we keep the same, and why does that make the test fair?"
+        },
+        {
+          "title": "Kitchen science",
+          "text": "Cooking is full of science. Watch what happens when sugar dissolves in warm water, when a pan of water boils and steams, or when dates left on a tray dry in the sun. Ask your child to say what changed and whether the change can be undone (dissolving can be undone by drying the water away, but toast cannot be turned back into bread). Always do the hot parts with an adult."
+        },
+        {
+          "title": "The science diary",
+          "text": "Keep a small notebook for a week. Each day write down one thing you noticed in nature or around the house and one question it made you ask: why is the shadow longer today, why did the puddle vanish? Choose one question and find the answer together in a book or from someone who knows. Curious questions are the heart of science."
+        }
+      ],
+      "example": {
+        "question": "Salma tests whether warm or cold water dissolves sugar faster. She uses 100 ml of water and one spoon of sugar each time. What must she keep the same, and what does she change?",
+        "steps": [
+          "Change only one thing: the temperature of the water.",
+          "Keep the rest the same: 100 ml of water, one spoon of sugar, the same stirring.",
+          "Then any difference in speed is because of the temperature."
+        ],
+        "answer": "She changes the water temperature and keeps the amounts and stirring the same"
+      }
+    },
+    "ma.68.alg": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Equation detective",
+          "text": "Write a balance puzzle such as 3x + 5 = 29. Ask your child to say what two steps undo the equation: take away 5 from both sides, then divide both sides by 3. Check the answer by putting it back in. Make them write each step on a new line, always doing the same to both sides."
+        },
+        {
+          "title": "The taxi fare",
+          "text": "A taxi charges AED 12 to start plus AED 2 for each kilometre. Make a table for 1, 2, 5 and 10 km, find the rule in words, and then write it as an expression: 12 + 2k. Ask how far you can go for AED 40. This shows how a rule can be written with letters."
+        },
+        {
+          "title": "Substitute and see",
+          "text": "Choose an expression such as 4n - 3. Ask your child to find its value for n = 1, 2, 5 and 10, then to find which n gives 37. Next, give a number machine and ask them to write the expression for it. Moving between tables, words and letters is the heart of algebra."
+        }
+      ],
+      "example": {
+        "question": "Solve 3x + 5 = 29.",
+        "steps": [
+          "Undo the + 5 by taking 5 from both sides: 3x = 24.",
+          "Undo the times 3 by dividing both sides by 3: x = 8.",
+          "Check: 3 x 8 + 5 = 29. Yes."
+        ],
+        "answer": "x = 8"
+      }
+    },
+    "ma.68.geo": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Area and perimeter at home",
+          "text": "Measure a room, a rug or a balcony. Work out the perimeter and the area, then a triangle-shaped corner by using half of base times height. Ask your child to draw the shape to scale on squared paper (1 cm for 1 m) and compare the plan with the real room. Talk about when you need area (floor tiles) and when you need perimeter (skirting board)."
+        },
+        {
+          "title": "Circles around us",
+          "text": "Find circles: a plate, a coin, a round table, a clock. Measure the distance across (diameter) and round (circumference) with a string, and divide the second by the first. You will always get a number close to 3.14, which is pi. Then find the area of a circle with radius 7 cm by using pi times radius squared."
+        },
+        {
+          "title": "Pack the box",
+          "text": "Take a box and fill it with sugar cubes or small blocks to find its volume by counting: layers times rows times columns. Then use length times width times height. Ask which of two boxes holds more, and how you could tell without filling them."
+        }
+      ],
+      "example": {
+        "question": "A triangle has a base of 10 m and a height of 6 m. What is its area? And what is the area of a circle with radius 7 cm (use 22/7 for pi)?",
+        "steps": [
+          "Triangle: half x base x height = 1/2 x 10 x 6 = 30 square metres.",
+          "Circle: pi x r x r = 22/7 x 7 x 7.",
+          "7 x 7 = 49, and 22/7 x 49 = 22 x 7 = 154."
+        ],
+        "answer": "Triangle 30 square metres, circle 154 square cm"
+      }
+    },
+    "ma.68.dat": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Collect your own data",
+          "text": "Choose a question you can measure, such as how long it takes to walk to the shop on five different days, or the number of steps in a day. Collect at least ten values in a table. Find the mean (add up, divide by how many), the median (the middle value when ordered), the mode (the most common) and the range (biggest minus smallest). Say what each one tells you."
+        },
+        {
+          "title": "Draw it two ways",
+          "text": "Draw the same data as a bar chart and as a line graph. Ask which one is better for comparing groups and which one is better for showing a change over time, such as daily temperature through the week. Check both have a title, labelled axes and an even scale."
+        },
+        {
+          "title": "Is it fair? Chance experiments",
+          "text": "Use a spinner made from paper with a pencil and a paper clip, with four equal coloured sections. Spin 40 times and tally the results. Compare with what you expected (one in four each). Ask: why are the results close to, but not the same as, the expected ones? What would happen with 400 spins?"
+        }
+      ],
+      "example": {
+        "question": "Walking times in minutes: 12, 15, 15, 18, 40. Find the mean and the median. Which is a better description of a typical time?",
+        "steps": [
+          "Mean: add them 12 + 15 + 15 + 18 + 40 = 100, then divide by 5 = 20.",
+          "Median: the middle value in order is 15.",
+          "The 40 is much bigger than the rest, so it pulls the mean up. The median 15 is a better picture of a typical time."
+        ],
+        "answer": "Mean 20, median 15; the median is better here"
+      }
+    },
+    "ma.68.num": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "The sale is on",
+          "text": "At a shop or from a sales leaflet, choose three items with a percentage discount. Ask your child to work out the sale price in dirhams without a calculator: 25 percent off AED 240 is a quarter off, so AED 60 off and AED 180 to pay. Then ask which is the better deal: 30 percent off AED 200 or AED 50 off AED 180? Compare by finding the final price each time."
+        },
+        {
+          "title": "Ratio in the kitchen",
+          "text": "Choose a recipe, such as a rice recipe that uses 2 cups of water for every 1 cup of rice. Ask your child to scale it for 3 cups, then for 5 cups, then for a small portion of half a cup. Make a ratio table with the amounts and look for the pattern that stays the same, which is the constant of proportion."
+        },
+        {
+          "title": "Up and down the building",
+          "text": "Use a tall building or a car park with underground levels as a number line: ground is 0, the floors above are positive, the basements are negative. Ask: if the lift goes from level -3 to level 5, how many floors does it travel? Then add and subtract negative numbers with the lift: start at 2 and go down 6. Where do you finish?"
+        }
+      ],
+      "example": {
+        "question": "A watch costs AED 240 and is on sale for 25 percent off. What is the sale price?",
+        "steps": [
+          "25 percent is one quarter.",
+          "A quarter of 240 is 240 / 4 = 60.",
+          "Take it off: 240 - 60 = 180."
+        ],
+        "answer": "AED 180"
+      }
+    },
+    "ma.68.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Estimate first",
+          "text": "Before using a calculator or paper, ask your child to estimate: about how much will the shopping cost, how long is the journey if we travel at this speed, how many tiles for the floor? Compare the estimate with the real answer and talk about how close it was. Good estimating protects against mistakes."
+        },
+        {
+          "title": "Maths in the news",
+          "text": "Find a number in a news story, such as the height of a tower, a percentage rise or a distance. Ask your child to say what the number means, to check if it is believable, and to make up a question from it. Maths in real contexts makes the ideas stick."
+        },
+        {
+          "title": "Teach me",
+          "text": "Ask your child to teach you one topic they have done in maths this week as if you were the student, using a drawing and an example. If they get stuck, that is where to practise. Teaching is the best test of understanding."
+        }
+      ],
+      "example": {
+        "question": "A train covers 240 km in 3 hours. How far will it go in 5 hours at the same speed?",
+        "steps": [
+          "Find the speed: 240 / 3 = 80 km per hour.",
+          "Multiply by 5 hours: 80 x 5 = 400.",
+          "Check it is sensible: more time means more distance."
+        ],
+        "answer": "400 km"
+      }
+    },
+    "rd.68.voc": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Roots, prefixes and suffixes",
+          "text": "Choose a word part and hunt for it: un- (not), re- (again), -able (can be), bio- (life), graph (write). Write ten words that use it and guess the meaning of an unfamiliar one by breaking it up: unbreakable means not able to be broken. Keep a small word-part notebook, because one root can unlock dozens of words."
+        },
+        {
+          "title": "Context detective",
+          "text": "When your child meets a hard word in a book or article, ask them not to look it up at once. First, read the sentences before and after for clues, such as a definition, an example, an opposite or a description. Make a guess, then check it in a dictionary. Which clue helped most?"
+        },
+        {
+          "title": "Shades of meaning",
+          "text": "Choose a plain word, such as walk, and list stronger words that are close in meaning: stroll, march, stride, trudge, wander. Discuss how each feels different. Ask which one you would use for a tired traveller, and which for a proud soldier. Word choice changes the picture the reader sees."
+        }
+      ],
+      "example": {
+        "question": "Use the clues to find the meaning of reluctant: The reluctant camel stopped at the edge of the water and would not move, even though its rider pulled the rope.",
+        "steps": [
+          "The camel stopped and would not move.",
+          "The rider pulled the rope, but it still would not go.",
+          "So reluctant means unwilling or hesitant."
+        ],
+        "answer": "Unwilling or hesitant"
+      }
+    },
+    "rd.68.inf": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Central idea and evidence",
+          "text": "Read an article together, such as a science news piece or a report about a UAE project. Ask your child to write the central idea in one sentence, then to find two pieces of evidence (facts, numbers, quotations) that the writer uses to support it. If evidence does not match the idea, the idea needs changing."
+        },
+        {
+          "title": "Why did the writer write this?",
+          "text": "For three short texts (a news item, an advert and a recipe), ask: what is the writer's purpose: to inform, persuade or instruct? How can you tell? Look at the words chosen, the headline and the pictures. Ask who would gain if you believed it."
+        },
+        {
+          "title": "Fact, opinion and strong words",
+          "text": "Highlight facts in one colour and opinions in another in a short article. Then circle strong or loaded words, such as shocking, amazing or disaster, and ask what feeling they aim to create. Rewrite one sentence in a neutral way. Spotting these helps with careful reading of any news."
+        }
+      ],
+      "example": {
+        "question": "A text says: Solar parks in the desert give clean electricity during the day. They are the best idea for any country. Which sentence is a fact and which is an opinion?",
+        "steps": [
+          "A fact can be checked: Solar parks give clean electricity during the day.",
+          "An opinion is a judgement: the best idea for any country.",
+          "The words best and any show an opinion."
+        ],
+        "answer": "The first is a fact and the second is an opinion"
+      }
+    },
+    "rd.68.lit": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Theme and evidence",
+          "text": "After a story, a film or a chapter, ask your child to state the theme in a full sentence, such as courage grows when we face what we fear. A theme is a message about life, not just a topic like courage. Then ask for two moments in the story that prove it. If there is no evidence, the theme needs to change."
+        },
+        {
+          "title": "How a character changes",
+          "text": "Pick one main character and draw a two-column chart: at the beginning and at the end. Fill in what they thought, felt and did. Then find the event that changed them, and the sentence where you could see it. Characters who change are the heart of most stories."
+        },
+        {
+          "title": "Whose eyes?",
+          "text": "Retell a short scene from two different characters' points of view, such as the owner of a lost kite and the child who found it. How do the descriptions change? Then ask whether the narrator is inside the story (I) or outside it (he, she). The point of view decides what we know and what we are hidden from."
+        }
+      ],
+      "example": {
+        "question": "Hamdan was afraid to speak in class. After his teacher asked him gently, he stood and read his poem, though his voice shook. His classmates clapped. What is a possible theme?",
+        "steps": [
+          "Look at what changes: he starts afraid and ends by reading aloud.",
+          "His voice shook, but he did it anyway.",
+          "A theme: courage means acting even when you are afraid."
+        ],
+        "answer": "Courage means acting even when you are afraid"
+      }
+    },
+    "rd.68.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Read for fifteen minutes",
+          "text": "Make fifteen minutes of reading a daily habit, with books your child has chosen: stories, biographies, science magazines. Ask one question each day that begins with why or how. Notice and praise the variety of reading, because strong readers read all kinds of texts."
+        },
+        {
+          "title": "Annotate as you read",
+          "text": "Give your child a pencil to underline the main idea, circle new words and write a question in the margin of an article or a photocopied page. Active readers talk back to the text. Look at their notes together after reading."
+        },
+        {
+          "title": "Two minutes to summarise",
+          "text": "After reading anything, ask your child to summarise it in two minutes, or in three sentences: what it was about, the key points and what they thought. A good summary leaves out the small details and keeps the heart of the text."
+        }
+      ],
+      "example": {
+        "question": "Summarise: The Arabian oryx nearly disappeared from the wild because of hunting. Breeding programmes and protected reserves helped it recover. Today it is once more seen in the wild.",
+        "steps": [
+          "Find the key points: nearly disappeared, programmes and reserves helped, now recovering.",
+          "Leave out small details.",
+          "Write one sentence joining them."
+        ],
+        "answer": "The Arabian oryx nearly disappeared but breeding programmes and reserves have helped it return to the wild"
+      }
+    },
+    "lu.68.cps": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Comma and semicolon workshop",
+          "text": "Write five short pairs of related sentences about a trip, such as We arrived early. The museum was still closed. Ask your child to join each pair three ways: with a comma and and or but, with a semicolon, and with a full stop. Talk about which feels best. Then add commas after introductory phrases: After lunch, we went to the park."
+        },
+        {
+          "title": "Its and it's, your and you're",
+          "text": "Make a card for each confusing pair, such as its (belonging) and it's (it is), your and you're, their, there and they're. Write a sentence for each. Use the test: can I say it is? If yes, it is it's. Check a real text, such as a message or an advert, for any errors."
+        },
+        {
+          "title": "Speech marks",
+          "text": "Read a short conversation from a story aloud and ask your child to write it with speech marks, a new line for each speaker and the right punctuation: Where are you going? asked Layla. Then they write their own short conversation between two people at a souq."
+        }
+      ],
+      "example": {
+        "question": "Fix: its a lovely day lets go to the park after lunch we can have a picnic",
+        "steps": [
+          "Its a lovely day should be It's (it is) a lovely day.",
+          "Lets should be Let's (let us).",
+          "Add a full stop and a capital letter before After.",
+          "Put a comma after the introductory phrase After lunch."
+        ],
+        "answer": "It's a lovely day. Let's go to the park. After lunch, we can have a picnic."
+      }
+    },
+    "lu.68.gru": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Build longer sentences",
+          "text": "Start with a short sentence, such as The falcon flew. Ask your child to expand it one step at a time: when, where, how, why, and with a describing clause. The majestic falcon, which had been resting all morning, flew swiftly over the dunes because it spotted its trainer. Read each version aloud and decide which is clearest."
+        },
+        {
+          "title": "Active and passive",
+          "text": "Take a sentence like The chef cooked the dinner and turn it into the passive: The dinner was cooked by the chef. Ask when each is better: the active is direct, the passive is useful when the doer is unknown or unimportant, as in The bridge was built in 1998. Find examples in a newspaper."
+        },
+        {
+          "title": "Who is it about?",
+          "text": "Check pronouns in a short paragraph: does each he, she, it or they clearly point to one person or thing? Rewrite any that are unclear. Then check verbs agree with their subjects, especially in long sentences: The group of students (was / were) late. Fix with the rule: the subject is the group, so was."
+        }
+      ],
+      "example": {
+        "question": "Change to the passive: The students planted the trees. Then choose: The group of players (is / are) ready.",
+        "steps": [
+          "Passive: the object becomes the subject: The trees were planted by the students.",
+          "The subject is the group, which is one thing, so we use is.",
+          "The group of players is ready."
+        ],
+        "answer": "The trees were planted by the students. The group of players is ready."
+      }
+    },
+    "lu.68.wri": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Claim, evidence, reason",
+          "text": "Ask your child a real question with two sides, such as should school start later in the morning? Have them write a claim (their position), two pieces of evidence (a fact, an example or an expert) and a reason that explains how the evidence supports the claim. Then ask them to argue the other side in one sentence to show they have considered it."
+        },
+        {
+          "title": "Show, don't tell",
+          "text": "Take a flat sentence such as She was nervous. Rewrite it so that actions and details show the feeling: Her hands trembled as she gripped the edge of the stage. Do this with three more feelings (excited, tired, proud). The best writing lets the reader work the feeling out."
+        },
+        {
+          "title": "Draft, leave, improve",
+          "text": "Write a paragraph, then leave it for a few hours or a day. Come back and read it aloud as if it were someone else's. Mark one sentence to cut, one to strengthen and one transition word to add (however, for example, as a result). Revising is where good writing is made."
+        }
+      ],
+      "example": {
+        "question": "Strengthen this: I think we should recycle more because it is good.",
+        "steps": [
+          "Make the claim precise: schools should recycle more paper.",
+          "Add evidence: a school can use about 2,000 sheets of paper a week.",
+          "Add a reason: recycling saves trees and reduces waste."
+        ],
+        "answer": "Schools should recycle more paper. A school can use about 2,000 sheets a week, so recycling saves trees and reduces waste."
+      }
+    },
+    "lu.68.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Edit one page a week",
+          "text": "Choose one piece of your child's real writing each week, such as a class essay or a message. Ask them to mark and fix two things: one spelling or punctuation point, and one sentence to make clearer. Keep the corrected pages in a folder and look back over the term."
+        },
+        {
+          "title": "Read it out loud",
+          "text": "Reading writing aloud reveals what the eye misses: missing words, long sentences, repeated words. Ask your child to read their work aloud slowly, pen in hand, and mark every place they stumble. Those are the places to fix."
+        },
+        {
+          "title": "Say it two ways",
+          "text": "Take a sentence and rewrite it two ways: in a formal style for a teacher and in a casual style for a friend. Talk about what changes: word choice, length, tone. Knowing your reader is the first rule of good writing."
+        }
+      ],
+      "example": {
+        "question": "Fix and improve: me and my freinds goes to the library its very quiet there",
+        "steps": [
+          "Subject form: My friends and I.",
+          "Verb agreement: go.",
+          "Spelling: friends.",
+          "Punctuation: full stop, and It's (it is) for it is."
+        ],
+        "answer": "My friends and I go to the library. It's very quiet there."
+      }
+    },
+    "sc.68.bio": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Look at a leaf",
+          "text": "Look at a leaf, with a magnifying glass if you have one. Find the veins, which carry water and food. Ask your child to explain photosynthesis in their own words: leaves take in carbon dioxide from the air and water from the roots, and use light energy from the Sun to make glucose (food) and oxygen. Draw the process as a diagram with arrows and write what goes in and what comes out."
+        },
+        {
+          "title": "Mangroves and salt",
+          "text": "Mangrove trees grow in salty water along the creek, which would kill most plants. Find out how they cope: some have roots that filter out salt, and some leaves that push out extra salt, and stilt roots that hold the tree upright in soft mud. Ask your child to list three adaptations and how each helps the tree survive. Link adaptations to the habitat."
+        },
+        {
+          "title": "A balanced ecosystem",
+          "text": "Choose an ecosystem, such as a date farm, the creek or the desert. Draw a food web with at least eight living things: producers, herbivores, carnivores and decomposers. Ask: what would happen if one animal disappeared? How would the others change? Use the idea that everything is connected."
+        }
+      ],
+      "example": {
+        "question": "Write the word equation for photosynthesis, and say where it happens in the plant.",
+        "steps": [
+          "Reactants: carbon dioxide and water.",
+          "Energy from sunlight is needed.",
+          "Products: glucose and oxygen.",
+          "It happens in the leaves, in the chloroplasts that contain chlorophyll."
+        ],
+        "answer": "Carbon dioxide + water (with light) gives glucose + oxygen, in the chloroplasts of leaves"
+      }
+    },
+    "sc.68.ear": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "The Hajar mountains and rocks",
+          "text": "Look at rocks from the garden, a mountain trip or the sea shore. Sort them by colour, hardness, grains and layers. Learn the three kinds: igneous (cooled from molten rock), sedimentary (made of layers of settled pieces), and metamorphic (changed by heat and pressure). Ask your child how a rock made in the sea could end up on a mountain top: the Earth's moving plates push the land up over millions of years."
+        },
+        {
+          "title": "Weather and climate",
+          "text": "Keep a weather log for two weeks with temperature, wind and cloud. Then compare it with the climate, which is the average weather over many years. Ask why the UAE has hot dry summers and little rain, and what causes rare heavy rain and fog. Explain the difference between weather (today) and climate (the long pattern)."
+        },
+        {
+          "title": "Our place in space",
+          "text": "Using a torch and a ball, show why we have day and night and the seasons: the Earth spins on a tilted axis while it travels around the Sun. Then talk about the planets: the UAE's Hope Probe studies the atmosphere of Mars. Make a scale model of the distances in a corridor or garden, with the Sun at one end."
+        }
+      ],
+      "example": {
+        "question": "Why does the UAE have warm weather all year, with the hottest weather in the middle of the year?",
+        "steps": [
+          "The UAE lies near the Tropic of Cancer, so the Sun is high in the sky for most of the year.",
+          "The Earth's tilt means the northern half leans toward the Sun in June to August.",
+          "So summer, when the Sun is highest and days are longest, is the hottest time."
+        ],
+        "answer": "The Sun is high in the sky, and in summer the northern half is tilted toward it"
+      }
+    },
+    "sc.68.phy": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Speed, distance and time",
+          "text": "Time a family member walking a measured 20 metres, and then jogging it. Calculate speed as distance divided by time. Draw a distance-time graph for each: the steeper line is the faster one. Ask what a flat line on such a graph means (stopped). Repeat on a bicycle if you can."
+        },
+        {
+          "title": "Sink or float",
+          "text": "Collect small objects and a bowl of water. Predict whether each will sink or float and why. Then relate it to density, which is how much mass is packed into a given volume. Ask why a huge steel ship floats but a steel nail sinks, and why it is easier to float in very salty water."
+        },
+        {
+          "title": "Energy changes",
+          "text": "Follow the energy in a simple chain: sunlight shines on a solar panel, which gives electricity (electrical energy), which lights a bulb (light and heat). Draw an energy flow diagram for a solar car toy, a kettle or a fan. Ask where the energy goes, and why no machine is perfect: some energy always leaks out as heat."
+        }
+      ],
+      "example": {
+        "question": "A cyclist rides 30 km in 2 hours. What is the average speed? How far in 3 hours at that speed?",
+        "steps": [
+          "Speed = distance / time = 30 / 2 = 15 km per hour.",
+          "In 3 hours: 15 x 3 = 45 km."
+        ],
+        "answer": "15 km per hour, and 45 km"
+      }
+    },
+    "sc.68.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Design a fair test",
+          "text": "Pick a question you can test, such as does the temperature of water affect how fast sugar dissolves? Write the variable you change (temperature), the variable you measure (time to dissolve) and the variables you keep the same (amount of water, amount of sugar, stirring). Do the test, record results in a table and draw a graph. Say what you would improve next time."
+        },
+        {
+          "title": "Science in the news",
+          "text": "Find a news article about a science topic, such as a space mission, new energy or a medical advance. Ask your child to summarise it, to say what evidence is given, and to say what questions it leaves unanswered. Practise asking: how do they know?"
+        },
+        {
+          "title": "Draw and label",
+          "text": "Draw a clear labelled diagram of something from this term: a plant cell, the water cycle or a circuit. Add a title, straight label lines and a short explanation. Drawing and explaining shows quickly what is and is not understood."
+        }
+      ],
+      "example": {
+        "question": "In an experiment on plant growth and light, three plants get 0, 4 and 8 hours of light a day. What should stay the same?",
+        "steps": [
+          "The independent variable is the hours of light, which we change.",
+          "Keep the others fixed: type of plant, soil, amount of water, pot size, temperature.",
+          "Then differences in growth can be put down to light."
+        ],
+        "answer": "Plant type, soil, water, pot size and temperature"
+      }
+    },
+    "ma.911.alg": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Balance it",
+          "text": "Write an equation such as 3x + 5 = 20 and treat it like a balance scale. Do the same thing to both sides, one step at a time: subtract 5, then divide by 3. Ask your child to check by putting the answer back. Then let them write an equation for you to solve."
+        },
+        {
+          "title": "Taxi fare lines",
+          "text": "A taxi charges AED 12 to start and AED 2 for each kilometre. Make a table for 0 to 6 km, plot the points and draw the line. Ask: what does the 12 tell us on the graph? What does the 2 tell us? Connect the equation y = 2x + 12 to the picture."
+        },
+        {
+          "title": "Two clues, two unknowns",
+          "text": "Make a puzzle: two numbers add to 10 and differ by 2. Solve it by guessing and checking, then by writing x + y = 10 and x - y = 2. Add the equations to see how the y disappears. Seeing the same answer both ways builds trust in algebra."
+        }
+      ],
+      "example": {
+        "question": "Solve 3x + 5 = 20.",
+        "steps": [
+          "Subtract 5 from both sides: 3x = 15.",
+          "Divide both sides by 3: x = 5.",
+          "Check: 3 x 5 + 5 = 20. It works."
+        ],
+        "answer": "x = 5"
+      }
+    },
+    "ma.911.geo": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "The 3-4-5 rope",
+          "text": "Mark a rope with knots at equal spaces. Make a triangle with sides 3, 4 and 5 units long. Check the corner with a book: it is a right angle. Try 6, 8 and 10. Ask: why does a squared + b squared = c squared hold? Builders have used this idea for thousands of years."
+        },
+        {
+          "title": "Measure a height from a shadow",
+          "text": "On a sunny day, measure your child's shadow and your own height. At the same time, measure a tall pole or building's shadow. Use similar triangles: height of pole / its shadow = child's height / child's shadow. Work out the height and check it with a measuring app if you like."
+        },
+        {
+          "title": "Volumes at home",
+          "text": "Measure a cylinder, such as a tin of beans, and a box. Find the volume of each (pi x r^2 x h for the tin, length x width x height for the box). Which holds more? Then check by filling one with rice and pouring it into the other."
+        }
+      ],
+      "example": {
+        "question": "A right triangle has legs 6 cm and 8 cm. How long is the hypotenuse?",
+        "steps": [
+          "Use a^2 + b^2 = c^2.",
+          "6^2 + 8^2 = 36 + 64 = 100.",
+          "c = the square root of 100 = 10."
+        ],
+        "answer": "10 cm"
+      }
+    },
+    "ma.911.dat": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Mean, median, mode",
+          "text": "Collect a list of ten numbers from daily life, such as minutes of reading each day or the temperatures this week. Find the mean, median, mode and range. Ask: which one best describes the list? What happens if one number is much bigger than the rest?"
+        },
+        {
+          "title": "Scatter and spot",
+          "text": "Measure the height and hand span of six family members or friends. Plot each person as a point. Does the cloud of points rise from left to right? Draw a line that fits and use it to predict a span for a given height. Connection is not the same as cause: talk about why."
+        },
+        {
+          "title": "How many ways?",
+          "text": "A cafe offers 3 sandwiches, 4 juices and 2 desserts. How many different meals have one of each? Make a tree diagram, then multiply 3 x 4 x 2. Then roll two dice 36 times and see how often the total is 7. Compare with 6 out of 36."
+        }
+      ],
+      "example": {
+        "question": "Find the mean and median of 4, 7, 9, 12, 13.",
+        "steps": [
+          "Add the numbers: 4 + 7 + 9 + 12 + 13 = 45.",
+          "Divide by 5: the mean is 9.",
+          "The middle number in order is 9, so the median is 9."
+        ],
+        "answer": "Mean 9 and median 9"
+      }
+    },
+    "ma.911.num": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Percent in real shops",
+          "text": "Next time you shop, ask your child to work out a price after a discount, such as 20% off AED 150, and then the price with 5% VAT added. Ask them to explain two ways: find 10% and double it, or multiply by 0.8. Comparing methods builds flexible thinking."
+        },
+        {
+          "title": "Very big, very small",
+          "text": "Write big and small numbers from real life in scientific notation: the Earth is about 150,000,000 km from the Sun, which is 1.5 x 10^8 km, and a human hair is about 0.00008 m wide, or 8 x 10^-5 m. Ask your child to move the decimal point and say why the power of ten changes."
+        },
+        {
+          "title": "Powers and roots",
+          "text": "Make a table of squares and cubes from 1 to 10 together. Ask: what is the square root of 81? Which cube is 64? Between which two whole numbers does the square root of 20 fall? Estimating before using a calculator is a strong habit."
+        }
+      ],
+      "example": {
+        "question": "Simplify 2^3 x 2^4.",
+        "steps": [
+          "When the base is the same, add the powers: 3 + 4 = 7.",
+          "So 2^3 x 2^4 = 2^7.",
+          "2^7 = 2 x 2 x 2 x 2 x 2 x 2 x 2 = 128."
+        ],
+        "answer": "2^7 = 128"
+      }
+    },
+    "ma.911.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Teach it back",
+          "text": "Choose one problem from this week's maths homework and ask your child to teach it to you, step by step, as if you were the student. Make one deliberate mistake and ask them to catch it. Explaining out loud shows what is secure and what needs another look."
+        },
+        {
+          "title": "Maths in the news",
+          "text": "Find a number in the news, such as a price change, a survey percentage or a record temperature. Ask your child to say what the number means, whether it is a fair comparison, and what other number you would want to see. Questioning numbers is a life skill."
+        },
+        {
+          "title": "Plan a trip budget",
+          "text": "Plan a family day out with a budget of AED 500: transport, food and tickets. Use percentages for discounts, an equation to find how many tickets you can afford, and a table to compare choices. Let your child present the plan."
+        }
+      ],
+      "example": {
+        "question": "A ticket costs AED 45 after a 10% discount. What was the original price?",
+        "steps": [
+          "After a 10% discount you pay 90% of the price.",
+          "So 0.9 x original = 45.",
+          "Original = 45 / 0.9 = 50."
+        ],
+        "answer": "AED 50"
+      }
+    },
+    "rd.911.voc": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Word parts",
+          "text": "Choose a long word from a textbook, such as biography. Split it into parts: bio (life) and graph (write). Look for the same parts in other words: biology, autograph, photograph. Build a small family of words from one root and use each in a sentence. Roots and prefixes unlock thousands of words."
+        },
+        {
+          "title": "Same meaning, different feeling",
+          "text": "Compare pairs such as slim and skinny, or determined and stubborn. They have close meanings but different feelings. Ask your child to say which is kind, which is critical, and why a writer would choose one. This is how tone is built."
+        },
+        {
+          "title": "Figures of speech",
+          "text": "Find five figures of speech in a book or in conversation: a metaphor (time is a thief), a simile (as quiet as the desert at night), an idiom (it is a piece of cake). Say what each really means and why it is more vivid than a plain statement."
+        }
+      ],
+      "example": {
+        "question": "The scientist's hypothesis was tentative; she needed more data before she was sure. What does tentative mean?",
+        "steps": [
+          "Look at the clue after the semicolon: she needed more data before she was sure.",
+          "So the idea was not yet certain.",
+          "Tentative means not final, still to be confirmed."
+        ],
+        "answer": "Not yet certain"
+      }
+    },
+    "rd.911.inf": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Claim, evidence, reasoning",
+          "text": "Read an opinion article or a report together. Ask your child to find the claim (what the writer wants us to believe), the evidence (facts, data or examples) and the reasoning (how the evidence supports the claim). Is the evidence strong enough? What else would you want to know?"
+        },
+        {
+          "title": "Summarise in a sentence",
+          "text": "After reading an article, ask your child to say what it is about in one sentence, then in three. A summary keeps the main idea and the key points and leaves out the details. Check: could someone who has not read it understand?"
+        },
+        {
+          "title": "Who wrote this, and why?",
+          "text": "Compare two articles on the same topic from different sources. Ask: who wrote each? What do they want the reader to think? Which words show their attitude? Is anything left out? Reading with questions turns a reader into a careful judge of sources."
+        }
+      ],
+      "example": {
+        "question": "A writer says: Our school should plant more shade trees. Studies show shaded playgrounds can be up to 10 degrees cooler. What is the claim and what is the evidence?",
+        "steps": [
+          "The claim is what the writer wants: plant more shade trees.",
+          "The evidence is the fact from studies: shaded playgrounds can be up to 10 degrees cooler.",
+          "The reasoning: a cooler playground is safer and more comfortable."
+        ],
+        "answer": "Claim: plant more shade trees. Evidence: shaded playgrounds can be up to 10 degrees cooler."
+      }
+    },
+    "rd.911.lit": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Read a poem three times",
+          "text": "Choose a short poem. First read it aloud for the sound. Then read it again and underline images that you can see or feel. Then read it a third time and ask: what is it really about? Writers often say one thing to mean another."
+        },
+        {
+          "title": "Symbol hunt",
+          "text": "Look for a symbol in a story or a film: an object, a place or an action that stands for a bigger idea, like a locked door for fear or a bird for freedom. Ask: where does it appear? what changes around it? What would be lost if the writer removed it?"
+        },
+        {
+          "title": "Write the next scene",
+          "text": "After finishing a chapter, ask your child to write the next scene in the style of the author: the same voice, the same kind of sentences. Then compare: what did you copy? What did you change? Writing like an author shows how the author works."
+        }
+      ],
+      "example": {
+        "question": "In the poem, the writer says the evening sky is a quiet sea of gold. What does this image suggest, and what is the figure of speech?",
+        "steps": [
+          "The sky is compared to a sea without using like or as, so it is a metaphor.",
+          "Sea suggests wide and calm, gold suggests warmth and beauty.",
+          "Together they suggest a peaceful, glowing evening."
+        ],
+        "answer": "A metaphor suggesting a calm, glowing evening"
+      }
+    },
+    "rd.911.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Read widely",
+          "text": "Aim for thirty minutes of reading a day of something your child chooses: a novel, a magazine, an online article, a biography. Talk about it for five minutes at dinner. Wide reading builds vocabulary and background knowledge more than anything else."
+        },
+        {
+          "title": "Annotate as you read",
+          "text": "Give your child a pencil to underline the main idea, circle new words and write a question in the margin. After a chapter, look at the notes together. Active readers notice more and remember more."
+        },
+        {
+          "title": "Discuss and disagree",
+          "text": "Choose a topic from a book or a news story and take opposite sides in a polite debate. Each person must use evidence from the text. Then swap sides. Seeing both sides makes a reader fair and thoughtful."
+        }
+      ],
+      "example": {
+        "question": "A passage says: The market was busy, yet Hind felt strangely alone. What does the word yet show?",
+        "steps": [
+          "Yet signals a contrast.",
+          "The market was busy, which suggests she should feel surrounded.",
+          "But she felt alone: the two ideas are opposite."
+        ],
+        "answer": "A contrast between busy and alone"
+      }
+    },
+    "lu.911.cps": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Comma checks",
+          "text": "Take a paragraph your child wrote and check three comma rules together: after an introductory phrase (After lunch, we left), between items in a list, and around extra information (My cousin, who lives in Sharjah, called). Read the sentence aloud: does a pause fit where the comma is?"
+        },
+        {
+          "title": "Semicolon and colon",
+          "text": "Show how a semicolon joins two closely linked complete sentences (The sun set; the lights came on) and how a colon introduces a list or an explanation (Bring three things: a pen, a notebook and water). Ask your child to write two of each from their day."
+        },
+        {
+          "title": "Spelling families",
+          "text": "Collect commonly confused words in a notebook: their, there, they're; its, it's; affect, effect; principal, principle. Write a sentence for each and a short memory trick. Test each other once a week."
+        }
+      ],
+      "example": {
+        "question": "Add the missing punctuation: After the match the team celebrated and Omar the captain thanked everyone",
+        "steps": [
+          "After an introductory phrase, add a comma: After the match, ...",
+          "Extra information about Omar needs commas around it: Omar, the captain, ...",
+          "End with a full stop."
+        ],
+        "answer": "After the match, the team celebrated and Omar, the captain, thanked everyone."
+      }
+    },
+    "lu.911.gru": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Active or passive?",
+          "text": "Take a few sentences from a book and decide whether the subject does the action (The team won the cup) or receives it (The cup was won by the team). Practise changing between them. Passive is useful when the doer is unknown or unimportant, but active is usually clearer."
+        },
+        {
+          "title": "Keep it parallel",
+          "text": "Check lists for balance: She likes swimming, reading and to cook is uneven. Fix it: swimming, reading and cooking. Collect uneven sentences and balance them. Parallel structure makes writing smooth and strong."
+        },
+        {
+          "title": "Join and vary",
+          "text": "Take five short sentences and combine them using clauses: Because it was hot, we stayed inside, although we wanted to play. Mix short and long sentences. Read aloud: does it sound natural? Variety keeps the reader interested."
+        }
+      ],
+      "example": {
+        "question": "Correct the sentence: Each of the students have finished their project.",
+        "steps": [
+          "The subject is each, which is singular.",
+          "A singular subject needs a singular verb: has.",
+          "Change have to has."
+        ],
+        "answer": "Each of the students has finished their project."
+      }
+    },
+    "lu.911.wri": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Plan before you write",
+          "text": "Before an essay, make a plan on one page: the thesis (the main claim) in one sentence, three reasons, and for each reason one piece of evidence. Talk it through aloud. A clear plan makes the writing much faster and the argument stronger."
+        },
+        {
+          "title": "The counter-argument",
+          "text": "Take a thesis, such as school should start later. Ask your child to write one strong reason someone might disagree, then answer it politely and with evidence. A writer who answers the other side sounds fair and convincing."
+        },
+        {
+          "title": "Revise one thing at a time",
+          "text": "Read a draft three times: once for ideas, once for clear organisation, once for word choice and punctuation. Underline the strongest sentence. Cut one sentence that does not help. Revision, not the first draft, is where good writing is made."
+        }
+      ],
+      "example": {
+        "question": "Improve this thesis: I think social media is bad.",
+        "steps": [
+          "It is vague: bad in what way, and for whom?",
+          "Name the claim and a reason: Social media can harm teenagers' sleep.",
+          "A strong thesis is specific and can be argued."
+        ],
+        "answer": "Social media can harm teenagers' sleep because late-night use delays rest."
+      }
+    },
+    "lu.911.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Write daily",
+          "text": "Ask your child to write a short paragraph each day about something they noticed: an opinion, an event, an explanation. Read it together and fix one thing. Short, regular writing beats one long essay."
+        },
+        {
+          "title": "Read it aloud",
+          "text": "Read your child's writing aloud slowly, exactly as it is written. They will often hear what does not sound right and fix it on their own. Reading aloud is the best proofreading tool."
+        },
+        {
+          "title": "Edit a sentence",
+          "text": "Pick one rule each week: commas after introductory phrases, subject-verb agreement, or parallel lists. Look for it in the books you read and in your child's writing. One rule at a time is easier to remember."
+        }
+      ],
+      "example": {
+        "question": "Choose the best sentence: (a) Their going to the library. (b) They're going to the library. (c) There going to the library.",
+        "steps": [
+          "They're means they are.",
+          "Check: They are going to the library makes sense.",
+          "So the answer is (b)."
+        ],
+        "answer": "(b) They're going to the library."
+      }
+    },
+    "sc.911.bio": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Cells up close",
+          "text": "Look at a thin layer of onion skin or a leaf under a microscope or a phone magnifier. Draw what you see and label the cell wall, nucleus and chloroplasts where visible. Compare with a diagram of an animal cell. Ask: why do plant cells have things animal cells lack?"
+        },
+        {
+          "title": "Inheritance with dice",
+          "text": "Use a coin for each parent to show how two alleles combine: heads is a dominant allele (T) and tails a recessive allele (t). Toss one coin for each parent 20 times and tally TT, Tt and tt. Compare with a Punnett square. Ask why the results are close to, but not exactly, 1:2:1."
+        },
+        {
+          "title": "Mangrove ecosystem map",
+          "text": "Draw a food web for a mangrove, such as the ones on the UAE coast: mangrove trees, algae, small fish, crabs, herons and fish-eating birds. Mark where energy comes from and where it goes. Predict what happens if one species is removed, then discuss why protecting mangroves matters."
+        }
+      ],
+      "example": {
+        "question": "In pea plants, tall (T) is dominant over short (t). Two plants that are both Tt are crossed. What fraction of the offspring is short?",
+        "steps": [
+          "Draw a Punnett square: T and t across the top and the side.",
+          "The four boxes are TT, Tt, Tt and tt.",
+          "Only tt is short: 1 box out of 4."
+        ],
+        "answer": "1/4"
+      }
+    },
+    "sc.911.ear": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Rocks of the Hajar",
+          "text": "On a family trip to the mountains, collect safe, small rock samples and look closely: colour, texture, layers, grains. Sort them by how you think they formed. Ask: why do mountains here show layers that were once at the bottom of the sea? Read about how plate movements built them over millions of years."
+        },
+        {
+          "title": "Greenhouse jar",
+          "text": "Put a thermometer in each of two identical jars, one with a lid and one without. Place both in the sun and record the temperature every five minutes. Explain why the closed jar warms more, then compare it with how some gases trap heat in the atmosphere."
+        },
+        {
+          "title": "Follow a space mission",
+          "text": "Choose a mission, such as the UAE's Hope Probe to Mars. Find out what it measures, how far it travelled and what the data shows about the Martian atmosphere. Ask: how do we know what we know about planets we have never visited?"
+        }
+      ],
+      "example": {
+        "question": "Why are there seasons on Earth?",
+        "steps": [
+          "Earth's axis is tilted by about 23.5 degrees.",
+          "As Earth orbits the Sun, different parts lean toward it.",
+          "The hemisphere leaning toward the Sun gets more direct light and is warmer."
+        ],
+        "answer": "Because Earth's axis is tilted"
+      }
+    },
+    "sc.911.phy": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Speed and acceleration",
+          "text": "Mark 20 metres in a corridor or park. Time your child walking, then jogging, then sprinting. Work out the speed for each (distance / time). Then ask: how fast would they have to go to cover the same distance in half the time?"
+        },
+        {
+          "title": "Energy changes at home",
+          "text": "Walk around the home and list energy changes: a lamp (electrical to light and heat), a fan (electrical to movement), a solar charger (light to electrical). Draw an energy flow diagram for two of them and ask where energy is wasted as heat."
+        },
+        {
+          "title": "Balance an equation",
+          "text": "Use coloured counters for atoms to build 2H2 + O2 -> 2H2O. Count atoms on each side. Try to balance CH4 + 2O2 -> CO2 + 2H2O. A balanced equation shows that atoms are not created or destroyed, only rearranged."
+        }
+      ],
+      "example": {
+        "question": "A car travels 150 km in 2 hours. What is its average speed?",
+        "steps": [
+          "Speed = distance / time.",
+          "150 / 2 = 75.",
+          "The units are km/h."
+        ],
+        "answer": "75 km/h"
+      }
+    },
+    "sc.911.bal": {
+      "reviewed": false,
+      "activities": [
+        {
+          "title": "Ask a testable question",
+          "text": "Choose something at home to explore, such as does the colour of a cup change how fast hot water cools? Write the question, a prediction, the variable you change, the one you measure and the ones you keep the same. Do the test and write one sentence about what the results show."
+        },
+        {
+          "title": "Read a graph",
+          "text": "Find a science graph in a news story, such as energy use or rainfall. Ask your child to describe the trend, to say what the axes show and to explain what might cause it. Then ask what the graph does not tell you."
+        },
+        {
+          "title": "Science around us",
+          "text": "Pick one everyday thing, such as a fridge, a phone or an air conditioner, and explain how it works using at least two science ideas: energy, forces, materials or chemistry. Draw a labelled diagram and present it to the family."
+        }
+      ],
+      "example": {
+        "question": "Why should only one variable be changed in a fair test?",
+        "steps": [
+          "If two things change, we cannot tell which caused the result.",
+          "So we change one variable, measure another and keep the rest the same.",
+          "Then the result can be linked to the one change."
+        ],
+        "answer": "So we know which change caused the result"
+      }
+    }
+  }
+}

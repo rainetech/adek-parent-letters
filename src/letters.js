@@ -107,13 +107,13 @@ const RECORD_COLUMNS = ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meetin
 export function letterLog(result, rules) {
   const outcomeColumns = rules.subjects.map((s) => `${slug(s.label)}_outcome`);
   const columns = ['student_id', 'student_name', 'grade', 'class', 'status', 'letter', 'focus_subject', ...outcomeColumns,
-    'meeting_required', 'meeting_due_by', 'hold_reason', 'wording_source', ...RECORD_COLUMNS];
+    'meeting_required', 'meeting_due_by', 'hold_reason', 'wording_source', 'home_learning_plan', ...RECORD_COLUMNS];
   const rows = result.students.map((s) => {
     const row = {
       student_id: s.student_id, student_name: s.student_name, grade: s.grade === null ? '' : s.grade, class: s.class,
       status: statusLabel(s), letter: letterLabel(s), focus_subject: s.data ? s.data.focus_subject : '',
       meeting_required: s.meeting_required ? 'Yes' : 'No', meeting_due_by: s.meeting_due_by,
-      hold_reason: s.hold_reason, wording_source: s.wording_source || '',
+      hold_reason: s.hold_reason, wording_source: s.wording_source || '', home_learning_plan: s.home_plan ? 'Yes' : 'No',
     };
     rules.subjects.forEach((sub, i) => { row[outcomeColumns[i]] = OUTCOME_TEXT[s.outcomes[sub.key]] || 'Not tested'; });
     return row;
@@ -156,7 +156,8 @@ export async function buildDownload({ result, rules, templates, libs, output = '
     const job = jobs[i];
     const bytes = templates[rules.templates[job.template].file];
     if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
-    const data = job.letters ? { ...result.school, letters: job.letters } : result.school;
+    // A letter with no home learning plan attached (attachHomePlans not called) renders without one.
+    const data = job.letters ? { ...result.school, letters: job.letters.map((l) => ({ has_plan: false, plan_subjects: [], ...l })) } : result.school;
     // The Word files are already compressed, so the outer zip only stores them.
     zip.file(job.path, renderDocx(libs, bytes, data), { binary: true, compression: 'STORE' });
     counts[job.kind] += 1;
