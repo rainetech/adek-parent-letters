@@ -108,7 +108,7 @@ export function planSubject(plan, subject, nweaSubject, grade) {
     example_answer: example.answer,
     has_practice: questions.length > 0,
     practice_intro: questions.length
-      ? `${questions.length} questions at Grade ${Number(grade)} level for your child to work through, a few at a time. Let them read each one twice before answering. The answers follow, for you.`
+      ? `${questions.length} questions at Grade ${Number(grade)} level for your child to work through, a few at a time. Let them read each one twice before answering. The answers are on the last page, for you.`
       : '',
     passages: practice ? practice.passages.map((pa) => ({ title: pa.title, paragraphs: pa.paragraphs.map((text) => ({ text })) })) : [],
     questions,
@@ -132,6 +132,7 @@ export function attachHomePlans(result, nwea, rules, plan, enabled = true) {
   for (const s of result.students) {
     if (s.status !== 'letter' || !s.data) continue;
     s.data.has_plan = false;
+    s.data.has_answers = false;
     s.data.plan_subjects = [];
     s.home_plan = false;
     if (!enabled || (s.template !== 'T3' && s.template !== 'T4')) continue;
@@ -143,6 +144,7 @@ export function attachHomePlans(result, nwea, rules, plan, enabled = true) {
     if (!parts.length) continue;
     parts.forEach((p) => { if (!p.reviewed) unreviewed.add(`${p.subject_label}, ${gradeBand(s.grade)}, ${p.area_code}`); });
     s.data.has_plan = true;
+    s.data.has_answers = parts.some((x) => x.has_practice);
     s.data.plan_subjects = parts.map(({ area_code, reviewed, ...rest }) => rest);
     s.home_plan = true;
     plans += 1;

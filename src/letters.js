@@ -59,32 +59,35 @@ const LEVEL_COLOURS = {
   'Low average': ['FCE3C7', '8A4A0C', 'F0A65A'],
   Low: ['F6C08A', '6B3405', 'E07B1A'],
 };
-const BAR_SEGMENTS = 20;
+const BAR_SEGMENTS = 10;
 const xmlText = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const shadedRun = (text, fill, colour, extra = '') => (text
   ? `<w:r><w:rPr>${extra}<w:color w:val="${colour}"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/></w:rPr><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r>`
   : '');
-const tableParagraph = (runs) => `<w:p><w:pPr><w:pStyle w:val="TableText"/><w:spacing w:before="40" w:after="0"/></w:pPr>${runs}</w:p>`;
+const tableParagraph = (runs) => `<w:p><w:pPr><w:pStyle w:val="TableText"/><w:spacing w:before="0" w:after="0"/></w:pPr>${runs}</w:p>`;
 
 /**
- * The parts of a letter that are drawn rather than written: for each subject, a coloured label for the
- * performance level and a bar for the percentile (one segment for each 5 percentiles). They go into the
- * template as raw Word XML ({{@eng_read_level_xml}}, {{@eng_read_bar_xml}}). Returns a new data object.
+ * The parts of a letter that are drawn rather than written: for each subject, the percentile followed on the
+ * same line by a short bar (one segment for each 10 percentiles), and a coloured label for the performance
+ * level. They go into the template as raw Word XML ({{@eng_read_pct_xml}}, {{@eng_read_level_xml}}).
+ * Returns a new data object.
  */
 export function decorateLetter(letter, rules) {
-  const out = { has_plan: false, plan_subjects: [], ...letter };
+  const out = { has_plan: false, has_answers: false, plan_subjects: [], ...letter };
   for (const sub of rules.subjects) {
     const level = letter[`${sub.key}_level`] || '';
-    const pct = parseInt(letter[`${sub.key}_pct`], 10);
+    const pctText = letter[`${sub.key}_pct`] || '';
+    const pct = parseInt(pctText, 10);
     const colours = LEVEL_COLOURS[level];
     out[`${sub.key}_level_xml`] = tableParagraph(colours ? shadedRun(`\u00a0${level}\u00a0`, colours[0], colours[1], '<w:b/><w:bCs/><w:sz w:val="19"/><w:szCs w:val="19"/>') : '');
+    let runs = `<w:r><w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">${xmlText(pctText)}</w:t></w:r>`;
     if (Number.isFinite(pct) && colours) {
       const on = Math.max(1, Math.min(BAR_SEGMENTS, Math.round(pct / (100 / BAR_SEGMENTS))));
-      const size = '<w:sz w:val="16"/><w:szCs w:val="16"/>';
-      out[`${sub.key}_bar_xml`] = tableParagraph(shadedRun('\u00a0'.repeat(on * 2), colours[2], colours[2], size) + shadedRun('\u00a0'.repeat((BAR_SEGMENTS - on) * 2), 'E3E8EE', 'E3E8EE', size));
-    } else {
-      out[`${sub.key}_bar_xml`] = tableParagraph('');
+      const size = '<w:sz w:val="17"/><w:szCs w:val="17"/>';
+      runs += '<w:r><w:t xml:space="preserve">   </w:t></w:r>'
+        + shadedRun('\u00a0'.repeat(on * 2), colours[2], colours[2], size) + shadedRun('\u00a0'.repeat((BAR_SEGMENTS - on) * 2), 'E3E8EE', 'E3E8EE', size);
     }
+    out[`${sub.key}_pct_xml`] = tableParagraph(runs);
   }
   return out;
 }

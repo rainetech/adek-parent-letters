@@ -155,11 +155,19 @@ test('the plan renders after the letter, and each letter in a pack still starts 
     assert.equal((xml.match(/<w:pageBreakBefore\/>/g) || []).length, job.letters.length, job.path);
     const withPlan = job.letters.filter((l) => l.has_plan).length;
     assert.equal((xml.match(/Home learning plan/g) || []).length, withPlan, job.path);
-    assert.equal((xml.match(/<w:br w:type="page"\/>/g) || []).length, withPlan, job.path);
+    const withAnswers = job.letters.filter((l) => l.has_answers).length;
+    assert.equal((xml.match(/<w:br w:type="page"\/>/g) || []).length, withPlan + withAnswers, job.path);
     if (withPlan) {
       const first = job.letters.find((l) => l.has_plan).plan_subjects[0];
       assert.ok(xml.includes(first.activities[0].title.replace(/&/g, '&amp;').replace(/'/g, '&apos;')) || xml.includes(first.activities[0].title), job.path);
       assert.ok(xml.indexOf('Home learning plan') > xml.indexOf('With kind regards'), `${job.path}: the plan comes after the letter`);
+      // The answers start on a page of their own, after the last question, so a printed plan can be handed over without them.
+      const key = xml.indexOf('Answers, for you');
+      const lastQuestion = xml.lastIndexOf('Practice questions');
+      assert.ok(key > lastQuestion && lastQuestion > 0, `${job.path}: the answers come after the questions`);
+      assert.ok(xml.lastIndexOf('<w:br w:type="page"/>', key) > lastQuestion, `${job.path}: the answers start on a new page`);
+      const between = xml.slice(xml.lastIndexOf('<w:br w:type="page"/>', key), key);
+      assert.ok(!/Practice questions|THINGS TO TRY|Things to try/.test(between), `${job.path}: nothing from the plan shares the answers page`);
     }
   }
   const log = readRows(libs.XLSX, zip.file('Letter_Log.xlsx').asUint8Array());
