@@ -3,7 +3,8 @@
 // User content is only ever put into the page with textContent.
 
 import { readNweaFiles } from './nwea.js';
-import { prepare } from './prepare.js';
+import { prepare, readWording } from './prepare.js';
+import { normaliseId } from './nwea.js';
 import { attachHomePlans } from './homeplan.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
 import { buildDownload, gradesRoster, letterLabel, wordingSheet, zipName } from './letters.js';
@@ -44,6 +45,9 @@ const state = {
   showAll: false,
   busy: false,
   supportSnoozed: false,
+  edits: new Map(), // wording typed into the page, by student ID. Held in memory only, never stored.
+  editing: '', // the student whose wording editor is open
+  unsavedEdits: false,
   supportReturnFocus: null,
 };
 
@@ -181,9 +185,17 @@ function recompute() {
     prefill('assessment_window', state.nwea.window_label);
   }
   const ready = state.nwea && state.nwea.students.length && state.grades && state.grades.rows.length;
-  state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, state.wording ? state.wording.rows : [], RULES) : null;
+  state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, wordingRows(), RULES) : null;
   state.plans = state.result ? attachHomePlans(state.result, state.nwea, RULES, ASSETS.homePlan, $('planToggle').checked) : { plans: 0, unreviewed_sets: 0 };
   render();
+}
+
+// The wording to use: the teacher wording file, if one was added, with any wording edited on this page on top.
+const WORDING_FIELDS = ['strengths', 'skills_to_develop', 'learning_goals'];
+function wordingRows() {
+  const merged = readWording(state.wording ? state.wording.rows : []);
+  for (const [key, edit] of state.edits) merged.set(key, { ...(merged.get(key) || {}), ...edit });
+  return [...merged.values()].map((r) => ({ student_id: r.student_id, strengths: r.strengths || '', skills_to_develop: r.skills_to_develop || '', learning_goals: r.learning_goals || '' }));
 }
 
 let timer = 0;
@@ -266,7 +278,55 @@ function fillList(listId, titleId, title, students) {
   for (const s of students) list.append(el('li', { text: studentLine(s) }));
 }
 
-const WORDING_LABEL = { teacher: 'Teacher', drafted: 'Drafted', 'part drafted': 'Part drafted', missing: 'To complete' };
+const WORDING_LABEL = { teacher: 'Teacher file', drafted: 'Drafted', 'part drafted': 'Part drafted', missing: 'To complete' };
+const FIELD_LABEL = { strengths: 'Strengths', skills_to_develop: 'Skills to develop', learning_goals: 'Learning goals' };
+const FIELD_HINT = {
+  strengths: 'What the child does well. Printed under the heading about strengths.',
+  skills_to_develop: 'The skills to work on first. Printed under the heading about skills to develop.',
+  learning_goals: 'What comes next for the child. Printed under the heading about continuing to progress.',
+};
+const isPlaceholder = (v) => /^\[Teacher to complete/.test(String(v || ''));
+const wordingLabel = (s) => (state.edits.has(normaliseId(s.student_id)) ? 'Edited here' : WORDING_LABEL[s.wording_source] || '');
+
+function wordingKind(s) {
+  if (s.status !== 'letter') return '';
+  if (state.edits.has(normaliseId(s.student_id))) return 'edited';
+  if (s.wording_source === 'missing' || s.wording_source === 'part drafted') return 'complete';
+  return s.wording_source === 'teacher' ? 'file' : 'drafted';
+}
+
+// The editor opens under the student's row, with a box for each piece of wording their letter uses.
+function wordingEditor(s) {
+  const key = normaliseId(s.student_id);
+  const needed = RULES.templates[s.template].teacher_fields;
+  const boxes = needed.map((f) => {
+    const id = `edit_${f}`;
+    const area = el('textarea', { attrs: { id, rows: '3', maxlength: '1500', 'data-field': f } });
+    area.value = isPlaceholder(s.data[f]) ? '' : s.data[f];
+    return el('div', { className: 'edit-field' }, [
+      el('label', { text: FIELD_LABEL[f], attrs: { for: id } }),
+      el('span', { className: 'edit-hint', text: FIELD_HINT[f] }),
+      area,
+    ]);
+  });
+  const save = el('button', { className: 'btn primary small', text: 'Save wording', attrs: { type: 'button', 'data-action': 'save' } });
+  const cancel = el('button', { className: 'btn small ghost', text: 'Cancel', attrs: { type: 'button' } });
+  const actions = [save, cancel];
+  if (state.edits.has(key)) actions.push(el('button', { className: 'btn small ghost', text: 'Undo my edits', attrs: { type: 'button', 'data-action': 'undo' } }));
+  save.addEventListener('click', () => {
+    const edit = { ...(state.edits.get(key) || {}), student_id: s.student_id };
+    for (const area of boxes.map((b) => b.querySelector('textarea'))) edit[area.dataset.field] = area.value.trim();
+    state.edits.set(key, edit);
+    state.unsavedEdits = true;
+    state.editing = '';
+    recompute();
+    setStatus('wordingStatus', `Wording saved for ${s.student_name}. It is in the letters now.`, 'good');
+  });
+  cancel.addEventListener('click', () => { state.editing = ''; renderStudents(); });
+  if (actions[2]) actions[2].addEventListener('click', () => { state.edits.delete(key); state.editing = ''; recompute(); });
+  const note = el('p', { className: 'edit-note', text: `${letterLabel(s)} for ${s.student_name}. Leave a box empty to use the draft, or the placeholder for the teacher to complete in Word. Edits stay on this page only: they are not saved anywhere, so download the letters before you close it.` });
+  return el('tr', { className: 'edit-row' }, [el('td', { attrs: { colspan: '8' } }, [note, ...boxes, el('div', { className: 'btn-row' }, actions)])]);
+}
 
 function letterPill(s) {
   if (s.status === 'letter') return el('span', { className: `pill ${s.template.toLowerCase()}`, text: letterLabel(s) });
@@ -285,9 +345,10 @@ function renderStudents() {
   const result = state.result;
   const letter = $('filterLetter').value;
   const grade = $('filterGrade').value;
+  const wording = $('filterWording').value;
   const rows = result.students.filter((s) => {
     const kind = s.status === 'letter' ? s.template : s.status;
-    return (!letter || kind === letter) && (!grade || String(s.grade) === grade);
+    return (!letter || kind === letter) && (!grade || String(s.grade) === grade) && (!wording || wordingKind(s) === wording);
   });
   const body = $('studentsTable').tBodies[0];
   body.replaceChildren();
@@ -301,9 +362,10 @@ function renderStudents() {
       el('td', {}, [letterPill(s)]),
       el('td', { text: s.data ? s.data.focus_subject : '' }),
       el('td', { text: s.meeting_due_by }),
-      el('td', { text: WORDING_LABEL[s.wording_source] || '' }),
+      el('td', {}, s.status === 'letter' ? [el('span', { className: 'wording-label', text: wordingLabel(s) }), editButton(s)] : []),
       el('td', { className: 'wrap', text: notesFor(s) }),
     ]));
+    if (s.status === 'letter' && state.editing === normaliseId(s.student_id)) fragment.append(wordingEditor(s));
   }
   if (!rows.length) fragment.append(el('tr', {}, [el('td', { className: 'empty', text: 'No students match these filters.', attrs: { colspan: '8' } })]));
   body.append(fragment);
@@ -313,6 +375,18 @@ function renderStudents() {
   const more = $('showAllBtn');
   more.hidden = rows.length <= shown.length;
   more.textContent = `Show all ${number(rows.length)} students`;
+}
+
+function editButton(s) {
+  const key = normaliseId(s.student_id);
+  const open = state.editing === key;
+  const b = el('button', { className: 'btn small ghost edit-btn', text: open ? 'Close' : 'Edit', attrs: { type: 'button', 'aria-expanded': String(open), 'aria-label': `${open ? 'Close' : 'Edit'} wording for ${s.student_name}` } });
+  b.addEventListener('click', () => {
+    state.editing = open ? '' : key;
+    renderStudents();
+    if (!open) { const first = document.querySelector('.edit-row textarea'); if (first) first.focus(); }
+  });
+  return b;
 }
 
 function renderGradeFilter() {
@@ -374,11 +448,13 @@ function renderCheck() {
   const letters = c.T2 + c.T3 + c.T4;
   const hasProfiles = state.nwea.files.some((f) => f.kind === 'class_profile');
   $('wordingBtn').disabled = !letters;
+  const edited = state.edits.size ? ` Wording edited on this page for ${plural(state.edits.size, 'student', 'students')}.` : '';
+  $('wordingEdited').textContent = edited.trim();
   $('wordingHelp').textContent = state.wording
     ? `Teacher wording from ${state.wording.name} is in use. Any cell left blank falls back to the draft, or to a placeholder for the teacher to complete in Word.`
     : hasProfiles
-      ? 'Strengths, skills to develop and learning goals were drafted from each student\'s strongest and weakest instructional area in the Class Profile files. Download the drafts, let teachers edit them, then add the file in step 2.'
-      : 'No Class Profile files were loaded, so there are no drafts. Each letter carries a clear placeholder for the teacher to complete in Word. You can also download this file, let teachers fill it in, then add it in step 2.';
+      ? 'Strengths, skills to develop and learning goals were drafted from each student\'s strongest and weakest instructional area in the Class Profile files. Edit any student\'s wording with the Edit button in the table below. Or download the drafts for teachers to edit in Excel, then add the file in step 2.'
+      : 'No Class Profile files were loaded, so there are no drafts. Type each student\'s wording with the Edit button in the table below, or leave the placeholder for the teacher to complete in Word. You can also download this file for teachers to fill in, then add it in step 2.';
 
   renderGradeFilter();
   renderStudents();
@@ -470,6 +546,7 @@ async function download() {
       },
     });
     saveFile(built.file, built.name);
+    state.unsavedEdits = false;
     const n = built.counts;
     setStatus('downloadStatus', `Done. ${built.name} holds ${plural(n.single, 'individual letter', 'individual letters')}, `
       + `${plural(n.pack, 'class print pack', 'class print packs')}, ${number(n.school)} documents for all families and the letter log.`, 'good');
@@ -568,7 +645,7 @@ function start() {
   });
   $('sampleGradesBtn').addEventListener('click', () => saveFile(bytesFromBase64(ASSETS.sample.grades), 'Sample_Internal_Grades.xlsx', XLSX_TYPE));
   $('wordingBtn').addEventListener('click', () => {
-    if (state.result) saveFile(writeWorkbook(libs.XLSX, [wordingSheet(state.result)]), 'Teacher_Wording.xlsx', XLSX_TYPE);
+    if (state.result) { saveFile(writeWorkbook(libs.XLSX, [wordingSheet(state.result)]), 'Teacher_Wording.xlsx', XLSX_TYPE); state.unsavedEdits = false; }
   });
   $('downloadBtn').addEventListener('click', download);
   $('planToggle').addEventListener('change', () => {
@@ -580,6 +657,13 @@ function start() {
   $('schoolForm').addEventListener('input', () => { remember(); recomputeSoon(); });
   $('filterLetter').addEventListener('change', () => { state.showAll = false; renderStudents(); });
   $('filterGrade').addEventListener('change', () => { state.showAll = false; renderStudents(); });
+  $('filterWording').addEventListener('change', () => { state.showAll = false; renderStudents(); });
+  // Edits live only on this page, so warn before it closes with edits that have not been downloaded.
+  window.addEventListener('beforeunload', (event) => {
+    if (!state.unsavedEdits) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
   $('showAllBtn').addEventListener('click', () => { state.showAll = true; renderStudents(); });
 
   render();

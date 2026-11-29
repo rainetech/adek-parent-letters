@@ -155,6 +155,7 @@
         <div class="list-card" id="wordingCard">
           <h3>Wording for teachers to check</h3>
           <p class="step-help" id="wordingHelp"></p>
+          <p class="step-help strong-note" id="wordingEdited"></p>
           <div class="btn-row">
             <button class="btn" id="wordingBtn" type="button">Download Teacher_Wording.xlsx</button>
           </div>
@@ -176,6 +177,15 @@
             </label>
             <label>Grade
               <select id="filterGrade"><option value="">All</option></select>
+            </label>
+            <label>Wording
+              <select id="filterWording">
+                <option value="">All</option>
+                <option value="complete">To complete</option>
+                <option value="drafted">Drafted</option>
+                <option value="edited">Edited here</option>
+                <option value="file">Teacher file</option>
+              </select>
             </label>
             <span class="filter-count" id="filterCount" role="status" aria-live="polite"></span>
           </div>

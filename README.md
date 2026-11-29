@@ -44,6 +44,14 @@ ADEK_Letters_<school>_<assessment window>.zip
 Students whose data does not fit a letter are held for review and listed with the reason. No letter is made for
 them. The school fixes the data and uploads again.
 
+## Editing the wording
+
+The strengths, skills to develop and learning goals can be edited straight on the page: each student with a
+letter has an Edit button in the step 3 table, and a Wording filter finds the letters still to complete. Edits go
+into the letters at once. They are held on the open page only, never stored, so the page asks before it closes
+with edits that have not been downloaded. For teachers who prefer a spreadsheet, Teacher_Wording.xlsx still
+downloads with the current wording and can be added back in step 2; edits made on the page take precedence.
+
 ## Home learning plan
 
 Each Template 3 and Template 4 letter can be followed by a home learning plan. For each subject the letter is

@@ -112,6 +112,22 @@ check(/^\d{4}-\d{2}-\d{2}$/.test(await page.inputValue('#f_letter_date')), 'lett
 const c1 = await counts(page);
 const want = { T2: 2, T3: 2, T4: 3, no_map: 1, held: 3, skipped: 1, wording_drafted: 7, wording_missing: 0 };
 check(JSON.stringify(c1) === JSON.stringify(want), `counts are ${JSON.stringify(want)} (got ${JSON.stringify(c1)})`);
+
+// Editing wording on the page, without the spreadsheet.
+await page.selectOption('#filterWording', 'drafted');
+check((await page.$$('#studentsTable tbody tr')).length === 7, 'the wording filter shows the 7 drafted letters');
+await page.selectOption('#filterWording', '');
+const rowL = page.locator('#studentsTable tbody tr', { hasText: 'Sample Student L' });
+await rowL.locator('.edit-btn').click();
+const boxes = await page.$$eval('.edit-row textarea', (list) => list.map((t) => ({ field: t.dataset.field, value: t.value })));
+check(boxes.map((b) => b.field).join(',') === 'strengths,skills_to_develop' && boxes.every((b) => b.value.length > 20), 'the editor opens with the drafts for the wording a Template 4 letter uses');
+await page.fill('.edit-row textarea[data-field="strengths"]', 'Typed into the page for the check.');
+await page.click('.edit-row [data-action="save"]');
+await page.waitForFunction(() => !document.querySelector('.edit-row'));
+check((await rowL.locator('.wording-label').textContent()) === 'Edited here', 'the saved wording is marked as edited here');
+const c1b = await counts(page);
+check(c1b.wording_drafted === 6 && c1b.T4 === 3, 'the counts follow the edit (wording drafted: 6)');
+check(await page.evaluate(() => !JSON.stringify(Object.entries(localStorage)).includes('Typed into the page')), 'edited wording is not stored on the device');
 check(await page.$eval('#downloadBtn', (n) => n.disabled) && !(await page.$eval('#formNotice', (n) => n.hidden)), 'blank school details are named and hold the download');
 await fillSchool(page);
 
@@ -183,6 +199,7 @@ check(!docXml(zip, '3_Individual_letters/Grade 7/7A/A01_Sample Student A_T2.docx
 check(log.filter((r) => r.home_learning_plan === 'Yes').length === 5, 'the log records 5 home learning plans');
 check(!(await page.$eval('#planNote', (n) => n.hidden)) && /drafts awaiting review/.test(await text(page, '#planNote')), 'the page says the activities are drafts to read first');
 check(singleXml.includes('Sample Student B') && singleXml.includes('Principal Name') && singleXml.includes('5 January 2027'), 'an individual letter carries the student, the principal and the date');
+check(docXml(zip, '3_Individual_letters/Grade 6/6A/A12_Sample Student L_T4.docx').includes('Typed into the page for the check.'), 'wording edited on the page is in the downloaded letter');
 check(docXml(zip, '1_All_families/Template_1B_Grades_3-9_MAP_Growth.docx').includes('Sample Campus'), 'the all-family letters carry the school name');
 
 await page.uncheck('#planToggle');
@@ -221,6 +238,22 @@ await page.fill('#f_letter_date', '2027-01-05');
 const asgZip = new PizZip(fs.readFileSync((await saveDownload(page, '#downloadBtn', 'letters3.zip')).file));
 const asgSingle = Object.keys(asgZip.files).find((n) => n.startsWith('3_') && n.endsWith('.docx'));
 check(docXml(asgZip, asgSingle).includes('[Teacher to complete: strengths]'), 'letters carry a clear placeholder for the teacher');
+// With no drafts, wording can be typed straight in; closing the page with an edit not yet downloaded asks first.
+await page.selectOption('#filterWording', 'complete');
+check((await page.$$('#studentsTable tbody tr')).length === 7, 'the wording filter shows the 7 letters to complete');
+await page.locator('#studentsTable tbody tr .edit-btn').first().click();
+check(await page.$$eval('.edit-row textarea', (list) => list.every((t) => t.value === '')), 'with no draft, the boxes start empty rather than showing the placeholder');
+await page.fill('.edit-row textarea[data-field="strengths"]', 'Typed with no draft.');
+await page.click('.edit-row [data-action="save"]');
+await page.waitForFunction(() => !document.querySelector('.edit-row'));
+check((await counts(page)).wording_missing === 7, 'a letter with one box still empty is still counted as to complete');
+let leaveAsked = false;
+page.once('dialog', async (d) => { leaveAsked = d.type() === 'beforeunload'; await d.accept(); });
+await page.close({ runBeforeUnload: true });
+await page.waitForEvent('close', { timeout: 5000 }).catch(() => {});
+check(leaveAsked, 'closing the page with edits that were not downloaded asks first');
+page = await openPage(context);
+await page.setInputFiles('#mapInput', csvNames.filter((n) => n.startsWith('ASG')).map(sample)); // the bad-input checks start from the ASG files
 
 // ---------- 3. Bad input ----------
 console.log('\nBad input');
