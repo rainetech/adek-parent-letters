@@ -155,3 +155,17 @@ test('a student ID that looks like a number stays text in the filled template', 
   const rows = readRows(XLSX, fillGradesTemplate(XLSX, template, [{ student_id: '00123', student_name: 'Sample Student', grade: 4, class: '4A' }]));
   assert.equal(rows[0].student_id, '00123');
 });
+
+test('the zip writer makes a valid zip that keeps every byte and UTF-8 names', async () => {
+  const { ZipWriter, concat, crc32 } = await import('../src/zipwriter.js');
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926); // the standard check value
+  const z = new ZipWriter(new Date(2027, 0, 5, 9, 30));
+  const docx = new Uint8Array(readFileSync(here('../templates/Template_2_On_Track.docx')));
+  z.add('3_Individual_letters/Grade 7/7A/A01_Maryam Al Nuaimi_T2.docx', docx);
+  z.add('notes/مرحبا.txt', new TextEncoder().encode('hello'));
+  z.add('empty.txt', new Uint8Array(0));
+  const back = new PizZip(concat(z.finish()));
+  assert.deepEqual(Object.keys(back.files).filter((n) => !back.files[n].dir).sort(), ['3_Individual_letters/Grade 7/7A/A01_Maryam Al Nuaimi_T2.docx', 'empty.txt', 'notes/مرحبا.txt']);
+  assert.deepEqual(back.file('3_Individual_letters/Grade 7/7A/A01_Maryam Al Nuaimi_T2.docx').asUint8Array(), docx);
+  assert.equal(back.file('notes/مرحبا.txt').asText(), 'hello');
+});

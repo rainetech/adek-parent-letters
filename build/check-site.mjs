@@ -5,6 +5,7 @@
 //   BROWSER=webkit npm run check                                            (Safari's engine)
 //   PW_CHANNEL=chrome npm run check                                         (an installed Chrome instead of Playwright's)
 //   BIG=0 npm run check                                                     (leave out the 3,000 student run)
+//   SLOWDOWN=6 npm run check                                                (the 3,000 student run on a slower computer)
 //
 // What it holds the page to:
 //   - it loads with no script errors and no Content-Security-Policy violations, and the policy has connect-src 'none';
@@ -262,6 +263,13 @@ if (process.env.BIG !== '0') {
   fs.writeFileSync(bigGrades, `${grades.join('\n')}\n`);
   await page.close();
   page = await openPage(context);
+  // SLOWDOWN=6 runs this part as if on a computer six times slower (Chromium only), like an older school laptop.
+  const slowdown = Number(process.env.SLOWDOWN || 1);
+  if (slowdown > 1 && engine === 'chromium') {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+    console.log(`  (running ${slowdown} times slower)`);
+  }
   let started = Date.now();
   await page.setInputFiles('#mapInput', bigAsg);
   await page.setInputFiles('#gradesInput', bigGrades);
@@ -273,13 +281,18 @@ if (process.env.BIG !== '0') {
   check(await text(page, '#statStudents') === '3,000' && letters + c3.held === N, `3,000 students read and routed in ${((Date.now() - started) / 1000).toFixed(1)} s (${letters} letters, ${c3.held} held)`);
   check((await page.$$('#studentsTable tbody tr')).length === 200, 'the table shows the first 200 and offers the rest');
   // While the zip builds, a timer on the page records the longest stretch it could not run.
-  await page.evaluate(() => { window.__gap = 0; let last = performance.now(); window.__tick = setInterval(() => { const now = performance.now(); window.__gap = Math.max(window.__gap, now - last); last = now; }, 20); });
+  await page.evaluate(() => {
+    window.__gap = 0; let last = performance.now(); window.__tick = setInterval(() => { const now = performance.now(); window.__gap = Math.max(window.__gap, now - last); last = now; }, 20);
+    window.__long = []; try { new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__long.push(Math.round(e.duration)))).observe({ type: 'longtask' }); } catch { /* not supported */ }
+  });
   started = Date.now();
-  const [bigDownload] = await Promise.all([page.waitForEvent('download', { timeout: 300000 }), page.click('#downloadBtn')]);
+  const [bigDownload] = await Promise.all([page.waitForEvent('download', { timeout: 300000 * slowdown }), page.click('#downloadBtn')]);
   const bigFile = path.join(tmp, 'big.zip');
   await bigDownload.saveAs(bigFile);
   const seconds = (Date.now() - started) / 1000;
   const gap = await page.evaluate(() => { clearInterval(window.__tick); return window.__gap; });
+  const longTasks = await page.evaluate(() => window.__long.slice().sort((a, b) => b - a));
+  console.log(`  (longest tasks: ${longTasks.slice(0, 5).join(', ') || 'none recorded'} ms; ${longTasks.length} over 50 ms)`);
   const bigZip = new PizZip(fs.readFileSync(bigFile));
   const bigSingles = Object.keys(bigZip.files).filter((n) => n.startsWith('3_') && n.endsWith('.docx')).length;
   check(bigSingles === letters, `${bigSingles} individual letters built in ${seconds.toFixed(1)} s (${(fs.statSync(bigFile).size / 1048576).toFixed(0)} MB zip)`);
@@ -294,7 +307,11 @@ if (process.env.BIG !== '0') {
     return size < 1 || (xml.match(/<w:pageBreakBefore\/>/g) || []).length !== size || xml.includes('{{') || xml.includes('undefined');
   });
   check(bigPacks.length > 100 && wrong.length === 0, `${bigPacks.length} class packs, each with one new page per student in it`);
-  check(gap < 2000, `the page kept responding: longest pause ${Math.round(gap)} ms`);
+  // A long task is time the page could not answer a click or redraw. Judge by those where the browser reports
+  // them (Chromium); otherwise by the longest gap between ticks of a timer on the page.
+  const longest = longTasks.length ? longTasks[0] : gap;
+  const limit = 1000 * slowdown;
+  check(longest < limit, `the page kept responding: longest task ${Math.round(longest)} ms, under ${limit} ms (timer gap ${Math.round(gap)} ms)`);
 }
 
 // ---------- 5. Across the whole run ----------

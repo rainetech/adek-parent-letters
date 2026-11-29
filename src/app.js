@@ -433,8 +433,12 @@ function render() {
 // ---------- Download ----------
 
 // Hands control back to the browser so the page can redraw and stay responsive during a long build.
+// A plain timer while the tab is in view, so every other timer and event gets its turn. In a hidden tab the
+// browser holds timers back to once a second, so a message is used instead and the build keeps its pace.
 const channel = new MessageChannel();
-const pause = () => new Promise((resolve) => { channel.port1.onmessage = () => resolve(); channel.port2.postMessage(0); });
+const pause = () => new Promise((resolve) => {
+  if (document.hidden) { channel.port1.onmessage = () => resolve(); channel.port2.postMessage(0); } else setTimeout(resolve, 0);
+});
 
 async function download() {
   if (state.busy || !state.result) return;

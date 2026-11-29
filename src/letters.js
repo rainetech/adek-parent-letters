@@ -3,6 +3,7 @@
 // The Word, zip and Excel libraries are passed in. Nothing here is tied to the page.
 
 import { writeWorkbook } from './excel.js';
+import { ZipWriter, concat } from './zipwriter.js';
 import { parseGrade } from './routing.js';
 
 const TEMPLATE_NAME = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4' };
@@ -148,7 +149,7 @@ export function wordingSheet(result) {
  */
 export async function buildDownload({ result, rules, templates, libs, output = 'uint8array', onProgress, pause }) {
   const jobs = planFiles(result, rules);
-  const zip = new libs.PizZip();
+  const zip = new ZipWriter();
   const counts = { school: 0, pack: 0, single: 0 };
   const total = jobs.length + 1;
   let last = Date.now();
@@ -158,8 +159,8 @@ export async function buildDownload({ result, rules, templates, libs, output = '
     if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
     // A letter with no home learning plan attached (attachHomePlans not called) renders without one.
     const data = job.letters ? { ...result.school, letters: job.letters.map((l) => ({ has_plan: false, plan_subjects: [], ...l })) } : result.school;
-    // The Word files are already compressed, so the outer zip only stores them.
-    zip.file(job.path, renderDocx(libs, bytes, data), { binary: true, compression: 'STORE' });
+    // The Word files are already compressed, so the zip only stores them.
+    zip.add(job.path, renderDocx(libs, bytes, data));
     counts[job.kind] += 1;
     if (pause && Date.now() - last > 40) {
       if (onProgress) onProgress(i + 1, total, job.path);
@@ -167,9 +168,11 @@ export async function buildDownload({ result, rules, templates, libs, output = '
       last = Date.now();
     }
   }
-  zip.file('Letter_Log.xlsx', writeWorkbook(libs.XLSX, [letterLog(result, rules)]), { binary: true, compression: 'STORE' });
+  zip.add('Letter_Log.xlsx', writeWorkbook(libs.XLSX, [letterLog(result, rules)]));
   if (onProgress) onProgress(total, total, 'Letter_Log.xlsx');
   if (pause) await pause();
+  const parts = zip.finish();
   const mimeType = 'application/zip';
-  return { name: zipName(result.school), file: zip.generate({ type: output, compression: 'STORE', mimeType }), counts };
+  const file = output === 'blob' ? new Blob(parts, { type: mimeType }) : concat(parts);
+  return { name: zipName(result.school), file, counts };
 }
