@@ -24,7 +24,7 @@
     "class": "8B",
     "english_mark": 62,
     "mathematics_mark": 58,
-    "science_mark": 70
+    "science_mark": 60
   },
   {
     "student_id": "A04",
@@ -32,7 +32,7 @@
     "grade": 6,
     "class": "6A",
     "english_mark": 85,
-    "mathematics_mark": 72,
+    "mathematics_mark": 60,
     "science_mark": 88
   },
   {
@@ -49,7 +49,7 @@
     "student_name": "Sample Student F",
     "grade": 5,
     "class": "5C",
-    "english_mark": 70,
+    "english_mark": 60,
     "mathematics_mark": 85,
     "science_mark": 90
   },
@@ -94,17 +94,17 @@
     "student_name": "Sample Student K",
     "grade": 8,
     "class": "8B",
-    "english_mark": 79,
-    "mathematics_mark": 80,
-    "science_mark": 80
+    "english_mark": 64,
+    "mathematics_mark": 65,
+    "science_mark": 65
   },
   {
     "student_id": "A12",
     "student_name": "Sample Student L",
     "grade": 6,
     "class": "6A",
-    "english_mark": 78,
-    "mathematics_mark": 60,
-    "science_mark": 75
+    "english_mark": 60,
+    "mathematics_mark": 55,
+    "science_mark": 62
   }
 ]

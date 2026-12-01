@@ -135,7 +135,7 @@ makes no network request of its own. "Don't show this again" is remembered on th
 ## Changing the mark threshold
 
 `data/letter_rules.json` holds the rules. `school_mark_expected` is the school mark that counts as on track
-(80 by default). `map_expected_percentile` is the MAP percentile that counts as on track (41). Change the number,
+(65, ADEK's mark for meeting expectations; `school_mark_above`, 75, is recorded for reference). `map_expected_percentile` is the MAP percentile that counts as on track (41). Change the number,
 run the tests, and rebuild.
 
 ## Tests and build
