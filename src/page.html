@@ -15,8 +15,8 @@
     <header class="brand-panel">
       <p class="eyebrow">NWEA MAP Growth and school marks</p>
       <h1>ADEK Parent Letters</h1>
-      <p class="lede">Upload the MAP Growth exports you already have and your internal grades. Download every parent letter for the school, ready to check and send.</p>
-      <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span>Private by design. Your files are read in this browser and never uploaded. This page makes no network requests, so it also works offline.</p>
+      <p class="lede" id="lede">Upload the MAP Growth exports you already have and your internal grades. Download every parent letter for the school, ready to check and send.</p>
+      <p class="privacy-note" id="headPrivacy"><span class="privacy-dot" aria-hidden="true"></span>Private by design. Your files are read in this browser and never uploaded. This page makes no network requests, so it also works offline.</p>
     </header>
 
     <noscript><p class="notice bad">This page needs JavaScript to read your files and build the letters.</p></noscript>
@@ -81,9 +81,9 @@
       </div>
       <div class="status-line" id="gradesStatus" role="status" aria-live="polite">Waiting for the internal grades file.</div>
 
-      <div class="sub-block">
+      <div class="sub-block" id="wordingBlock">
         <h3>Teacher wording (optional)</h3>
-        <p class="step-help">If teachers have edited the Teacher_Wording.xlsx file from step 3, add it here. Their wording replaces the drafts.</p>
+        <p class="step-help" id="wordingBlockHelp">If teachers have edited the Teacher_Wording.xlsx file from step 3, add it here. Their wording replaces the drafts.</p>
         <label class="file-label slim" id="wordingDrop">
           <span class="file-label-text">
             <strong>Choose or drop Teacher_Wording.xlsx</strong>
@@ -103,7 +103,7 @@
         <div>
           <p class="eyebrow">Step 3</p>
           <h2 id="step3Title">School details and check</h2>
-          <p class="step-help">These details are printed on every letter. They are remembered on this device for next time. Student data is never saved.</p>
+          <p class="step-help" id="step3Help">These details are printed on every letter. They are remembered on this device for next time. Student data is never saved.</p>
         </div>
       </div>
 
@@ -131,7 +131,7 @@
         <div class="two-col">
           <div class="list-card" id="noGradesCard">
             <h3 id="noGradesTitle">Tested, but not in the grades file</h3>
-            <p class="step-help">These students have MAP results and no row in the internal grades file. They are held until their marks are added.</p>
+            <p class="step-help" id="noGradesHelp">These students have MAP results and no row in the internal grades file. They are held until their marks are added.</p>
             <ul id="noGradesList"></ul>
           </div>
           <div class="list-card" id="noMapCard">
@@ -143,7 +143,7 @@
 
         <div class="list-card" id="heldCard" hidden>
           <h3 id="heldTitle">Held for review</h3>
-          <p class="step-help">No letter is made for these students. Fix the data, then upload the files again.</p>
+          <p class="step-help" id="heldHelp">No letter is made for these students. Fix the data, then upload the files again.</p>
           <div class="table-scroll">
             <table class="data-table" id="heldTable">
               <thead><tr><th>Student</th><th>ID</th><th>Grade</th><th>Class</th><th>Reason</th></tr></thead>
@@ -177,6 +177,9 @@
             </label>
             <label>Grade
               <select id="filterGrade"><option value="">All</option></select>
+            </label>
+            <label>Class
+              <select id="filterClass"><option value="">All</option></select>
             </label>
             <label>Wording
               <select id="filterWording">
@@ -219,6 +222,17 @@
       </div>
       <progress id="buildProgress" max="100" value="0" hidden></progress>
       <div class="status-line" id="downloadStatus" role="status" aria-live="polite">Finish steps 1 to 3 first.</div>
+      <div class="list-card" id="classCard" hidden>
+        <h3>Print by class</h3>
+        <p class="step-help">One Word file per class with every letter for that class in name order, each starting on a new page, and the home learning plan after each Template 3 and Template 4 letter when it is turned on. Open it in Word and print.</p>
+        <div class="table-scroll">
+          <table class="data-table" id="classTable">
+            <thead><tr><th>Class</th><th class="num">Letters</th><th class="num">Template 2</th><th class="num">Template 3</th><th class="num">Template 4</th><th class="num">Held</th><th class="num">Template 1B only</th><th><span class="sr-only">Download</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="status-line" id="classStatus" role="status" aria-live="polite"></div>
+      </div>
       <ul class="zip-tree" aria-label="What is in the zip file">
         <li><code>1_All_families</code> Template 1A, 1B and 1C and the Parent FAQ, with your school details filled in</li>
         <li><code>2_Print_packs</code> one Word file per class per template, with a new page for each letter and its home learning plan</li>
