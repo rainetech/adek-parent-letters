@@ -44,6 +44,35 @@ ADEK_Letters_<school>_<assessment window>.zip
 Students whose data does not fit a letter are held for review and listed with the reason. No letter is made for
 them. The school fixes the data and uploads again.
 
+## Printing by class
+
+Step 4 lists every class with how many letters of each kind it has. Each class downloads as one Word file with
+every letter for that class in name order, each starting on a new page, and the home learning plan after each
+Template 3 and Template 4 letter when it is turned on. Students held for review or with Template 1B only are counted
+in the list but get no letter. The step 3 table can also be filtered by class.
+
+## Host mode
+
+Another page of the same site can open this page with `#host` on the address (`index.html#host`) and hand the data
+in, so there is nothing to upload. The upload steps are hidden, and the check and download become steps 1 and 2.
+The host page calls the page's `window.ParentLettersHost` once the frame has loaded:
+
+```
+ParentLettersHost.load({
+  nwea,       // { students, school_name, window_label, files, warnings }, the shape readNweaFiles() returns
+  grades,     // rows: student_id, student_name, grade, class, english_mark, mathematics_mark, science_mark
+  school,     // optional: school_name, assessment_window, principal_name, contact_name_title, contact_details
+  schoolKey,  // optional short code: the details typed in are remembered per school
+  hasAreas,   // whether the MAP results carry instructional areas, so the wording can be drafted
+  note,       // a line saying where the data came from
+})            // returns { ok, students }
+ParentLettersHost.waiting(message)
+ParentLettersHost.empty(message)
+```
+
+What the host sends is routed, drafted and built exactly as uploaded files are. The page still makes no network
+request, and nothing about students is stored. In host mode the Buy me a coffee button and prompt are not shown.
+
 ## Editing the wording
 
 The strengths, skills to develop and learning goals can be edited straight on the page: each student with a
@@ -135,7 +164,7 @@ deploys `dist/` to GitHub Pages.
 | `src/prepare.js` | Joins MAP results to internal grades, drafts wording and routes every student. |
 | `src/routing.js` | Decides each student's letter and builds the data for the Word template. |
 | `src/excel.js` | Reads the grades and wording files and writes the Excel files. |
-| `src/letters.js` | Plans the zip, renders the Word files and writes the letter log. |
+| `src/letters.js` | Plans the zip, renders the Word files, joins a class's letters into one file and writes the letter log. |
 | `src/homeplan.js` | Picks the goal area and the home activities for each plan page. |
 | `data/home_activities.json`, `data/home_activities_more.json` | The plan's activities and questions. |
 | `src/app.js`, `src/page.html`, `src/styles.css` | The page itself. |

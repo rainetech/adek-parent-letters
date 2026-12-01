@@ -142,6 +142,81 @@ export function planFiles(result, rules) {
   return jobs;
 }
 
+/**
+ * The classes that have letters, in grade then class order, each with its students in name order.
+ * Returns [{ key, grade, class, label, students, counts: { T2, T3, T4, held, no_map, letters } }]
+ * Students held for review or with Template 1B only are counted, so a leader sees the whole class, but get no letter.
+ */
+export function classGroups(result) {
+  const groups = new Map();
+  for (const s of result.students) {
+    if (s.status === 'skipped') continue;
+    const key = `${gradeFolder(s)}\u0000${classFolder(s)}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key, grade: s.grade === null || s.grade === undefined ? '' : s.grade, class: s.class || '',
+        label: `${gradeFolder(s)}, ${s.class ? s.class : 'No class'}`, students: [],
+        counts: { T2: 0, T3: 0, T4: 0, held: 0, no_map: 0, letters: 0 },
+      });
+    }
+    const g = groups.get(key);
+    if (s.status === 'letter') { g.students.push(s); g.counts[s.template] += 1; g.counts.letters += 1; } else g.counts[s.status] += 1;
+  }
+  const out = [...groups.values()].sort((a, b) => natural.compare(a.key, b.key));
+  for (const g of out) g.students.sort((a, b) => natural.compare(a.student_name, b.student_name));
+  return out;
+}
+
+export function classFileName(group, school) {
+  return `${safeName(school.school_name, 'School')}_${safeName(group.label.replace(',', ''), 'Class')}_Parent_letters.docx`;
+}
+
+const BODY_OPEN = '<w:body>';
+const BODY_CLOSE = '</w:body>';
+
+/** The paragraphs and tables of a document's body, without its closing section properties. */
+function bodyContent(xml) {
+  const start = xml.indexOf(BODY_OPEN);
+  const end = xml.lastIndexOf('<w:sectPr');
+  if (start < 0 || end < start) throw new Error('A letter could not be read back to join it into the class file');
+  return xml.slice(start + BODY_OPEN.length, end);
+}
+
+/**
+ * Joins Word files made from the letter templates into one, in the order given. The templates share their styles,
+ * header, footer and relationships, and Templates 3 and 4 carry every list Template 2 uses, so the package with
+ * the most lists is kept and the other bodies are added to it. Each letter already starts with a page break.
+ */
+export function mergeDocx(PizZip, files) {
+  if (!files.length) throw new Error('No letters to join');
+  if (files.length === 1) return files[0];
+  const zips = files.map((bytes) => new PizZip(bytes));
+  const lists = (zip) => {
+    const file = zip.file('word/numbering.xml');
+    return file ? (file.asText().match(/<w:num w:numId=/g) || []).length : 0;
+  };
+  const base = zips.reduce((best, zip) => (lists(zip) > lists(best) ? zip : best), zips[0]);
+  const baseXml = base.file('word/document.xml').asText();
+  const body = zips.map((zip) => bodyContent(zip.file('word/document.xml').asText())).join('');
+  const end = baseXml.lastIndexOf('<w:sectPr');
+  const close = baseXml.lastIndexOf(BODY_CLOSE);
+  base.file('word/document.xml', baseXml.slice(0, baseXml.indexOf(BODY_OPEN) + BODY_OPEN.length) + body + baseXml.slice(end, close) + baseXml.slice(close));
+  return base.generate({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
+/**
+ * One class's letters as a single Word file, ready to print: every student in name order, each with their own
+ * template and, after Template 3 and 4 letters, their home learning plan.
+ */
+export function buildClassDocument({ group, result, rules, templates, libs }) {
+  const parts = group.students.map((s) => {
+    const bytes = templates[rules.templates[s.template].file];
+    if (!bytes) throw new Error(`Template file for ${s.template} is missing`);
+    return renderDocx(libs, bytes, { ...result.school, letters: [decorateLetter(s.data, rules)] });
+  });
+  return { name: classFileName(group, result.school), file: mergeDocx(libs.PizZip, parts) };
+}
+
 const slug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 const OUTCOME_TEXT = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4', REVIEW: 'Review' };
 const RECORD_COLUMNS = ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meeting_attendees', 'plan_agreed', 'next_review_date', 'notes'];

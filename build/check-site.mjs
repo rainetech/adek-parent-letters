@@ -19,6 +19,10 @@
 //   - school details are remembered, student data is never stored;
 //   - a student name that looks like HTML is shown as text;
 //   - the page fits a 1366 px wide laptop screen and contains no em dash;
+//   - the Print by class list shows every class, and a class downloads as one Word file with its letters in name
+//     order, each on a new page;
+//   - in host mode (#host) the upload steps are gone, a host page's data gives the same counts as the samples,
+//     and a class still downloads;
 //   - a school of 3,000 students builds while the page keeps responding.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,6 +34,7 @@ const require = createRequire(import.meta.url);
 const PizZip = require('pizzip');
 const XLSX = require('xlsx');
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { readNweaFiles } = await import('../src/nwea.js');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const rawTarget = process.env.TARGET || path.join(root, 'dist', 'index.html');
@@ -286,6 +291,64 @@ fs.writeFileSync(wrongCsv, 'a,b,c\n1,2,3\n');
 await page.setInputFiles('#mapInput', wrongCsv);
 await page.waitForFunction(() => /Not recognised/.test(document.getElementById('mapFilesTable').textContent));
 check(true, 'a CSV that is not a MAP export is shown as not recognised');
+
+// ---------- 3b. Print by class, then host mode ----------
+console.log('\nPrint by class');
+await page.close();
+page = await openPage(context);
+await page.setInputFiles('#mapInput', csvNames.map(sample));
+await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
+await page.waitForSelector('[data-count="T2"]');
+await fillSchool(page);
+const classRows = await page.$$eval('#classTable tbody tr', (rows) => rows.map((r) => [...r.cells].map((c) => c.textContent.trim())));
+check(classRows.length === 8 && classRows[4][0] === 'Grade 7, 7A' && classRows[4][1] === '2', `the class list has 8 classes (${classRows.map((r) => r[0]).join('; ')})`);
+check(classRows.find((r) => r[0] === 'Grade 9, 9A')[7] === 'No letters', 'a class with no letters offers no download');
+const classFile = await saveDownload(page, 'button[aria-label="Download the letters for Grade 7, 7A (Word)"]', 'class7A.docx');
+const classXml = new PizZip(fs.readFileSync(classFile.file)).file('word/document.xml').asText();
+check(classFile.suggested === 'Sample Campus_Grade 7 7A_Parent_letters.docx', `the class file is named ${classFile.suggested}`);
+check((classXml.match(/<w:pageBreakBefore\/>/g) || []).length === 2 && classXml.indexOf('Sample Student A') < classXml.indexOf('Sample Student B') && !classXml.includes('{{'),
+  'it holds both 7A letters in name order, each on a new page');
+check(classXml.includes('Home learning plan'), 'with the home learning plan after the Template 3 letter');
+await page.selectOption('#filterClass', '7A');
+check((await page.$$('#studentsTable tbody tr')).length === 2, 'the class filter shows that class only');
+
+console.log('\nHost mode');
+await page.close();
+const hostPage = await context.newPage();
+hostPage.on('request', (r) => { if (!/^(data|blob):/.test(r.url())) requests.push(r.url()); });
+hostPage.on('pageerror', (e) => problems.push(`error: ${e.message}`));
+hostPage.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+await hostPage.goto(`${TARGET.split('#')[0]}#host`);
+await hostPage.waitForSelector('#downloadBtn');
+const hidden = await hostPage.evaluate(() => ['step1', 'step2', 'supportDock'].map((id) => document.getElementById(id).hidden));
+check(hidden.every(Boolean), 'the upload steps and the coffee button are not shown');
+check(await text(hostPage, '#step3 .step-number') === '1' && await text(hostPage, '#step4 .step-number') === '2', 'the two steps left are numbered 1 and 2');
+check(/Waiting for the results/.test(await text(hostPage, '#checkWaiting')), 'it waits for the host page');
+await hostPage.evaluate(() => window.ParentLettersHost.waiting('Opening the campus results.'));
+check(await text(hostPage, '#checkWaiting') === 'Opening the campus results.', 'the host can say what it is doing');
+const hostNwea = readNweaFiles(csvNames.map((name) => ({ name, text: fs.readFileSync(sample(name), 'utf8') })));
+const hostGrades = JSON.parse(fs.readFileSync(path.join(root, 'test', 'fixtures', 'internal_grades.json'), 'utf8'));
+const loaded = await hostPage.evaluate(({ nwea, grades }) => window.ParentLettersHost.load({
+  nwea, grades, hasAreas: true, schoolKey: 'HC', note: 'From the host page.', school: { school_name: 'Host Campus', assessment_window: 'Fall 2026', principal_name: 'Host Principal' },
+}), { nwea: hostNwea, grades: hostGrades });
+check(loaded.ok && loaded.students === 12, `load() takes the data (${JSON.stringify(loaded)})`);
+const hostCounts = await counts(hostPage);
+check(JSON.stringify(hostCounts) === JSON.stringify(want), `the same counts as the samples: ${JSON.stringify(hostCounts)}`);
+check(await hostPage.inputValue('#f_school_name') === 'Host Campus' && await hostPage.inputValue('#f_principal_name') === 'Host Principal', 'the school details come from the host');
+check(await hostPage.evaluate(() => JSON.parse(localStorage.getItem('adek-parent-letters.school:HC')).school_name) === 'Host Campus', 'and are remembered for that school only');
+check(await text(hostPage, '#lede') === 'From the host page.', 'with the host\'s line about where the data came from');
+check(/instructional area in their MAP results/.test(await text(hostPage, '#wordingHelp')) && !(await hostPage.$eval('#wordingBlock', (n) => n.closest('[hidden]'))), 'wording is drafted, and the teacher wording file can still be added');
+await fillSchool(hostPage);
+const hostClass = await saveDownload(hostPage, 'button[aria-label="Download the letters for Grade 6, 6A (Word)"]', 'host6A.docx');
+const hostXml = new PizZip(fs.readFileSync(hostClass.file)).file('word/document.xml').asText();
+check(hostClass.suggested === 'Host Campus_Grade 6 6A_Parent_letters.docx' && hostXml.includes('Host Campus') && hostXml.includes('Sample Student L'), `a class downloads in host mode (${hostClass.suggested})`);
+const hostZip = new PizZip(fs.readFileSync((await saveDownload(hostPage, '#downloadBtn', 'host.zip')).file));
+check(Object.keys(hostZip.files).filter((n) => n.startsWith('3_') && n.endsWith('.docx')).length === 7, 'and the whole zip still downloads');
+check(await hostPage.$eval('#supportBackdrop', (n) => n.hidden), 'no coffee prompt after the download');
+await hostPage.evaluate(() => window.ParentLettersHost.empty('No results for this campus yet.'));
+check(await text(hostPage, '#checkWaiting') === 'No results for this campus yet.' && await hostPage.$eval('#checkBody', (n) => n.hidden), 'empty() clears the letters and says why');
+await hostPage.close();
+page = await openPage(context);
 
 // ---------- 4. A school of 3,000 students ----------
 if (process.env.BIG !== '0') {
