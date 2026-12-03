@@ -705,6 +705,15 @@ function reflection(pen, model) {
   }
   pen.drawLines(pen.wrap(close, 10, pen.width - 10), pen.x + 5, y, 10, SOFT);
   pen.y += h + 5;
+
+  // The practice questions start on a new page, so what is left of this one is ruled for the family's own notes.
+  if (pen.room >= 48) {
+    pen.y += 4;
+    subheading(pen, model.meeting_due_by ? 'Notes and questions for the meeting' : 'Notes');
+    pen.stroke(RULE, 0.25);
+    for (let line = pen.y + 8; line <= PAGE.h - PAGE.bottom - 2; line += 9) pen.doc.line(pen.x, line, pen.x + pen.width, line);
+    pen.y = PAGE.h - PAGE.bottom;
+  }
 }
 
 function practiceSection(pen, model, subject, pages) {

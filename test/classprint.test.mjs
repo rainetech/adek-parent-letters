@@ -54,6 +54,7 @@ test('a class file holds each student letter in name order, each starting a new 
   assert.ok(text.includes('Your child\'s NWEA MAP Growth results and the next steps in learning')); // Template 2
   assert.ok(text.includes('Attention: Your child\'s NWEA MAP Growth results')); // Template 3
   assert.ok(!text.includes('Home learning plan')); // the home learning booklet is a file of its own
+  for (const [file, bytes] of Object.entries(templates)) assert.ok(!/has_plan|plan_subjects/.test(new libs.PizZip(bytes).file('word/document.xml').asText()), `${file} holds only the letter`);
   assert.equal((xml.match(/<w:pageBreakBefore\/>/g) || []).length, 2);
   assert.equal((xml.match(/<w:body>/g) || []).length, 1);
   assert.equal((xml.match(/<w:sectPr/g) || []).length, 1);

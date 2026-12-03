@@ -124,9 +124,6 @@ The tests check the further activities for length, repeats, em dashes, and words
 The dashboard marks its activities and booklets as drafts awaiting review, and the page says so. Read a booklet
 through before they go to families.
 
-Templates 3 and 4 still end with the earlier Word layout of these pages, between `{{#has_plan}}` and
-`{{/has_plan}}`. It is no longer filled in: the booklet has taken its place.
-
 ## Changing the letter wording
 
 The letters are the Word files in `templates/`. Open one in Word, edit the wording, and leave the `{{tags}}`

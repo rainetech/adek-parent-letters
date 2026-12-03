@@ -74,7 +74,7 @@ const tableParagraph = (runs) => `<w:p><w:pPr><w:pStyle w:val="TableText"/><w:sp
  * Returns a new data object.
  */
 export function decorateLetter(letter, rules) {
-  const out = { has_plan: false, has_answers: false, plan_subjects: [], ...letter };
+  const out = { ...letter };
   for (const sub of rules.subjects) {
     const level = letter[`${sub.key}_level`] || '';
     const pctText = letter[`${sub.key}_pct`] || '';
