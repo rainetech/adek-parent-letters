@@ -1,16 +1,16 @@
-// Runs the sample ASG, Class Profile and internal grades files through the whole pipeline and the real
-// templates, the same way the site must.
-// Usage: npm install --no-save docxtemplater pizzip && node tools/render-sample.mjs [out_dir]
+// Runs the sample ASG, Class Profile and school marks files through the whole pipeline and the real templates,
+// the same way the site does, and writes the files a school would download: one folder to open and look through.
+// Usage: npm ci && node tools/render-sample.mjs [out_dir]
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
-import { attachHomePlans } from '../src/homeplan.js';
-import { decorateLetter } from '../src/letters.js';
+import { attachBooklets, bookletFileName, buildBooklets } from '../src/booklet.js';
+import { buildClassBooklets, buildClassDocument, classGroups, renderDocx, renderLetter } from '../src/letters.js';
+import { bookletTheme } from '../src/brand.js';
 
 const require = createRequire(import.meta.url);
-const PizZip = require('pizzip');
-const Docxtemplater = require('docxtemplater');
+const libs = { PizZip: require('pizzip'), Docxtemplater: require('docxtemplater'), JsPDF: require('jspdf').jsPDF };
 
 const root = new URL('..', import.meta.url);
 const out = process.argv[2] || 'sample_output';
@@ -19,38 +19,30 @@ const schoolIn = JSON.parse(readFileSync(new URL('test/fixtures/school.json', ro
 const gradeRows = JSON.parse(readFileSync(new URL('test/fixtures/internal_grades.json', root))); // the site reads sample/Internal_Grades.xlsx instead
 const csvFiles = readdirSync(new URL('sample/', root)).filter((f) => f.endsWith('.csv'))
   .map((name) => ({ name, text: readFileSync(new URL(`sample/${name}`, root), 'utf8') }));
-
-export function render(templateBytes, data) {
-  const doc = new Docxtemplater(new PizZip(templateBytes), {
-    delimiters: { start: '{{', end: '}}' },
-    paragraphLoop: true,
-    linebreaks: true,
-    // A tag with no value is a bug in the data, not something to print as "undefined".
-    nullGetter(part) { throw new Error(`No value for {{${part.value}}}`); },
-  });
-  doc.render(data);
-  return doc.getZip().generate({ type: 'uint8array', compression: 'DEFLATE' });
-}
-
-const tpl = (id) => readFileSync(new URL(`templates/${rules.templates[id].file}`, root));
+const templates = Object.fromEntries(Object.values(rules.templates).map((t) => [t.file, new Uint8Array(readFileSync(new URL(`templates/${t.file}`, root)))]));
 const homePlan = { ...JSON.parse(readFileSync(new URL('data/home_activities.json', root))), more: JSON.parse(readFileSync(new URL('data/home_activities_more.json', root))) };
+
 const nwea = readNweaFiles(csvFiles);
-const prepared = prepare(schoolIn, nwea, gradeRows, [], rules);
-attachHomePlans(prepared, nwea, rules, homePlan); // a home learning plan page after each Template 3 and 4 letter
-const { school, students, counts, warnings } = prepared;
+const result = prepare(schoolIn, nwea, gradeRows, [], rules);
+const booklets = attachBooklets(result, nwea, rules, homePlan, 'support');
+const theme = bookletTheme(null);
 mkdirSync(out, { recursive: true });
 
-// One file per student
-for (const s of students.filter((x) => x.status === 'letter')) {
-  writeFileSync(`${out}/${s.student_id}_${s.template}.docx`, render(tpl(s.template), { ...school, letters: [decorateLetter(s.data, rules)] }));
+// One letter and, where there is one, one booklet for each student.
+for (const student of result.students.filter((s) => s.status === 'letter')) {
+  writeFileSync(`${out}/${student.student_id}_${student.template}.docx`, renderLetter({ student, result, rules, templates, libs }));
+  if (student.booklet) writeFileSync(`${out}/${bookletFileName(student.booklet)}`, (await buildBooklets(libs.JsPDF, [student.booklet], theme)).file);
 }
-// One pack per template (the site makes these per class)
-for (const t of ['T2', 'T3', 'T4']) {
-  const letters = students.filter((x) => x.template === t && x.status === 'letter').map((x) => decorateLetter(x.data, rules));
-  if (letters.length) writeFileSync(`${out}/PACK_${t}.docx`, render(tpl(t), { ...school, letters }));
+// Each class's letters as one Word file and its booklets as one PDF.
+for (const group of classGroups(result).filter((g) => g.counts.letters)) {
+  const letters = buildClassDocument({ group, result, rules, templates, libs });
+  writeFileSync(`${out}/${letters.name}`, letters.file);
+  if (!group.counts.booklets) continue;
+  const pdf = await buildClassBooklets({ group, result, libs, theme });
+  writeFileSync(`${out}/${pdf.name}`, pdf.file);
 }
-// School-level letters
-for (const t of ['1A', '1B', '1C', 'FAQ']) writeFileSync(`${out}/${rules.templates[t].file}`, render(tpl(t), school));
+// The letters for all families.
+for (const id of ['1A', '1B', '1C', 'FAQ']) writeFileSync(`${out}/${rules.templates[id].file}`, renderDocx(libs, templates[rules.templates[id].file], result.school));
 
-console.log(counts);
-console.log(`${warnings.length} warnings`);
+console.log(result.counts);
+console.log(`${booklets.booklets} booklets, ${result.warnings.length} warnings`);

@@ -1,10 +1,11 @@
-// Turns the result of prepare() into the files a school downloads: the letters, the class print packs,
-// the all-family documents, the letter log and the teacher wording file.
-// The Word, zip and Excel libraries are passed in. Nothing here is tied to the page.
+// Turns the result of prepare() into the files a school downloads: the letters and home learning booklets for
+// each class and each student, the all-family documents, the letter log and the teacher wording file.
+// The Word, PDF, zip and Excel libraries are passed in. Nothing here is tied to the page.
 
 import { writeWorkbook } from './excel.js';
 import { ZipWriter, concat } from './zipwriter.js';
 import { parseGrade } from './routing.js';
+import { bookletFileName, buildBooklets } from './booklet.js';
 
 const TEMPLATE_NAME = { T2: 'Template 2', T3: 'Template 3', T4: 'Template 4' };
 const SCHOOL_DOCS = ['1A', '1B', '1C', 'FAQ'];
@@ -105,46 +106,43 @@ export function renderDocx(libs, templateBytes, data) {
 }
 
 /**
- * List every Word file in the download, without rendering anything.
- * Returns [{ path, template, kind: 'school' | 'pack' | 'single', letters }]
+ * Every file in the download, without making any of them. With a class (one of classGroups()), only that
+ * class's files. Returns [{ path, kind, template?, group?, student? }], where kind is
+ *   'school'          a document for all families (Template 1A, 1B, 1C or the FAQ)
+ *   'class'           one class's letters as a single Word file, in name order
+ *   'class_booklets'  one class's home learning booklets as a single PDF, in the same order
+ *   'single'          one student's letter
+ *   'booklet'         one student's home learning booklet
  */
-export function planFiles(result, rules) {
+export function planFiles(result, rules, group = null) {
   const jobs = [];
-  for (const id of SCHOOL_DOCS) {
-    jobs.push({ path: `1_All_families/${rules.templates[id].file}`, template: id, kind: 'school', letters: null });
-  }
-  const withLetter = result.students.filter((s) => s.status === 'letter');
-  const groups = new Map();
-  for (const s of withLetter) {
-    const key = `${gradeFolder(s)}\u0000${classFolder(s)}\u0000${s.template}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(s);
-  }
-  const keys = [...groups.keys()].sort((a, b) => natural.compare(a, b));
-  for (const key of keys) {
-    const [grade, cls, template] = key.split('\u0000');
-    const members = groups.get(key).slice().sort((a, b) => natural.compare(a.student_name, b.student_name));
-    jobs.push({
-      path: `2_Print_packs/${grade}/${cls}_${TEMPLATE_NAME[template].replace(' ', '_')}.docx`,
-      template, kind: 'pack', letters: members.map((s) => s.data),
-    });
-  }
+  if (!group) for (const id of SCHOOL_DOCS) jobs.push({ path: `1_All_families/${rules.templates[id].file}`, kind: 'school', template: id });
+  const groups = classGroups(result).filter((g) => g.counts.letters && (!group || g.key === group.key));
   const used = new Set();
-  const singles = withLetter.slice().sort((a, b) => natural.compare(gradeFolder(a), gradeFolder(b))
-    || natural.compare(classFolder(a), classFolder(b)) || natural.compare(a.student_name, b.student_name));
-  for (const s of singles) {
-    const stem = `3_Individual_letters/${gradeFolder(s)}/${classFolder(s)}/${safeName(s.student_id, 'No ID')}_${safeName(s.student_name, 'No name')}_${s.template}`;
-    let path = `${stem}.docx`;
-    for (let n = 2; used.has(path.toLowerCase()); n += 1) path = `${stem} ${n}.docx`;
+  const unique = (stem, ext) => {
+    let path = `${stem}.${ext}`;
+    for (let n = 2; used.has(path.toLowerCase()); n += 1) path = `${stem} ${n}.${ext}`;
     used.add(path.toLowerCase());
-    jobs.push({ path, template: s.template, kind: 'single', letters: [s.data] });
+    return path;
+  };
+  // Class by class, so that only one class's letters are held in memory while the zip is built.
+  for (const g of groups) {
+    jobs.push({ path: `2_Print_by_class/${g.folder}/${g.file}_Parent_letters.docx`, kind: 'class', group: g });
+    for (const s of g.students) {
+      jobs.push({ path: unique(`3_Individual_letters/${g.folder}/${g.file}/${safeName(s.student_id, 'No ID')}_${safeName(s.student_name, 'No name')}_${s.template}`, 'docx'), kind: 'single', student: s });
+    }
+    if (!g.counts.booklets) continue;
+    jobs.push({ path: `2_Print_by_class/${g.folder}/${g.file}_Home_learning_booklets.pdf`, kind: 'class_booklets', group: g });
+    for (const s of g.students) {
+      if (s.booklet) jobs.push({ path: unique(`4_Individual_booklets/${g.folder}/${g.file}/${bookletFileName(s.booklet).replace(/\.pdf$/, '')}`, 'pdf'), kind: 'booklet', student: s });
+    }
   }
   return jobs;
 }
 
 /**
  * The classes that have letters, in grade then class order, each with its students in name order.
- * Returns [{ key, grade, class, label, students, counts: { T2, T3, T4, held, no_map, letters } }]
+ * Returns [{ key, grade, class, label, folder, file, students, counts: { T2, T3, T4, held, no_map, letters, booklets } }]
  * Students held for review or with Template 1B only are counted, so a leader sees the whole class, but get no letter.
  */
 export function classGroups(result) {
@@ -155,20 +153,23 @@ export function classGroups(result) {
     if (!groups.has(key)) {
       groups.set(key, {
         key, grade: s.grade === null || s.grade === undefined ? '' : s.grade, class: s.class || '',
-        label: `${gradeFolder(s)}, ${s.class ? s.class : 'No class'}`, students: [],
-        counts: { T2: 0, T3: 0, T4: 0, held: 0, no_map: 0, letters: 0 },
+        label: `${gradeFolder(s)}, ${s.class ? s.class : 'No class'}`, folder: gradeFolder(s), file: classFolder(s), students: [],
+        counts: { T2: 0, T3: 0, T4: 0, held: 0, no_map: 0, letters: 0, booklets: 0 },
       });
     }
     const g = groups.get(key);
-    if (s.status === 'letter') { g.students.push(s); g.counts[s.template] += 1; g.counts.letters += 1; } else g.counts[s.status] += 1;
+    if (s.status === 'letter') {
+      g.students.push(s); g.counts[s.template] += 1; g.counts.letters += 1;
+      if (s.booklet) g.counts.booklets += 1;
+    } else g.counts[s.status] += 1;
   }
   const out = [...groups.values()].sort((a, b) => natural.compare(a.key, b.key));
   for (const g of out) g.students.sort((a, b) => natural.compare(a.student_name, b.student_name));
   return out;
 }
 
-export function classFileName(group, school) {
-  return `${safeName(school.school_name, 'School')}_${safeName(group.label.replace(',', ''), 'Class')}_Parent_letters.docx`;
+export function classFileName(group, school, what = 'Parent_letters.docx') {
+  return `${safeName(school.school_name, 'School')}_${safeName(group.label.replace(',', ''), 'Class')}_${what}`;
 }
 
 const BODY_OPEN = '<w:body>';
@@ -204,17 +205,40 @@ export function mergeDocx(PizZip, files) {
   return base.generate({ type: 'uint8array', compression: 'DEFLATE' });
 }
 
-/**
- * One class's letters as a single Word file, ready to print: every student in name order, each with their own
- * template and, after Template 3 and 4 letters, their home learning plan.
- */
+/** One student's letter as a Word file. */
+export function renderLetter({ student, result, rules, templates, libs }) {
+  const bytes = templates[rules.templates[student.template].file];
+  if (!bytes) throw new Error(`Template file for ${student.template} is missing`);
+  return renderDocx(libs, bytes, { ...result.school, letters: [decorateLetter(student.data, rules)] });
+}
+
+/** One class's letters as a single Word file, ready to print: every student in name order, each with their own template. */
 export function buildClassDocument({ group, result, rules, templates, libs }) {
-  const parts = group.students.map((s) => {
-    const bytes = templates[rules.templates[s.template].file];
-    if (!bytes) throw new Error(`Template file for ${s.template} is missing`);
-    return renderDocx(libs, bytes, { ...result.school, letters: [decorateLetter(s.data, rules)] });
-  });
+  const parts = group.students.map((student) => renderLetter({ student, result, rules, templates, libs }));
   return { name: classFileName(group, result.school), file: mergeDocx(libs.PizZip, parts) };
+}
+
+/**
+ * One class's home learning booklets as a single PDF, in the same name order as its letters.
+ * duplex brings each booklet to an even number of pages, so a booklet never shares a sheet with the next child's.
+ */
+export async function buildClassBooklets({ group, result, libs, theme, duplex = true, pause, onProgress }) {
+  const models = group.students.filter((s) => s.booklet).map((s) => s.booklet);
+  if (!models.length) throw new Error(`No home learning booklets for ${group.label}`);
+  const built = await buildBooklets(libs.JsPDF, models, theme, { duplex, pause, onProgress, title: `Home learning booklets: ${group.label}` });
+  return { name: classFileName(group, result.school, 'Home_learning_booklets.pdf'), file: built.file, pages: built.pages, booklets: built.booklets };
+}
+
+/** The same result, cut down to one class: its students only, with the class's own counts. */
+export function classResult(result, group) {
+  const students = result.students.filter((s) => s.status !== 'skipped' && `${gradeFolder(s)}\u0000${classFolder(s)}` === group.key);
+  const counts = { ...result.counts, T2: 0, T3: 0, T4: 0, no_map: 0, held: 0, skipped: 0, missing_teacher_wording: 0, wording_drafted: 0 };
+  for (const s of students) {
+    if (s.status === 'letter') counts[s.template] += 1; else counts[s.status] += 1;
+    if (s.missing_teacher_fields.length) counts.missing_teacher_wording += 1;
+    if (s.wording_source === 'drafted' || s.wording_source === 'part drafted') counts.wording_drafted += 1;
+  }
+  return { ...result, students, counts };
 }
 
 const slug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -225,13 +249,13 @@ const RECORD_COLUMNS = ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meetin
 export function letterLog(result, rules) {
   const outcomeColumns = rules.subjects.map((s) => `${slug(s.label)}_outcome`);
   const columns = ['student_id', 'student_name', 'grade', 'class', 'status', 'letter', 'focus_subject', ...outcomeColumns,
-    'meeting_required', 'meeting_due_by', 'hold_reason', 'wording_source', 'home_learning_plan', ...RECORD_COLUMNS];
+    'meeting_required', 'meeting_due_by', 'hold_reason', 'wording_source', 'home_learning_booklet', ...RECORD_COLUMNS];
   const rows = result.students.map((s) => {
     const row = {
       student_id: s.student_id, student_name: s.student_name, grade: s.grade === null ? '' : s.grade, class: s.class,
       status: statusLabel(s), letter: letterLabel(s), focus_subject: s.data ? s.data.focus_subject : '',
       meeting_required: s.meeting_required ? 'Yes' : 'No', meeting_due_by: s.meeting_due_by,
-      hold_reason: s.hold_reason, wording_source: s.wording_source || '', home_learning_plan: s.home_plan ? 'Yes' : 'No',
+      hold_reason: s.hold_reason, wording_source: s.wording_source || '', home_learning_booklet: s.booklet ? 'Yes' : 'No',
     };
     rules.subjects.forEach((sub, i) => { row[outcomeColumns[i]] = OUTCOME_TEXT[s.outcomes[sub.key]] || 'Not tested'; });
     return row;
@@ -253,43 +277,64 @@ export function wordingSheet(result) {
 }
 
 /**
- * Build the whole download.
+ * Build the whole download as one zip, or one class's part of it.
  * options: {
- *   result, rules      from prepare() and data/letter_rules.json
- *   templates          { 'Template_2_On_Track.docx': Uint8Array, ... }
- *   libs               { PizZip, Docxtemplater, XLSX }
+ *   result, rules      from prepare() and data/letter_rules.json, after attachBooklets()
+ *   templates          { 'Template_2_On_Track.docx': Uint8Array, ... }, already in the school's look
+ *   libs               { PizZip, Docxtemplater, XLSX, JsPDF }
+ *   theme              the booklets' colours and logo (bookletTheme())
+ *   duplex             bring each booklet in a class PDF to an even number of pages (default true)
+ *   group              one of classGroups(): only that class, with its own letter log
  *   output             'blob' in the browser, 'uint8array' in Node
  *   onProgress(done, total, path)   optional
  *   pause()            optional async function, called now and then so the page can stay responsive
  * }
- * Returns { name, file, counts: { school, pack, single } }
+ * Returns { name, file, counts: { school, classes, letters, booklets } }
  */
-export async function buildDownload({ result, rules, templates, libs, output = 'uint8array', onProgress, pause }) {
-  const jobs = planFiles(result, rules);
+export async function buildDownload({ result, rules, templates, libs, theme, duplex = true, group = null, output = 'uint8array', onProgress, pause }) {
+  const jobs = planFiles(result, rules, group);
   const zip = new ZipWriter();
-  const counts = { school: 0, pack: 0, single: 0 };
+  const counts = { school: 0, classes: 0, letters: 0, booklets: 0 };
   const total = jobs.length + 1;
+  // A letter is made once and used twice: on its own, and in its class's file.
+  const letters = new Map();
+  const letterOf = (student) => {
+    if (!letters.has(student)) letters.set(student, renderLetter({ student, result, rules, templates, libs }));
+    return letters.get(student);
+  };
   let last = Date.now();
   for (let i = 0; i < jobs.length; i += 1) {
     const job = jobs[i];
-    const bytes = templates[rules.templates[job.template].file];
-    if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
-    // decorateLetter adds the drawn parts, and no home learning plan when attachHomePlans was not called.
-    const data = job.letters ? { ...result.school, letters: job.letters.map((l) => decorateLetter(l, rules)) } : result.school;
-    // The Word files are already compressed, so the zip only stores them.
-    zip.add(job.path, renderDocx(libs, bytes, data));
-    counts[job.kind] += 1;
+    // Word and PDF files are already compressed, so the zip only stores them.
+    if (job.kind === 'school') {
+      const bytes = templates[rules.templates[job.template].file];
+      if (!bytes) throw new Error(`Template file for ${job.template} is missing`);
+      zip.add(job.path, renderDocx(libs, bytes, result.school));
+      counts.school += 1;
+    } else if (job.kind === 'class') {
+      zip.add(job.path, mergeDocx(libs.PizZip, job.group.students.map(letterOf)));
+      counts.classes += 1;
+    } else if (job.kind === 'class_booklets') {
+      zip.add(job.path, (await buildBooklets(libs.JsPDF, job.group.students.filter((s) => s.booklet).map((s) => s.booklet), theme, { duplex, pause, title: `Home learning booklets: ${job.group.label}` })).file);
+    } else if (job.kind === 'single') {
+      zip.add(job.path, letterOf(job.student));
+      letters.delete(job.student);
+      counts.letters += 1;
+    } else {
+      zip.add(job.path, (await buildBooklets(libs.JsPDF, [job.student.booklet], theme)).file);
+      counts.booklets += 1;
+    }
     if (pause && Date.now() - last > 40) {
       if (onProgress) onProgress(i + 1, total, job.path);
       await pause();
       last = Date.now();
     }
   }
-  zip.add('Letter_Log.xlsx', writeWorkbook(libs.XLSX, [letterLog(result, rules)]));
+  zip.add('Letter_Log.xlsx', writeWorkbook(libs.XLSX, [letterLog(group ? classResult(result, group) : result, rules)]));
   if (onProgress) onProgress(total, total, 'Letter_Log.xlsx');
   if (pause) await pause();
   const parts = zip.finish();
-  const mimeType = 'application/zip';
-  const file = output === 'blob' ? new Blob(parts, { type: mimeType }) : concat(parts);
-  return { name: zipName(result.school), file, counts };
+  const file = output === 'blob' ? new Blob(parts, { type: 'application/zip' }) : concat(parts);
+  const name = group ? zipName(result.school).replace(/\.zip$/, `_${safeName(group.label.replace(',', ''), 'Class')}.zip`) : zipName(result.school);
+  return { name, file, counts };
 }
