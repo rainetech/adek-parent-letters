@@ -1,5 +1,5 @@
 // Builds the whole site into one self-contained file: dist/index.html.
-// Scripts, styles, the three libraries, the rules file, the seven Word templates and the sample files are all
+// Scripts, styles, the four libraries, the rules file, the seven Word templates and the sample files are all
 // inlined, so the published page makes no network requests. Run with: npm run build
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -11,7 +11,7 @@ const base64 = (p) => readFileSync(new URL(p, root)).toString('base64');
 const sha256 = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
 // Our own text must not contain em dashes (house style). The libraries are not checked.
-const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/excel.js', 'src/letters.js', 'src/zipwriter.js', 'src/homeplan.js', 'data/home_activities.json', 'data/home_activities_more.json', 'README.md'];
+const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/excel.js', 'src/letters.js', 'src/zipwriter.js', 'src/homeplan.js', 'src/booklet.js', 'src/brand.js', 'data/home_activities.json', 'data/home_activities_more.json', 'README.md'];
 for (const file of own) {
   let text = '';
   try { text = read(file); } catch { continue; }
@@ -36,6 +36,7 @@ const libraries = [
   ['pizzip', 'dist/pizzip.min.js'],
   ['docxtemplater', 'build/docxtemplater.min.js'],
   ['xlsx', 'dist/xlsx.full.min.js'],
+  ['jspdf', 'dist/jspdf.umd.min.js'],
 ].map(([name, file]) => {
   const pkg = JSON.parse(read(`node_modules/${name}/package.json`));
   const code = read(`node_modules/${name}/${file}`);

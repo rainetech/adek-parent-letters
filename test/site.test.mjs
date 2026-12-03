@@ -7,13 +7,14 @@ import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from '../src/excel.js';
-import { buildDownload, gradesRoster, planFiles, safeName, wordingSheet, zipName } from '../src/letters.js';
+import { buildDownload, classGroups, gradesRoster, planFiles, safeName, wordingSheet, zipName } from '../src/letters.js';
+import { attachBooklets } from '../src/booklet.js';
 
 const require = createRequire(import.meta.url);
 const XLSX = require('xlsx');
 const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
-const libs = { XLSX, PizZip, Docxtemplater };
+const libs = { XLSX, PizZip, Docxtemplater, JsPDF: require('jspdf').jsPDF };
 
 const here = (p) => new URL(p, import.meta.url);
 const rules = JSON.parse(readFileSync(here('../data/letter_rules.json')));
@@ -58,19 +59,26 @@ test('file names are made safe', () => {
   assert.equal(zipName({ school_name: 'Sample Campus', assessment_window: 'Fall 2026' }), 'ADEK_Letters_Sample Campus_Fall 2026.zip');
 });
 
-const result = prepare(school, readNweaFiles(csvFiles), fixture, [], rules);
+const plan = { ...JSON.parse(readFileSync(here('../data/home_activities.json'))), more: JSON.parse(readFileSync(here('../data/home_activities_more.json'))) };
+const nweaAll = readNweaFiles(csvFiles);
+const result = prepare(school, nweaAll, fixture, [], rules);
+attachBooklets(result, nweaAll, rules, plan, 'support');
 
 test('the download from the samples has every file in the right place', async () => {
   const jobs = planFiles(result, rules);
   assert.equal(jobs.filter((j) => j.kind === 'school').length, 4);
   assert.equal(jobs.filter((j) => j.kind === 'single').length, 7);
-  assert.equal(jobs.filter((j) => j.kind === 'pack').reduce((n, j) => n + j.letters.length, 0), 7);
-  assert.ok(jobs.some((j) => j.path === '2_Print_packs/Grade 7/7A_Template_3.docx'));
+  assert.equal(jobs.filter((j) => j.kind === 'class').reduce((n, j) => n + j.group.students.length, 0), 7);
+  assert.equal(jobs.filter((j) => j.kind === 'booklet').length, 5);
+  assert.ok(jobs.some((j) => j.path === '2_Print_by_class/Grade 7/7A_Parent_letters.docx'));
+  assert.ok(jobs.some((j) => j.path === '2_Print_by_class/Grade 7/7A_Home_learning_booklets.pdf'));
   assert.ok(jobs.some((j) => j.path === '3_Individual_letters/Grade 7/7A/A02_Sample Student B_T3.docx'));
+  assert.ok(jobs.some((j) => j.path === '4_Individual_booklets/Grade 7/7A/A02_Sample Student B_Home_learning_booklet.pdf'));
   assert.ok(jobs.every((j) => /^[\p{L}\p{N} _\-/.]+$/u.test(j.path)));
 
   const built = await buildDownload({ result, rules, templates, libs });
   assert.equal(built.name, 'ADEK_Letters_Sample Campus_Fall 2026.zip');
+  assert.deepEqual(built.counts, { school: 4, classes: 6, letters: 7, booklets: 5 });
   const zip = new PizZip(built.file);
   const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
   assert.equal(names.filter((n) => n.startsWith('1_All_families/')).length, 4);
@@ -82,18 +90,38 @@ test('the download from the samples has every file in the right place', async ()
   assert.deepEqual(Object.keys(log[0]).slice(-8), ['sent_on', 'sent_by', 'channel', 'meeting_date', 'meeting_attendees', 'plan_agreed', 'next_review_date', 'notes']);
   assert.equal(log.find((r) => r.student_id === 'A02').letter, 'Template 3');
   assert.equal(log.find((r) => r.student_id === 'A02').meeting_due_by, '19 January 2027');
+  assert.equal(log.filter((r) => r.home_learning_booklet === 'Yes').length, 5);
 
-  // Every Word file: no tags left, no "undefined", and in a pack one page break before each letter after the first.
-  for (const job of jobs) {
+  // Every Word file: no tags left, no "undefined", and one new page for each letter in a class file.
+  for (const job of jobs.filter((j) => j.path.endsWith('.docx'))) {
     const xml = new PizZip(zip.file(job.path).asUint8Array()).file('word/document.xml').asText();
     assert.ok(!xml.includes('{{') && !xml.includes('}}'), `${job.path} still has a tag`);
     assert.ok(!xml.includes('undefined'), `${job.path} says undefined`);
-    if (job.kind !== 'school') {
-      const breaks = (xml.match(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/g) || []).length;
-      const perLetter = breaks / job.letters.length;
-      assert.ok(Number.isInteger(perLetter) && perLetter >= 1, `${job.path}: ${breaks} page breaks for ${job.letters.length} letters`);
-    }
+    assert.ok(!xml.includes('Home learning plan'), `${job.path}: the home learning pages are in the booklet, not the letter`);
+    if (job.kind === 'class') assert.equal((xml.match(/<w:pageBreakBefore\/>/g) || []).length, job.group.students.length, job.path);
+    if (job.kind === 'single') assert.equal((xml.match(/<w:pageBreakBefore\/>/g) || []).length, 1, job.path);
   }
+  // Every booklet is a PDF.
+  for (const job of jobs.filter((j) => j.path.endsWith('.pdf'))) {
+    assert.equal(Buffer.from(zip.file(job.path).asUint8Array().slice(0, 5)).toString('latin1'), '%PDF-', job.path);
+  }
+});
+
+test('one class downloads as its own zip, with its own letter log', async () => {
+  const group = classGroups(result).find((g) => g.label === 'Grade 7, 7A');
+  const jobs = planFiles(result, rules, group);
+  assert.deepEqual(jobs.map((j) => j.path), [
+    '2_Print_by_class/Grade 7/7A_Parent_letters.docx',
+    '3_Individual_letters/Grade 7/7A/A01_Sample Student A_T2.docx',
+    '3_Individual_letters/Grade 7/7A/A02_Sample Student B_T3.docx',
+    '2_Print_by_class/Grade 7/7A_Home_learning_booklets.pdf',
+    '4_Individual_booklets/Grade 7/7A/A02_Sample Student B_Home_learning_booklet.pdf',
+  ]);
+  const built = await buildDownload({ result, rules, templates, libs, group });
+  assert.equal(built.name, 'ADEK_Letters_Sample Campus_Fall 2026_Grade 7 7A.zip');
+  const zip = new PizZip(built.file);
+  assert.equal(Object.keys(zip.files).filter((n) => !zip.files[n].dir).length, jobs.length + 1);
+  assert.deepEqual(readRows(XLSX, zip.file('Letter_Log.xlsx').asUint8Array()).map((r) => r.student_id), ['A01', 'A02']);
 });
 
 test('two students with the same ID and name still get two files', () => {
@@ -109,7 +137,7 @@ test('a student with no class goes in a No class folder', () => {
   const s = copy.students.find((x) => x.student_id === 'A02');
   s.class = '';
   const paths = planFiles(copy, rules).map((j) => j.path);
-  assert.ok(paths.includes('2_Print_packs/Grade 7/No class_Template_3.docx'));
+  assert.ok(paths.includes('2_Print_by_class/Grade 7/No class_Parent_letters.docx'));
   assert.ok(paths.includes('3_Individual_letters/Grade 7/No class/A02_Sample Student B_T3.docx'));
 });
 

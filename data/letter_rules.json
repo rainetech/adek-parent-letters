@@ -1,10 +1,11 @@
 {
   "_about": "Routing rules for the ADEK ECO/2026/015 parent letters (American curriculum schools). Source: ADEK Schools and Parents Communication Guide, Part 3. Entries marked school_decision are not set by ADEK.",
-  "version": "2026-11-27",
+  "version": "2026-12-01",
   "eligible_grades": [3, 4, 5, 6, 7, 8, 9],
   "map_expected_percentile": 41,
-  "school_mark_expected": 80,
-  "school_mark_expected_note": "school_decision: ADEK says school marks 'high' or 'below the expected level' without a number. 80 is the default; change it to match your own grading scale.",
+  "school_mark_expected": 65,
+  "school_mark_above": 75,
+  "school_mark_expected_note": "ADEK thresholds for school marks: 65% meets expectations, 75% is above. A mark of 65 or more counts as at the expected level for routing; 75 is recorded for reference.",
   "meeting_due_days": 14,
   "percentile_bands": [
     { "min": 81, "max": 99, "level": "High" },

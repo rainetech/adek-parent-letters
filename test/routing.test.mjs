@@ -64,7 +64,7 @@ test('A03: marks and MAP both low everywhere gets Template 4 with no extra note'
 test('A04 and A11: mark below expected but MAP on track is held, no letter', () => {
   assert.equal(by.A04.status, 'held');
   assert.equal(by.A04.data, null);
-  assert.match(by.A04.hold_reason, /mathematics: school mark below 80/);
+  assert.match(by.A04.hold_reason, /mathematics: school mark below 65/);
   assert.equal(by.A11.status, 'held'); // English mark typed as "79", grade typed as "Grade 8"
   assert.equal(by.A11.grade, 8);
 });

@@ -1,25 +1,13 @@
 // Run with: node --test
-// The home learning plan page: the goal area it points to, which letters get one, and that it renders.
+// The content of the home learning booklet: the goal area it points to, the activities and the practice questions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { readNweaFiles } from '../src/nwea.js';
-import { prepare } from '../src/prepare.js';
-import { answerText, attachHomePlans, areaCode, gradeBand, pickFocusArea, planSubject } from '../src/homeplan.js';
-import { buildDownload, planFiles } from '../src/letters.js';
-import { readRows } from '../src/excel.js';
+import { readFileSync } from 'node:fs';
+import { answerText, areaCode, gradeBand, pickFocusArea, planSubject } from '../src/homeplan.js';
 
-const require = createRequire(import.meta.url);
-const libs = { XLSX: require('xlsx'), PizZip: require('pizzip'), Docxtemplater: require('docxtemplater') };
 const here = (p) => new URL(p, import.meta.url);
 const rules = JSON.parse(readFileSync(here('../data/letter_rules.json')));
 const plan = { ...JSON.parse(readFileSync(here('../data/home_activities.json'))), more: JSON.parse(readFileSync(here('../data/home_activities_more.json'))) };
-const school = JSON.parse(readFileSync(here('./fixtures/school.json')));
-const grades = JSON.parse(readFileSync(here('./fixtures/internal_grades.json')));
-const sampleDir = here('../sample/');
-const csvFiles = readdirSync(sampleDir).filter((f) => f.endsWith('.csv')).map((name) => ({ name, text: readFileSync(new URL(name, sampleDir), 'utf8') }));
-const templates = Object.fromEntries(Object.values(rules.templates).map((t) => [t.file, new Uint8Array(readFileSync(here(`../templates/${t.file}`)))]));
 const subject = (key) => rules.subjects.find((s) => s.key === key);
 const EM_DASH = String.fromCharCode(0x2014);
 const SENSITIVE = /\b(pig|pigs|pork|bacon|ham|sausage|lard|alcohol|wine|beer|vodka|whisky|whiskey|liquor|cocktail|gambl\w*|casino|bet|betting|dating|boyfriend|girlfriend)\b/i;
@@ -121,55 +109,4 @@ test('this site\'s further activities follow the dashboard\'s, each with a way t
       assert.equal(part.activities[0].has_further, false);
     }
   }
-});
-
-const nwea = readNweaFiles(csvFiles);
-const result = prepare(school, nwea, grades, [], rules);
-const counts = attachHomePlans(result, nwea, rules, plan);
-
-test('every Template 3 and 4 letter gets a plan for the subjects it is about, and Template 2 does not', () => {
-  const letters = result.students.filter((s) => s.status === 'letter');
-  assert.equal(counts.plans, letters.filter((s) => s.template !== 'T2').length);
-  for (const s of letters) {
-    assert.equal(s.data.has_plan, s.template !== 'T2', s.student_id);
-    if (s.template === 'T2') { assert.deepEqual(s.data.plan_subjects, []); continue; }
-    const about = rules.subjects.filter((sub) => s.outcomes[sub.key] === s.template).map((sub) => sub.label);
-    assert.deepEqual([...s.data.plan_subjects.map((p) => p.subject_label)].sort(), [...about].sort(), s.student_id);
-  }
-  const b = result.students.find((s) => s.student_id === 'A02'); // Template 3: mathematics first, the weakest
-  assert.deepEqual(b.data.plan_subjects.map((p) => p.subject_label), ['Mathematics', 'English: Reading']);
-});
-
-test('switched off, no letter has a plan', () => {
-  const copy = prepare(school, nwea, grades, [], rules);
-  assert.equal(attachHomePlans(copy, nwea, rules, plan, false).plans, 0);
-  assert.ok(copy.students.filter((s) => s.data).every((s) => s.data.has_plan === false));
-});
-
-test('the plan renders after the letter, and each letter in a pack still starts one new page', async () => {
-  const built = await buildDownload({ result, rules, templates, libs });
-  const zip = new libs.PizZip(built.file);
-  for (const job of planFiles(result, rules).filter((j) => j.kind !== 'school')) {
-    const xml = new libs.PizZip(zip.file(job.path).asUint8Array()).file('word/document.xml').asText();
-    assert.ok(!xml.includes('{{') && !xml.includes('undefined'), job.path);
-    assert.equal((xml.match(/<w:pageBreakBefore\/>/g) || []).length, job.letters.length, job.path);
-    const withPlan = job.letters.filter((l) => l.has_plan).length;
-    assert.equal((xml.match(/Home learning plan/g) || []).length, withPlan, job.path);
-    const withAnswers = job.letters.filter((l) => l.has_answers).length;
-    assert.equal((xml.match(/<w:br w:type="page"\/>/g) || []).length, withPlan + withAnswers, job.path);
-    if (withPlan) {
-      const first = job.letters.find((l) => l.has_plan).plan_subjects[0];
-      assert.ok(xml.includes(first.activities[0].title.replace(/&/g, '&amp;').replace(/'/g, '&apos;')) || xml.includes(first.activities[0].title), job.path);
-      assert.ok(xml.indexOf('Home learning plan') > xml.indexOf('With kind regards'), `${job.path}: the plan comes after the letter`);
-      // The answers start on a page of their own, after the last question, so a printed plan can be handed over without them.
-      const key = xml.indexOf('Answers, for you');
-      const lastQuestion = xml.lastIndexOf('Practice questions');
-      assert.ok(key > lastQuestion && lastQuestion > 0, `${job.path}: the answers come after the questions`);
-      assert.ok(xml.lastIndexOf('<w:br w:type="page"/>', key) > lastQuestion, `${job.path}: the answers start on a new page`);
-      const between = xml.slice(xml.lastIndexOf('<w:br w:type="page"/>', key), key);
-      assert.ok(!/Practice questions|THINGS TO TRY|Things to try/.test(between), `${job.path}: nothing from the plan shares the answers page`);
-    }
-  }
-  const log = readRows(libs.XLSX, zip.file('Letter_Log.xlsx').asUint8Array());
-  assert.equal(log.filter((r) => r.home_learning_plan === 'Yes').length, counts.plans);
 });

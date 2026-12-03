@@ -1,5 +1,5 @@
-// The home learning plan: pages after each Template 3 and Template 4 letter with, for each subject the letter
-// is about, things to try at home, a worked example and practice questions with answers.
+// The content of the home learning booklet (booklet.js): for each subject it works on, things to try at home, a
+// worked example and practice questions with answers.
 //   plan.sets      the Family Plan activities from the teacher MAP dashboard, by band and goal area
 //   plan.more      this site's own further activities, by the same keys (data/home_activities_more.json)
 //   plan.practice  the questions from the dashboard's practice booklets, by grade and goal area
@@ -100,7 +100,9 @@ export function planSubject(plan, subject, nweaSubject, grade) {
     has_line: !item.options.length,
   })) : [];
   return {
+    key: subject.key,
     subject_label: subject.label,
+    focus_label: known ? known.label : '',
     focus_note,
     activities,
     example_question: example.question,
@@ -116,38 +118,4 @@ export function planSubject(plan, subject, nweaSubject, grade) {
     area_code: known ? known.code : 'bal',
     reviewed: set.reviewed && (!practice || practice.reviewed),
   };
-}
-
-/**
- * Add the plan to every Template 3 and Template 4 letter in a prepare() result, in place.
- * Each letter's data gets has_plan and plan_subjects; the subjects are the ones the letter is about
- * (the template's own outcome), weakest first. With enabled false, every letter gets has_plan: false.
- * Returns { plans, unreviewed_sets } for the page to report.
- */
-export function attachHomePlans(result, nwea, rules, plan, enabled = true) {
-  const byId = new Map(((nwea && nwea.students) || []).map((s) => [s.id_key, s]));
-  const key = (id) => String(id === null || id === undefined ? '' : id).trim().replace(/\.0+$/, '').replace(/^0+(?=.)/, '').toUpperCase();
-  let plans = 0;
-  const unreviewed = new Set();
-  for (const s of result.students) {
-    if (s.status !== 'letter' || !s.data) continue;
-    s.data.has_plan = false;
-    s.data.has_answers = false;
-    s.data.plan_subjects = [];
-    s.home_plan = false;
-    if (!enabled || (s.template !== 'T3' && s.template !== 'T4')) continue;
-    if (!gradeBand(s.grade)) continue;
-    const mine = byId.get(key(s.student_id));
-    const pct = (k) => (mine && mine.subjects[k] && Number.isFinite(mine.subjects[k].percentile) ? mine.subjects[k].percentile : 100);
-    const subjects = rules.subjects.filter((sub) => s.outcomes[sub.key] === s.template).sort((a, b) => pct(a.key) - pct(b.key));
-    const parts = subjects.map((sub) => planSubject(plan, sub, mine && mine.subjects[sub.key], s.grade)).filter(Boolean);
-    if (!parts.length) continue;
-    parts.forEach((p) => { if (!p.reviewed) unreviewed.add(`${p.subject_label}, ${gradeBand(s.grade)}, ${p.area_code}`); });
-    s.data.has_plan = true;
-    s.data.has_answers = parts.some((x) => x.has_practice);
-    s.data.plan_subjects = parts.map(({ area_code, reviewed, ...rest }) => rest);
-    s.home_plan = true;
-    plans += 1;
-  }
-  return { plans, unreviewed_sets: unreviewed.size };
 }

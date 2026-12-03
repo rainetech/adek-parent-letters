@@ -26,6 +26,7 @@ const ALIASES = {
   testdate: 'startDate', startrit: 'startRIT', startpercentile: 'startPct',
   endtestdate: 'endDate', datetested: 'endDate', endrit: 'endRIT', ritscore: 'endRIT', testritscore: 'endRIT',
   endpercentile: 'endPct', achievementpercentile: 'endPct', testpercentile: 'endPct',
+  projectedrit: 'projRIT', projectedgrowth: 'projGrowth', observedgrowth: 'obsGrowth',
 };
 const AREA = [[/^(?:instructionalarea|goal)(\d+)name$/, 'areaName'], [/^(?:instructionalarea|goal)(\d+)(?:rit|ritscore|score)$/, 'areaRIT']];
 
@@ -141,7 +142,7 @@ export function normaliseId(v) {
  * Read any number of ASG and Class Profile CSV files together.
  * files: [{ name, text }]
  * Returns {
- *   students: [{ student_id, student_name, grade, class, teacher, subjects: { eng_read: { percentile, rit, areas: [{name, rit}], sources: ['asg','class_profile'] }, ... } }],
+ *   students: [{ student_id, student_name, grade, class, teacher, subjects: { eng_read: { percentile, rit, areas: [{name, rit}], sources: ['asg','class_profile'], goal: { rit, growth, by } | null }, ... } }],
  *   school_name, window_label, files: [{ name, kind, rows_used }], warnings: [string]
  * }
  */
@@ -176,11 +177,19 @@ export function readNweaFiles(files) {
         if (name && !BLANK.test(name) && aRit !== null) areas.push({ name, rit: aRit });
       }
       const comparisonEnd = clean(r.comparison).split(/\s+-\s+/)[1];
+      // The growth goal: NWEA's projection for a student who starts at this score. It lies ahead only when this
+      // row's score is the start of the comparison period (no End score yet).
+      let goal = null;
+      if (kind === 'asg' && !usesEnd && rit !== null) {
+        const projected = num(r.projRIT) !== null ? num(r.projRIT) : num(r.projGrowth) !== null ? rit + num(r.projGrowth) : null;
+        const end = parseTerm(comparisonEnd);
+        if (projected !== null && projected > 0) goal = { rit: Math.round(projected), growth: Math.round(projected) - Math.round(rit), by: end ? end.label : '' };
+      }
       records.push({
         id: normaliseId(r.id), rawId: clean(r.id), name: studentName(r), grade: clean(r.grade), className: clean(r.className),
         teacher: clean(r.teacher), school: clean(r.school), term: parseTerm(r.term) || (usesEnd && parseTerm(comparisonEnd)) || null,
         key, pct: pct === null ? null : Math.round(pct), rit, date: dateValue(usesEnd ? r.endDate || r.startDate : r.startDate || r.endDate),
-        areas, kind, file: f.name,
+        areas, kind, file: f.name, goal,
       });
       used += 1;
     }
@@ -219,7 +228,11 @@ export function readNweaFiles(files) {
       const pcts = [...new Set(mine.filter((r) => r.pct !== null).map((r) => r.pct))];
       if (pcts.length > 1) warnings.push(`${main.name} (${main.rawId}): files disagree on the ${key} percentile (${pcts.join(', ')}). Used ${main.pct} from ${main.file}`);
       const withAreas = ranked.find((r) => r.areas.length);
-      subjects[key] = { percentile: main.pct, rit: main.rit, areas: withAreas ? withAreas.areas : [], sources: [...new Set(mine.map((r) => r.kind))] };
+      const withGoal = ranked.find((r) => r.goal);
+      subjects[key] = {
+        percentile: main.pct, rit: main.rit, areas: withAreas ? withAreas.areas : [], sources: [...new Set(mine.map((r) => r.kind))],
+        goal: withGoal ? withGoal.goal : null,
+      };
     }
     const asg = recs.filter((r) => r.kind === 'asg');
     const pool = asg.length ? asg : recs;

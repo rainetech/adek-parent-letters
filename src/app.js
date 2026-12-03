@@ -1,35 +1,39 @@
-// The page. Reads the files the user picks, calls prepare(), shows the check and builds the download.
-// All logic that is not about the page lives in nwea.js, prepare.js, routing.js, excel.js and letters.js.
-// User content is only ever put into the page with textContent.
+// The page. Reads the files the user picks, calls prepare(), shows the check and builds the downloads.
+// All logic that is not about the page lives in nwea.js, prepare.js, routing.js, excel.js, letters.js,
+// homeplan.js, booklet.js and brand.js. User content is only ever put into the page with textContent.
 
-import { readNweaFiles } from './nwea.js';
-import { prepare, readWording } from './prepare.js';
-import { normaliseId } from './nwea.js';
-import { attachHomePlans } from './homeplan.js';
+import { normaliseId, readNweaFiles } from './nwea.js';
+import { prepare, readGrades, readWording } from './prepare.js';
+import { attachBooklets, bookletFileName, buildBooklets } from './booklet.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
-import { buildClassDocument, buildDownload, classGroups, gradesRoster, letterLabel, wordingSheet, zipName } from './letters.js';
+import {
+  buildClassBooklets, buildClassDocument, buildDownload, classGroups, gradesRoster, letterLabel, letterLog, renderDocx, renderLetter,
+  safeName, wordingSheet, zipName,
+} from './letters.js';
+import { BRAND_PRESETS, DEFAULT_BRAND, bookletTheme, brandTemplates, cleanHex, isCustomBrand, normaliseBrand } from './brand.js';
 
 const ASSETS = globalThis.__ADEK_ASSETS__;
 const RULES = ASSETS.rules;
-const libs = { XLSX: globalThis.XLSX, PizZip: globalThis.PizZip, Docxtemplater: globalThis.docxtemplater };
+const libs = { XLSX: globalThis.XLSX, PizZip: globalThis.PizZip, Docxtemplater: globalThis.docxtemplater, JsPDF: globalThis.jspdf.jsPDF };
 
 const SCHOOL_FIELDS = [
   ['school_name', 'school name'],
-  ['principal_name', 'principal name'],
-  ['contact_name_title', 'contact name and title'],
-  ['contact_details', 'contact details'],
-  ['letter_date', 'letter date'],
+  ['principal_name', "principal's name"],
+  ['contact_name_title', 'who parents should contact'],
+  ['contact_details', 'how to reach them'],
+  ['letter_date', 'date on the letters'],
   ['assessment_window', 'assessment window'],
 ];
 const REMEMBERED = ['school_name', 'principal_name', 'contact_name_title', 'contact_details'];
 const STORE_KEY = 'adek-parent-letters.school';
-const PLAN_KEY = 'adek-parent-letters.home-plan';
+const BRAND_KEY = 'adek-parent-letters.brand';
+const OPTIONS_KEY = 'adek-parent-letters.booklets';
 const TABLE_LIMIT = 200;
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-// Host mode (#host): another page of the same site, such as a school dashboard, hands the MAP results and the
-// internal grades in through window.ParentLettersHost, so there is nothing to upload. See README.md.
-const HOST = typeof location !== 'undefined' && location.hash === '#host';
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const PDF_TYPE = 'application/pdf';
+const STEPS = ['data', 'school', 'review', 'print'];
+const STEP_TITLE = { data: 'your data', school: 'your school', review: 'check the letters', print: 'print and send' };
 
 // Support links. Plain links opened in a new tab: no third-party widget or script is loaded, so the page still
 // makes no network request of its own. An empty entry hides its button and stops the prompt.
@@ -37,26 +41,30 @@ const SUPPORT_LINKS = { coffee: 'https://www.buymeacoffee.com/Rainetech' };
 // The prompt comes a moment after the letters have downloaded, when the tool has just done its job.
 const SUPPORT_PROMPT_DELAY_MS = 2500;
 const SUPPORT_KEY = 'adek-parent-letters.support-prompt-off';
-const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const state = {
+  step: 'data',
   mapFiles: [], // [{ name, text }]
   nwea: null,
   grades: null, // { name, rows }
+  gradesById: new Map(),
   wording: null, // { name, rows }
   result: null,
-  plans: { plans: 0, unreviewed_sets: 0 },
+  booklets: { booklets: 0, unreviewed_sets: 0 },
   auto: { school_name: '', assessment_window: '' },
   showAll: false,
-  busy: false,
-  supportSnoozed: false,
+  busy: '', // what is being built: '', 'all', or a class key
   edits: new Map(), // wording typed into the page, by student ID. Held in memory only, never stored.
-  editing: '', // the student whose wording editor is open
   unsavedEdits: false,
+  open: '', // the student whose panel is open
+  shown: [], // the students in the table as filtered, for Previous and Next
+  brand: { ...DEFAULT_BRAND },
+  audience: 'support',
+  duplex: true,
+  branded: { key: '', templates: null },
+  supportSnoozed: false,
   supportReturnFocus: null,
-  host: null, // host mode: { nwea, hasAreas, note } handed in by the host page
-  hostMessage: '', // host mode: what to say while there is no data
-  classBusy: false,
+  drawerReturnFocus: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -68,7 +76,8 @@ function el(tag, options = {}, children = []) {
   if (options.className) node.className = options.className;
   if (options.text !== undefined) node.textContent = options.text;
   if (options.attrs) for (const [k, v] of Object.entries(options.attrs)) node.setAttribute(k, v);
-  for (const child of children) node.append(child);
+  if (options.on) for (const [k, v] of Object.entries(options.on)) node.addEventListener(k, v);
+  for (const child of children) if (child) node.append(child);
   return node;
 }
 
@@ -96,6 +105,11 @@ function saveFile(data, name, type) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+const store = {
+  get(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+
 // ---------- School details ----------
 
 function todayISO() {
@@ -104,28 +118,23 @@ function todayISO() {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
-// In host mode the details are remembered per school, because one person may make letters for more than one.
-let storeKey = STORE_KEY;
-
 function loadRemembered() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch { saved = {}; }
-  for (const key of REMEMBERED) {
-    $(`f_${key}`).value = typeof saved[key] === 'string' ? saved[key].slice(0, 200) : '';
-  }
+  const saved = store.get(STORE_KEY) || {};
+  for (const key of REMEMBERED) $(`f_${key}`).value = typeof saved[key] === 'string' ? saved[key].slice(0, 200) : '';
   $('f_letter_date').value = todayISO();
-  try { if (localStorage.getItem(PLAN_KEY) === 'off') $('planToggle').checked = false; } catch { /* storage is off: keep the default */ }
+  const options = store.get(OPTIONS_KEY) || {};
+  if (['support', 'all', 'none'].includes(options.audience)) state.audience = options.audience;
+  if (typeof options.duplex === 'boolean') state.duplex = options.duplex;
+  for (const input of document.querySelectorAll('input[name="bookletAudience"]')) input.checked = input.value === state.audience;
+  $('duplexToggle').checked = state.duplex;
 }
 
 function remember() {
-  const out = {};
-  for (const key of REMEMBERED) out[key] = $(`f_${key}`).value.trim();
-  try { localStorage.setItem(storeKey, JSON.stringify(out)); } catch { /* storage is off: the form still works */ }
+  store.set(STORE_KEY, Object.fromEntries(REMEMBERED.map((key) => [key, $(`f_${key}`).value.trim()])));
 }
 
-function schoolFromForm() {
-  return Object.fromEntries(SCHOOL_FIELDS.map(([key]) => [key, $(`f_${key}`).value.trim()]));
-}
+const schoolFromForm = () => Object.fromEntries(SCHOOL_FIELDS.map(([key]) => [key, $(`f_${key}`).value.trim()]));
+const missingSchoolFields = () => { const school = schoolFromForm(); return SCHOOL_FIELDS.filter(([key]) => !school[key]); };
 
 // Fill a field from the MAP files unless the user has typed something of their own.
 function prefill(key, value) {
@@ -134,6 +143,115 @@ function prefill(key, value) {
     input.value = value;
     state.auto[key] = value;
   }
+}
+
+// ---------- The school's look ----------
+
+function loadBrand() {
+  const saved = store.get(BRAND_KEY) || {};
+  state.brand = {
+    primary: cleanHex(saved.primary, DEFAULT_BRAND.primary),
+    accent: cleanHex(saved.accent, DEFAULT_BRAND.accent),
+    logo: saved.logo && typeof saved.logo.dataUrl === 'string' && /^data:image\/png;base64,/.test(saved.logo.dataUrl) && saved.logo.width > 0 && saved.logo.height > 0
+      ? { dataUrl: saved.logo.dataUrl, png: bytesFromBase64(saved.logo.dataUrl.split(',')[1]), width: saved.logo.width, height: saved.logo.height }
+      : null,
+  };
+}
+
+function saveBrand() {
+  const { primary, accent, logo } = state.brand;
+  // A logo too big for the browser's storage is simply not remembered: the colours still are.
+  if (!store.set(BRAND_KEY, { primary, accent, logo: logo ? { dataUrl: logo.dataUrl, width: logo.width, height: logo.height } : null })) {
+    store.set(BRAND_KEY, { primary, accent, logo: null });
+  }
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('could not be read'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// The logo is redrawn at a sensible size as a PNG, whatever was chosen, so the letters stay small.
+async function setLogoFile(file) {
+  if (!file) return;
+  if (!/^image\/(png|jpeg)$/.test(file.type)) { setStatus('logoStatus', `${file.name} is not a PNG or JPG image.`, 'bad'); return; }
+  try {
+    const image = new Image();
+    image.src = await readAsDataUrl(file);
+    await image.decode();
+    const scale = Math.min(1, 720 / image.naturalWidth, 360 / image.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/png');
+    state.brand.logo = { dataUrl, png: bytesFromBase64(dataUrl.split(',')[1]), width: canvas.width, height: canvas.height };
+    saveBrand();
+    setStatus('logoStatus', `${file.name} added. It is on every letter and booklet now.`, 'good');
+    renderBrand();
+    renderPack();
+  } catch {
+    setStatus('logoStatus', `${file.name} could not be read as an image. Try a PNG or JPG file.`, 'bad');
+  }
+}
+
+/** The Word templates in the school's look, made once for each look. */
+function templates() {
+  const brand = state.brand;
+  const key = `${brand.primary}|${brand.accent}|${brand.logo ? brand.logo.dataUrl.length : 0}|${brand.logo ? brand.logo.dataUrl.slice(-48) : ''}`;
+  if (state.branded.key !== key) {
+    const plain = Object.fromEntries(Object.entries(ASSETS.templates).map(([name, b64]) => [name, bytesFromBase64(b64)]));
+    state.branded = { key, templates: brandTemplates(libs.PizZip, plain, brand) };
+  }
+  return state.branded.templates;
+}
+
+function renderBrand() {
+  const shown = normaliseBrand(state.brand);
+  $('brandPrimary').value = `#${state.brand.primary.toLowerCase()}`;
+  $('brandAccent').value = `#${state.brand.accent.toLowerCase()}`;
+  $('brandPrimaryCode').textContent = `#${state.brand.primary}`;
+  $('brandAccentCode').textContent = `#${state.brand.accent}`;
+  $('brandNote').textContent = shown.primary !== state.brand.primary
+    ? 'This main colour is light, so it is printed a little darker to keep the white text on it easy to read.'
+    : '';
+  document.documentElement.style.setProperty('--brand', `#${shown.primary}`);
+  document.documentElement.style.setProperty('--brand-accent', `#${shown.accent}`);
+  for (const id of ['previewLetterLogo', 'previewBookletLogo']) {
+    $(id).replaceChildren(...(state.brand.logo ? [el('img', { attrs: { src: state.brand.logo.dataUrl, alt: '' } })] : []));
+  }
+  $('logoPrompt').textContent = state.brand.logo ? 'Drop a different logo here' : 'Drop your logo here';
+  $('clearLogoBtn').hidden = !state.brand.logo;
+  for (const button of $('brandPresets').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.primary === state.brand.primary && button.dataset.accent === state.brand.accent));
+  }
+  $('previewSchool').textContent = $('f_school_name').value.trim() || 'Your school';
+}
+
+function setupBrand() {
+  loadBrand();
+  $('brandPresets').replaceChildren(...BRAND_PRESETS.map((preset) => el('button', {
+    className: 'preset',
+    attrs: { type: 'button', 'data-primary': preset.primary, 'data-accent': preset.accent, 'aria-pressed': 'false' },
+    on: { click() { state.brand.primary = preset.primary; state.brand.accent = preset.accent; saveBrand(); renderBrand(); renderPack(); } },
+  }, [swatch(preset.primary, preset.accent), el('span', { text: preset.name })])));
+  for (const [id, key] of [['brandPrimary', 'primary'], ['brandAccent', 'accent']]) {
+    $(id).addEventListener('input', () => { state.brand[key] = cleanHex($(id).value, DEFAULT_BRAND[key]); saveBrand(); renderBrand(); renderPack(); });
+  }
+  $('clearLogoBtn').addEventListener('click', () => { state.brand.logo = null; saveBrand(); setStatus('logoStatus', 'Logo removed.'); renderBrand(); renderPack(); });
+  renderBrand();
+}
+
+function swatch(primary, accent) {
+  const a = el('i');
+  const b = el('i');
+  a.style.background = `#${primary}`;
+  b.style.background = `#${accent}`;
+  return el('span', { className: 'preset-swatch', attrs: { 'aria-hidden': 'true' } }, [a, b]);
 }
 
 // ---------- Reading files ----------
@@ -172,10 +290,7 @@ async function setGradesFile(file) {
 async function setWordingFile(file) {
   if (!file) return;
   const { rows, error } = readSheetFile(new Uint8Array(await file.arrayBuffer()));
-  if (error) {
-    setStatus('wordingStatus', `${file.name} could not be read. Save it as .xlsx and try again.`, 'bad');
-    return;
-  }
+  if (error) { setStatus('wordingStatus', `${file.name} could not be read. Save it as .xlsx and try again.`, 'bad'); return; }
   state.wording = { name: file.name, rows };
   recompute();
 }
@@ -184,25 +299,38 @@ function loadSample() {
   state.mapFiles = ASSETS.sample.csv.map((f) => ({ name: f.name, text: f.text }));
   state.grades = { name: 'Internal_Grades.xlsx (sample)', rows: readRows(libs.XLSX, bytesFromBase64(ASSETS.sample.grades)) };
   state.wording = null;
+  state.edits.clear();
   recompute();
+}
+
+function startAgain() {
+  state.mapFiles = [];
+  state.grades = null;
+  state.wording = null;
+  state.edits.clear();
+  state.unsavedEdits = false;
+  closeDrawer();
+  recompute();
+  go('data');
 }
 
 // ---------- The pipeline ----------
 
 function recompute() {
-  state.nwea = HOST ? (state.host ? state.host.nwea : null) : state.mapFiles.length ? readNweaFiles(state.mapFiles) : null;
-  if (state.nwea && !HOST) {
+  state.nwea = state.mapFiles.length ? readNweaFiles(state.mapFiles) : null;
+  if (state.nwea) {
     prefill('school_name', state.nwea.school_name);
     prefill('assessment_window', state.nwea.window_label);
   }
   const ready = state.nwea && state.nwea.students.length && state.grades && state.grades.rows.length;
   state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, wordingRows(), RULES) : null;
-  state.plans = state.result ? attachHomePlans(state.result, state.nwea, RULES, ASSETS.homePlan, $('planToggle').checked) : { plans: 0, unreviewed_sets: 0 };
+  state.gradesById = state.grades ? readGrades(state.grades.rows).grades : new Map();
+  state.booklets = state.result ? attachBooklets(state.result, state.nwea, RULES, ASSETS.homePlan, state.audience) : { booklets: 0, unreviewed_sets: 0 };
+  if (state.open && !(state.result && state.result.students.some((s) => normaliseId(s.student_id) === state.open))) closeDrawer();
   render();
 }
 
 // The wording to use: the teacher wording file, if one was added, with any wording edited on this page on top.
-const WORDING_FIELDS = ['strengths', 'skills_to_develop', 'learning_goals'];
 function wordingRows() {
   const merged = readWording(state.wording ? state.wording.rows : []);
   for (const [key, edit] of state.edits) merged.set(key, { ...(merged.get(key) || {}), ...edit });
@@ -215,7 +343,9 @@ function recomputeSoon() {
   timer = setTimeout(recompute, 200);
 }
 
-// ---------- Drawing ----------
+const checked = () => Boolean(state.result) && !state.result.missing_columns.length;
+
+// ---------- Step 1: the files ----------
 
 const KIND_LABEL = { asg: 'ASG', class_profile: 'Class Profile', not_recognised: 'Not recognised' };
 
@@ -226,15 +356,11 @@ function renderMap() {
   $('mapStats').hidden = !nwea;
   $('mapFilesWrap').hidden = !nwea;
   $('clearMapBtn').hidden = !nwea;
-  if (!nwea) {
-    setStatus('mapStatus', 'Waiting for MAP files.');
-    return;
-  }
+  if (!nwea) { setStatus('mapStatus', 'No MAP files yet.'); return; }
   for (const f of nwea.files) {
-    const remove = el('button', { className: 'btn small ghost', text: 'Remove', attrs: { type: 'button', 'aria-label': `Remove ${f.name}` } });
-    remove.addEventListener('click', () => {
-      state.mapFiles = state.mapFiles.filter((x) => x.name !== f.name);
-      recompute();
+    const remove = el('button', {
+      className: 'btn small', text: 'Remove', attrs: { type: 'button', 'aria-label': `Remove ${f.name}` },
+      on: { click() { state.mapFiles = state.mapFiles.filter((x) => x.name !== f.name); recompute(); } },
     });
     body.append(el('tr', {}, [
       el('td', { text: f.name }),
@@ -258,98 +384,127 @@ function renderMap() {
 }
 
 function renderGrades() {
-  if (!state.grades) {
-    setStatus('gradesStatus', 'Waiting for the internal grades file.');
-  } else if (!state.grades.rows.length) {
-    setStatus('gradesStatus', `${state.grades.name} has no student rows on its first sheet.`, 'bad');
-  } else if (state.result && state.result.missing_columns.length) {
-    setStatus('gradesStatus', `${state.grades.name} is missing ${plural(state.result.missing_columns.length, 'column', 'columns')}. See step 3.`, 'bad');
-  } else {
-    setStatus('gradesStatus', `${state.grades.name} read. ${plural(state.grades.rows.length, 'row', 'rows')}.`, 'good');
+  const missing = state.result ? state.result.missing_columns : [];
+  if (!state.grades) setStatus('gradesStatus', 'No school marks yet.');
+  else if (!state.grades.rows.length) setStatus('gradesStatus', `${state.grades.name} has no student rows on its first sheet.`, 'bad');
+  else if (missing.length) setStatus('gradesStatus', `${state.grades.name} is missing ${plural(missing.length, 'column', 'columns')}.`, 'bad');
+  else setStatus('gradesStatus', `${state.grades.name} read. ${plural(state.grades.rows.length, 'row', 'rows')}.`, 'good');
+  $('columnsNotice').hidden = !missing.length;
+  if (missing.length) {
+    $('columnsNotice').textContent = `The school marks file has no column for ${missing.join(', ')}. `
+      + 'Add the missing column, using the heading shown here or the blank template, then add the file again. No letters can be made until then.';
   }
   $('filledTemplateBtn').hidden = !(state.nwea && state.nwea.students.length);
   $('clearWordingBtn').hidden = !state.wording;
   if (!state.wording) setStatus('wordingStatus', 'No teacher wording file added.');
   else setStatus('wordingStatus', `${state.wording.name} read. ${plural(state.wording.rows.length, 'row', 'rows')}. Teacher wording replaces the drafts.`, 'good');
+
+  // The form shows its own messages for blank school details, so those warnings are not repeated here.
+  const warnings = (state.result ? state.result.warnings : state.nwea ? state.nwea.warnings : [])
+    .filter((w) => !/^School sheet: /.test(w) && !/^letter_date could not be read/.test(w));
+  $('warningsBox').hidden = !warnings.length;
+  $('warningsSummary').textContent = `${plural(warnings.length, 'note', 'notes')} about your files`;
+  $('warningsList').replaceChildren(...warnings.map((w) => el('li', { text: w })));
 }
 
-function studentLine(s) {
-  const parts = [`${s.student_name || 'No name'} (${s.student_id || 'no ID'})`];
-  if (s.grade !== null && s.grade !== undefined && s.grade !== '') parts.push(`Grade ${s.grade}`);
-  if (s.class) parts.push(s.class);
-  return parts.join(', ');
+// ---------- Step 2: the school ----------
+
+function renderSchool() {
+  const missing = missingSchoolFields();
+  for (const [key] of SCHOOL_FIELDS) $(`f_${key}`).classList.toggle('is-missing', checked() && missing.some(([k]) => k === key));
+  $('formNotice').hidden = !(checked() && missing.length);
+  if (missing.length) $('formNotice').textContent = `Still to fill in: ${missing.map(([, label]) => label).join(', ')}. These are printed on the letters, so the downloads wait for them.`;
+  const due = state.result && state.result.students.find((s) => s.meeting_due_by);
+  $('meetingHint').textContent = due ? `Meetings for Templates 3 and 4 are due by ${due.meeting_due_by}.` : `Meetings for Templates 3 and 4 are due ${RULES.meeting_due_days} days after this date.`;
+  $('previewSchool').textContent = $('f_school_name').value.trim() || 'Your school';
 }
 
-function fillList(listId, titleId, title, students) {
-  const list = $(listId);
-  list.replaceChildren();
-  $(titleId).textContent = `${title}: ${number(students.length)}`;
-  list.classList.toggle('is-empty', !students.length);
-  if (!students.length) list.append(el('li', { text: 'None.' }));
-  for (const s of students) list.append(el('li', { text: studentLine(s) }));
-}
+// ---------- Step 3: the check ----------
 
-const WORDING_LABEL = { teacher: 'Teacher file', drafted: 'Drafted', 'part drafted': 'Part drafted', missing: 'To complete' };
+const WORDING_LABEL = { teacher: 'Teacher file', drafted: 'Drafted', 'part drafted': 'Part drafted', missing: 'To write' };
 const FIELD_LABEL = { strengths: 'Strengths', skills_to_develop: 'Skills to develop', learning_goals: 'Learning goals' };
 const FIELD_HINT = {
   strengths: 'What the child does well. Printed under the heading about strengths.',
   skills_to_develop: 'The skills to work on first. Printed under the heading about skills to develop.',
   learning_goals: 'What comes next for the child. Printed under the heading about continuing to progress.',
 };
+const OUTCOME = {
+  T2: ['On track', 'mark-ok'], T3: ['Marks ahead of MAP', 'mark-low'], T4: ['Needs support', 'mark-low'], REVIEW: ['To review', 'mark-review'],
+};
 const isPlaceholder = (v) => /^\[Teacher to complete/.test(String(v || ''));
-const wordingLabel = (s) => (state.edits.has(normaliseId(s.student_id)) ? 'Edited here' : WORDING_LABEL[s.wording_source] || '');
+const keyOf = (s) => normaliseId(s.student_id);
+const wordingLabel = (s) => (state.edits.has(keyOf(s)) ? 'Edited here' : WORDING_LABEL[s.wording_source] || '');
+const classLabel = (s) => [s.grade === null || s.grade === undefined || s.grade === '' ? '' : `Grade ${s.grade}`, s.class].filter(Boolean).join(', ');
 
 function wordingKind(s) {
   if (s.status !== 'letter') return '';
-  if (state.edits.has(normaliseId(s.student_id))) return 'edited';
+  if (state.edits.has(keyOf(s))) return 'edited';
   if (s.wording_source === 'missing' || s.wording_source === 'part drafted') return 'complete';
   return s.wording_source === 'teacher' ? 'file' : 'drafted';
-}
-
-// The editor opens under the student's row, with a box for each piece of wording their letter uses.
-function wordingEditor(s) {
-  const key = normaliseId(s.student_id);
-  const needed = RULES.templates[s.template].teacher_fields;
-  const boxes = needed.map((f) => {
-    const id = `edit_${f}`;
-    const area = el('textarea', { attrs: { id, rows: '3', maxlength: '1500', 'data-field': f } });
-    area.value = isPlaceholder(s.data[f]) ? '' : s.data[f];
-    return el('div', { className: 'edit-field' }, [
-      el('label', { text: FIELD_LABEL[f], attrs: { for: id } }),
-      el('span', { className: 'edit-hint', text: FIELD_HINT[f] }),
-      area,
-    ]);
-  });
-  const save = el('button', { className: 'btn primary small', text: 'Save wording', attrs: { type: 'button', 'data-action': 'save' } });
-  const cancel = el('button', { className: 'btn small ghost', text: 'Cancel', attrs: { type: 'button' } });
-  const actions = [save, cancel];
-  if (state.edits.has(key)) actions.push(el('button', { className: 'btn small ghost', text: 'Undo my edits', attrs: { type: 'button', 'data-action': 'undo' } }));
-  save.addEventListener('click', () => {
-    const edit = { ...(state.edits.get(key) || {}), student_id: s.student_id };
-    for (const area of boxes.map((b) => b.querySelector('textarea'))) edit[area.dataset.field] = area.value.trim();
-    state.edits.set(key, edit);
-    state.unsavedEdits = true;
-    state.editing = '';
-    recompute();
-    setStatus('wordingStatus', `Wording saved for ${s.student_name}. It is in the letters now.`, 'good');
-  });
-  cancel.addEventListener('click', () => { state.editing = ''; renderStudents(); });
-  if (actions[2]) actions[2].addEventListener('click', () => { state.edits.delete(key); state.editing = ''; recompute(); });
-  const note = el('p', { className: 'edit-note', text: `${letterLabel(s)} for ${s.student_name}. Leave a box empty to use the draft, or the placeholder for the teacher to complete in Word. Edits stay on this page only: they are not saved anywhere, so download the letters before you close it.` });
-  return el('tr', { className: 'edit-row' }, [el('td', { attrs: { colspan: '8' } }, [note, ...boxes, el('div', { className: 'btn-row' }, actions)])]);
 }
 
 function letterPill(s) {
   if (s.status === 'letter') return el('span', { className: `pill ${s.template.toLowerCase()}`, text: letterLabel(s) });
   if (s.status === 'no_map') return el('span', { className: 'pill', text: 'Template 1B only' });
   if (s.status === 'held') return el('span', { className: 'pill held', text: 'Held for review' });
-  return el('span', { className: 'pill', text: 'Skipped' });
+  return el('span', { className: 'pill', text: 'No letter' });
 }
 
-function notesFor(s) {
-  if (s.status !== 'letter') return s.hold_reason;
-  if (s.missing_teacher_fields.length) return `Teacher to complete: ${s.missing_teacher_fields.map((f) => f.replace(/_/g, ' ')).join(', ')}`;
-  return '';
+const holdReason = (s) => s.hold_reason.replace(/^Held for the school to review\.\s*/, '');
+
+function aboutText(s) {
+  if (s.status === 'letter') return s.data.focus_subject ? s.data.focus_subject.charAt(0).toUpperCase() + s.data.focus_subject.slice(1) : 'All subjects on track';
+  return holdReason(s);
+}
+
+function renderCounts() {
+  const c = state.result.counts;
+  const active = $('filterLetter').value;
+  const tiles = [
+    ['T2', 'Template 2', 'On track', c.T2, ''],
+    ['T3', 'Template 3', 'Marks ahead of MAP', c.T3, ''],
+    ['T4', 'Template 4', 'Needs support', c.T4, ''],
+    ['no_map', 'Template 1B only', 'No MAP result', c.no_map, ''],
+    ['held', 'Held for review', 'No letter yet', c.held, c.held ? 'is-attention' : ''],
+  ];
+  const notes = el('p', { className: 'ledger-notes' }, [
+    countNote('wording_drafted', c.wording_drafted, 'with wording drafted from the MAP results'),
+    countNote('wording_missing', c.missing_teacher_wording, 'with wording still to write'),
+    countNote('skipped', c.skipped, c.skipped === 1 ? 'student outside Grades 3 to 9, who gets no letter' : 'students outside Grades 3 to 9, who get no letter'),
+  ]);
+  $('countGrid').replaceChildren(...tiles.map(([key, label, sub, value, tone]) => el('button', {
+    className: `count ${tone} ${value ? '' : 'is-zero'}`.trim().replace(/\s+/g, ' '),
+    attrs: { type: 'button', 'data-count': key, 'aria-pressed': String(active === key), title: `Show ${label}` },
+    on: { click() { $('filterLetter').value = active === key ? '' : key; state.showAll = false; renderCounts(); renderStudents(); } },
+  }, [el('span', { className: 'value', text: number(value) }), el('span', { className: 'label', text: label }), el('span', { className: 'sub', text: sub })])));
+  const old = $('countGrid').parentElement.querySelector('.ledger-notes');
+  if (old) old.remove();
+  $('countGrid').after(notes);
+}
+
+function countNote(key, value, text) {
+  return el('span', { attrs: { 'data-count': key } }, [el('b', { className: 'value', text: number(value) }), document.createTextNode(` ${text}`)]);
+}
+
+function renderAttention() {
+  const result = state.result;
+  const c = result.counts;
+  const items = [];
+  const show = (label, action) => el('button', { className: 'link-btn', text: label, attrs: { type: 'button' }, on: { click: action } });
+  const missing = missingSchoolFields();
+  if (missing.length) {
+    items.push([`${plural(missing.length, 'school detail is', 'school details are')} still to fill in. They are printed on every letter.`, show('Fill them in', () => go('school'))]);
+  }
+  if (c.held) {
+    items.push([`${plural(c.held, 'student is', 'students are')} held for review and ${c.held === 1 ? 'gets' : 'get'} no letter until their marks or results are corrected.`,
+      show('Show them', () => { $('filterLetter').value = 'held'; $('filterWording').value = ''; state.showAll = false; renderCounts(); renderStudents(); $('studentsTable').scrollIntoView({ block: 'nearest' }); })]);
+  }
+  if (c.missing_teacher_wording) {
+    items.push([`${plural(c.missing_teacher_wording, 'letter still needs', 'letters still need')} wording from a teacher. Until then it prints a clear "Teacher to complete" placeholder.`,
+      show('Show them', () => { $('filterLetter').value = ''; $('filterWording').value = 'complete'; state.showAll = false; renderCounts(); renderStudents(); $('studentsTable').scrollIntoView({ block: 'nearest' }); })]);
+  }
+  $('attentionBox').hidden = !items.length;
+  $('attentionList').replaceChildren(...items.map(([text, action]) => el('li', {}, [el('span', { text }), action])));
 }
 
 function renderStudents() {
@@ -358,30 +513,35 @@ function renderStudents() {
   const grade = $('filterGrade').value;
   const wording = $('filterWording').value;
   const cls = $('filterClass').value;
+  const query = $('searchInput').value.trim().toLowerCase();
   const rows = result.students.filter((s) => {
     const kind = s.status === 'letter' ? s.template : s.status;
     return (!letter || kind === letter) && (!grade || String(s.grade) === grade) && (!wording || wordingKind(s) === wording)
-      && (!cls || (s.class || '') === cls);
+      && (!cls || (s.class || '') === cls)
+      && (!query || `${s.student_name} ${s.student_id}`.toLowerCase().includes(query));
   });
+  state.shown = rows.map(keyOf);
   const body = $('studentsTable').tBodies[0];
-  body.replaceChildren();
   const shown = state.showAll ? rows : rows.slice(0, TABLE_LIMIT);
   const fragment = document.createDocumentFragment();
   for (const s of shown) {
-    fragment.append(el('tr', {}, [
-      el('td', { className: 'name', text: s.student_name || `(${s.student_id})` }),
-      el('td', { text: s.grade === null ? '' : String(s.grade) }),
-      el('td', { text: s.class }),
+    const key = keyOf(s);
+    const open = el('button', { className: 'link-btn', text: s.student_name || `(${s.student_id})`, attrs: { type: 'button', 'aria-label': `Open ${s.student_name || s.student_id}` } });
+    const todo = s.status === 'letter' && s.missing_teacher_fields.length > 0;
+    const row = el('tr', { className: state.open === key ? 'is-open' : '', attrs: { 'data-id': key } }, [
+      el('td', { className: 'name' }, [open, el('small', { text: s.student_id })]),
+      el('td', { className: 'nowrap', text: classLabel(s) }),
       el('td', {}, [letterPill(s)]),
-      el('td', { text: s.data ? s.data.focus_subject : '' }),
-      el('td', { text: s.meeting_due_by }),
-      el('td', {}, s.status === 'letter' ? [el('span', { className: 'wording-label', text: wordingLabel(s) }), editButton(s)] : []),
-      el('td', { className: 'wrap', text: notesFor(s) }),
-    ]));
-    if (s.status === 'letter' && state.editing === normaliseId(s.student_id)) fragment.append(wordingEditor(s));
+      el('td', { className: 'wrap', text: aboutText(s) }),
+      el('td', { className: 'nowrap', text: s.meeting_due_by }),
+      el('td', {}, s.status === 'letter' ? [el('span', { className: `wording-label${todo ? ' is-todo' : ''}`, text: wordingLabel(s) })] : []),
+      el('td', { text: s.booklet ? 'Yes' : '' }),
+    ]);
+    row.addEventListener('click', () => openStudent(key));
+    fragment.append(row);
   }
-  if (!rows.length) fragment.append(el('tr', {}, [el('td', { className: 'empty', text: 'No students match these filters.', attrs: { colspan: '8' } })]));
-  body.append(fragment);
+  if (!rows.length) fragment.append(el('tr', {}, [el('td', { className: 'empty', text: 'No students match. Clear the search or the filters to see everyone.', attrs: { colspan: '7' } })]));
+  body.replaceChildren(fragment);
   $('filterCount').textContent = rows.length === result.students.length
     ? plural(rows.length, 'student', 'students')
     : `${number(rows.length)} of ${plural(result.students.length, 'student', 'students')}`;
@@ -390,205 +550,363 @@ function renderStudents() {
   more.textContent = `Show all ${number(rows.length)} students`;
 }
 
-function editButton(s) {
-  const key = normaliseId(s.student_id);
-  const open = state.editing === key;
-  const b = el('button', { className: 'btn small ghost edit-btn', text: open ? 'Close' : 'Edit', attrs: { type: 'button', 'aria-expanded': String(open), 'aria-label': `${open ? 'Close' : 'Edit'} wording for ${s.student_name}` } });
-  b.addEventListener('click', () => {
-    state.editing = open ? '' : key;
-    renderStudents();
-    if (!open) { const first = document.querySelector('.edit-row textarea'); if (first) first.focus(); }
-  });
-  return b;
+function fillSelect(id, values, label) {
+  const select = $(id);
+  const current = select.value;
+  select.replaceChildren(el('option', { text: 'All', attrs: { value: '' } }), ...values.map((v) => el('option', { text: label(v), attrs: { value: String(v) } })));
+  select.value = values.map(String).includes(current) ? current : '';
 }
 
-function renderClassFilter() {
-  const select = $('filterClass');
-  const current = select.value;
+function renderFilters() {
+  const students = state.result.students;
+  fillSelect('filterGrade', [...new Set(students.map((s) => s.grade).filter((g) => g !== null))].sort((a, b) => a - b), (g) => `Grade ${g}`);
   const grade = $('filterGrade').value;
-  const classes = [...new Set(state.result.students.filter((s) => !grade || String(s.grade) === grade).map((s) => s.class || ''))]
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  select.replaceChildren(el('option', { text: 'All', attrs: { value: '' } }));
-  for (const c of classes) select.append(el('option', { text: c || 'No class', attrs: { value: c } }));
-  select.value = classes.includes(current) ? current : '';
+  const classes = [...new Set(students.filter((s) => !grade || String(s.grade) === grade).map((s) => s.class || ''))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  fillSelect('filterClass', classes, (c) => c || 'No class');
 }
 
-function renderGradeFilter() {
-  const select = $('filterGrade');
-  const current = select.value;
-  const grades = [...new Set(state.result.students.map((s) => s.grade).filter((g) => g !== null))].sort((a, b) => a - b);
-  select.replaceChildren(el('option', { text: 'All', attrs: { value: '' } }));
-  for (const g of grades) select.append(el('option', { text: `Grade ${g}`, attrs: { value: String(g) } }));
-  select.value = grades.map(String).includes(current) ? current : '';
+function studentLine(s) {
+  return [`${s.student_name || 'No name'} (${s.student_id || 'no ID'})`, classLabel(s)].filter(Boolean).join(', ');
 }
 
-function renderCheck() {
-  const result = state.result;
-  const missingColumns = result ? result.missing_columns : [];
-  const ok = Boolean(result) && !missingColumns.length;
-  $('checkWaiting').hidden = Boolean(result);
-  $('columnsNotice').hidden = !missingColumns.length;
+function fillList(listId, titleId, title, students) {
+  const list = $(listId);
+  $(titleId).textContent = `${title}: ${number(students.length)}`;
+  list.classList.toggle('is-empty', !students.length);
+  list.replaceChildren(...(students.length ? students.map((s) => el('li', { text: studentLine(s) })) : [el('li', { text: 'None.' })]));
+}
+
+function renderReview() {
+  const ok = checked();
+  $('checkWaiting').hidden = ok;
   $('checkBody').hidden = !ok;
-  if (missingColumns.length) {
-    $('columnsNotice').textContent = `The internal grades file has no column for ${missingColumns.join(', ')}. `
-      + 'Add the missing column, using the heading shown here or the blank template, then upload the file again. No letters can be made until then.';
-  }
-  if (!result) {
-    $('checkWaiting').textContent = HOST ? (state.hostMessage || 'Waiting for the results.')
-      : !state.nwea ? 'Add the MAP files and the internal grades file to see the check.'
-      : !state.grades ? 'Add the internal grades file in step 2 to see the check.'
+  if (!ok) {
+    $('checkWaiting').textContent = !state.nwea ? 'Add the MAP files and the school marks in the first step to see the check.'
+      : !state.grades ? 'Add the school marks file in the first step to see the check.'
+      : state.result && state.result.missing_columns.length ? 'The school marks file is missing a column. The first step says which one.'
       : 'Add files with student rows to see the check.';
+    return;
   }
+  renderFilters();
+  renderCounts();
+  renderAttention();
+  renderStudents();
+  fillList('noGradesList', 'noGradesTitle', 'Tested, but not in the marks file', state.result.unmatched.no_grades);
+  fillList('noMapList', 'noMapTitle', 'In the marks file, with no MAP result', state.result.unmatched.no_map);
+}
+
+// ---------- One student ----------
+
+function levelChip(level) {
+  return level ? el('span', { className: `level ${level.toLowerCase().replace(/\s+/g, '-')}`, text: level }) : null;
+}
+
+function whyTable(s) {
+  const map = state.nwea.students.find((x) => x.id_key === keyOf(s));
+  const marks = state.gradesById.get(keyOf(s)) || {};
+  const ordinal = (n) => { const v = n % 100; return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`; };
+  const rows = RULES.subjects.map((sub) => {
+    const pct = map && map.subjects[sub.key] && Number.isFinite(map.subjects[sub.key].percentile) ? map.subjects[sub.key].percentile : null;
+    const raw = marks[sub.mark_column];
+    const mark = raw === null || raw === undefined || raw === '' || !Number.isFinite(Number(raw)) ? null : Math.round(Number(raw));
+    const band = pct === null ? null : RULES.percentile_bands.find((b) => pct >= b.min && pct <= b.max);
+    const outcome = OUTCOME[s.outcomes[sub.key]];
+    return el('tr', {}, [
+      el('td', { text: sub.label }),
+      el('td', { text: mark === null ? 'No mark' : `${mark}%`, className: mark === null ? '' : mark >= RULES.school_mark_expected ? 'mark-ok' : 'mark-low' }),
+      el('td', {}, pct === null ? [document.createTextNode('Not tested')] : [document.createTextNode(`${ordinal(pct)} `), levelChip(band ? band.level : '')]),
+      el('td', { text: outcome ? outcome[0] : pct === null ? '' : 'Outside the letters', className: outcome ? outcome[1] : '' }),
+    ]);
+  });
+  return el('table', { className: 'why' }, [
+    el('thead', {}, [el('tr', {}, ['Subject', 'School mark', 'MAP Growth', 'Outcome'].map((t) => el('th', { text: t })))]),
+    el('tbody', {}, rows),
+  ]);
+}
+
+function verdictText(s) {
+  if (s.status === 'held') return `${holdReason(s)}. No letter is made until this is put right: correct the marks or the results, then add the files again.`;
+  if (s.status === 'no_map') return 'No MAP Growth result in this window, so this family gets Template 1B only.';
+  if (s.status === 'skipped') return s.hold_reason;
+  const meeting = s.meeting_due_by ? ` A meeting with the family is due by ${s.meeting_due_by}.` : '';
+  if (s.template === 'T2') return 'School marks and MAP Growth results agree: on track in every subject tested.';
+  if (s.template === 'T3') return `Good school marks, with MAP Growth below the expected level in ${s.data.focus_subjects_list}.${meeting}`;
+  return `School marks and MAP Growth are both below the expected level in ${s.data.focus_subjects_list}.${meeting}`;
+}
+
+function wordingForm(s) {
+  const key = keyOf(s);
+  const needed = RULES.templates[s.template].teacher_fields;
+  const areas = needed.map((f) => {
+    const area = el('textarea', { attrs: { id: `edit_${f}`, rows: '4', maxlength: '1500', 'data-field': f } });
+    area.value = isPlaceholder(s.data[f]) ? '' : s.data[f];
+    return area;
+  });
+  const save = el('button', { className: 'btn primary small', text: 'Save wording', attrs: { type: 'button', 'data-action': 'save' } });
+  save.addEventListener('click', () => {
+    const edit = { ...(state.edits.get(key) || {}), student_id: s.student_id };
+    for (const area of areas) edit[area.dataset.field] = area.value.trim();
+    state.edits.set(key, edit);
+    state.unsavedEdits = true;
+    recompute();
+    setStatus('drawerStatus', 'Saved. It is in the letter now.', 'good');
+  });
+  const actions = [save];
+  if (state.edits.has(key)) {
+    actions.push(el('button', {
+      className: 'btn small', text: 'Go back to the draft', attrs: { type: 'button', 'data-action': 'undo' },
+      on: { click() { state.edits.delete(key); recompute(); } },
+    }));
+  }
+  return el('div', { className: 'drawer-section' }, [
+    el('h3', { text: 'What the letter says' }),
+    el('p', { text: wordingKind(s) === 'drafted' ? 'Drafted from the strongest and weakest areas in the MAP results. Rewrite it in your own words if you wish.'
+      : wordingKind(s) === 'complete' ? 'This wording is still to write. Type it here, or leave it for the teacher to complete in Word.' : 'Change the wording here if you wish.' }),
+    ...needed.map((f, i) => el('div', { className: 'edit-field' }, [
+      el('label', { text: FIELD_LABEL[f], attrs: { for: `edit_${f}` } }),
+      el('span', { className: 'edit-hint', text: FIELD_HINT[f] }),
+      areas[i],
+    ])),
+    el('div', { className: 'btn-row' }, actions),
+    el('div', { className: 'status-line', attrs: { id: 'drawerStatus', role: 'status', 'aria-live': 'polite' } }),
+    el('p', { className: 'edit-note', text: 'What you type stays on this page only. It is not saved anywhere, so download the letters before you close the page.' }),
+  ]);
+}
+
+function bookletCard(s) {
+  if (s.status !== 'letter') return null;
+  const ready = !missingSchoolFields().length;
+  if (!s.booklet) {
+    return el('div', { className: 'drawer-section' }, [
+      el('h3', { text: 'Home learning booklet' }),
+      el('p', { text: state.audience === 'none' ? 'Booklets are turned off. Turn them on in the last step.'
+        : state.audience === 'support' && s.template === 'T2' ? 'No booklet: they are set to go to students on Templates 3 and 4. Change that in the last step to give every student one.'
+        : 'No booklet: there are no home activities for this grade.' }),
+    ]);
+  }
+  const button = el('button', { className: 'btn small', text: 'Booklet (PDF)', attrs: { type: 'button' }, on: { click: () => downloadStudentBooklet(s) } });
+  button.disabled = !ready || Boolean(state.busy);
+  return el('div', { className: 'drawer-section' }, [
+    el('h3', { text: 'Home learning booklet' }),
+    el('div', { className: 'booklet-card' }, [
+      el('ul', {}, s.booklet.subjects.map((sub) => el('li', {}, [
+        el('b', { text: `${sub.label}. ` }),
+        el('span', { text: `Starts with ${sub.start_with.charAt(0).toLowerCase()}${sub.start_with.slice(1)}. ${sub.goal_line || 'The growth goal is agreed with the teacher.'}` }),
+      ]))),
+      el('div', { className: 'btn-row' }, [button]),
+    ]),
+  ]);
+}
+
+function renderDrawer() {
+  const s = state.result && state.result.students.find((x) => keyOf(x) === state.open);
+  if (!s) return;
+  const held = document.activeElement && document.activeElement.id && $('drawer').contains(document.activeElement) ? document.activeElement.id : '';
+  $('drawerName').textContent = s.student_name || `(${s.student_id})`;
+  $('drawerMeta').textContent = [classLabel(s), s.student_id ? `ID ${s.student_id}` : ''].filter(Boolean).join(', ');
+  const ready = !missingSchoolFields().length;
+  const letterButton = s.status === 'letter' ? el('button', { className: 'btn small', text: 'Letter (Word)', attrs: { type: 'button' }, on: { click: () => downloadStudentLetter(s) } }) : null;
+  if (letterButton) letterButton.disabled = !ready || Boolean(state.busy);
+  $('drawerBody').replaceChildren(
+    el('div', { className: 'drawer-section' }, [
+      el('div', { className: 'verdict' }, [letterPill(s), el('p', { text: verdictText(s) })]),
+      letterButton ? el('div', { className: 'btn-row' }, [letterButton]) : null,
+      !ready && s.status === 'letter' ? el('p', { className: 'edit-note', text: 'Fill in the school details to download this letter.' }) : null,
+    ]),
+    ...(state.nwea ? [el('div', { className: 'drawer-section' }, [el('h3', { text: 'Why this letter' }), whyTable(s)])] : []),
+    ...(s.status === 'letter' ? [wordingForm(s)] : []),
+    ...[bookletCard(s)].filter(Boolean),
+  );
+  const at = state.shown.indexOf(state.open);
+  $('drawerPrev').disabled = at <= 0;
+  $('drawerNext').disabled = at < 0 || at >= state.shown.length - 1;
+  $('drawerPlace').textContent = at >= 0 ? `${number(at + 1)} of ${number(state.shown.length)}` : '';
+  for (const row of $('studentsTable').tBodies[0].rows) row.classList.toggle('is-open', row.dataset.id === state.open);
+  if (held && $(held)) $(held).focus();
+}
+
+function openStudent(key) {
+  if (!state.open) state.drawerReturnFocus = document.activeElement;
+  state.open = key;
+  $('drawer').hidden = false;
+  $('drawerBackdrop').hidden = false;
+  renderDrawer();
+  $('drawerBody').scrollTop = 0;
+  $('drawerClose').focus();
+}
+
+function closeDrawer() {
+  if (!state.open) return;
+  state.open = '';
+  $('drawer').hidden = true;
+  $('drawerBackdrop').hidden = true;
+  for (const row of $('studentsTable').tBodies[0].rows) row.classList.remove('is-open');
+  const back = state.drawerReturnFocus;
+  state.drawerReturnFocus = null;
+  if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
+}
+
+function stepStudent(by) {
+  const at = state.shown.indexOf(state.open) + by;
+  if (at >= 0 && at < state.shown.length) { state.open = state.shown[at]; renderDrawer(); $('drawerBody').scrollTop = 0; }
+}
+
+// ---------- Step 4: the downloads ----------
+
+const SCHOOL_DOCS = [
+  ['1A', 'Template 1A: Grades 1 and 2 (Word)'],
+  ['1B', 'Template 1B: Grades 3 to 9 (Word)'],
+  ['1C', 'Template 1C: Grades 10 to 12 (Word)'],
+  ['FAQ', 'Parent FAQ (Word)'],
+];
+
+function renderPrint() {
+  const ok = checked();
+  const result = state.result;
+  const missing = missingSchoolFields();
+  const ready = ok && !missing.length;
+  $('printWaiting').hidden = ok;
+  $('printBody').hidden = !ok;
+  $('downloadBtn').disabled = !ready || Boolean(state.busy);
   if (!ok) return;
 
   const c = result.counts;
-  const tiles = [
-    ['T2', 'Template 2', c.T2, 'is-letter'], ['T3', 'Template 3', c.T3, 'is-letter'], ['T4', 'Template 4', c.T4, 'is-letter'],
-    ['no_map', 'Template 1B only', c.no_map, ''], ['held', 'Held for review', c.held, c.held ? 'is-attention' : ''],
-    ['skipped', 'Skipped', c.skipped, ''], ['wording_drafted', 'Wording drafted', c.wording_drafted, ''],
-    ['wording_missing', 'Wording missing', c.missing_teacher_wording, c.missing_teacher_wording ? 'is-attention' : ''],
-  ];
-  $('countGrid').replaceChildren(...tiles.map(([key, label, value, tone]) => el('div', { className: `count ${tone}`.trim(), attrs: { 'data-count': key } }, [
-    el('span', { className: 'label', text: label }), el('span', { className: 'value', text: number(value) }),
-  ])));
-
-  // The form shows its own messages for blank school details, so those warnings are not repeated here.
-  const warnings = result.warnings.filter((w) => !/^School sheet: /.test(w) && !/^letter_date could not be read/.test(w));
-  $('warningsBox').hidden = !warnings.length;
-  $('warningsSummary').textContent = `${plural(warnings.length, 'warning', 'warnings')} to read`;
-  $('warningsList').replaceChildren(...warnings.map((w) => el('li', { text: w })));
-
-  fillList('noGradesList', 'noGradesTitle', HOST ? 'Tested, but no internal grades' : 'Tested, but not in the grades file', result.unmatched.no_grades);
-  fillList('noMapList', 'noMapTitle', HOST ? 'Internal grades, with no MAP result' : 'In the grades file, with no MAP result', result.unmatched.no_map);
-
-  const held = result.students.filter((s) => s.status === 'held');
-  $('heldCard').hidden = !held.length;
-  $('heldTitle').textContent = `Held for review: ${number(held.length)}`;
-  $('heldTable').tBodies[0].replaceChildren(...held.map((s) => el('tr', {}, [
-    el('td', { className: 'name', text: s.student_name }), el('td', { text: s.student_id }),
-    el('td', { text: s.grade === null ? '' : String(s.grade) }), el('td', { text: s.class }),
-    el('td', { className: 'wrap', text: s.hold_reason.replace(/^Held for the school to review\.\s*/, '') }),
-  ])));
-
   const letters = c.T2 + c.T3 + c.T4;
-  const hasProfiles = HOST ? Boolean(state.host && state.host.hasAreas) : state.nwea.files.some((f) => f.kind === 'class_profile');
-  $('wordingBtn').disabled = !letters;
-  const edited = state.edits.size ? ` Wording edited on this page for ${plural(state.edits.size, 'student', 'students')}.` : '';
-  $('wordingEdited').textContent = edited.trim();
-  $('wordingHelp').textContent = state.wording
-    ? `Teacher wording from ${state.wording.name} is in use. Any cell left blank falls back to the draft, or to a placeholder for the teacher to complete in Word.`
-    : hasProfiles
-      ? `Strengths, skills to develop and learning goals were drafted from each student's strongest and weakest instructional area ${HOST ? 'in their MAP results' : 'in the Class Profile files'}. Edit any student\'s wording with the Edit button in the table below. Or download the drafts for teachers to edit in Excel, then add the file ${HOST ? 'below' : 'in step 2'}.`
-      : HOST ? 'The MAP results have no instructional areas, so there are no drafts. Type each student\'s wording with the Edit button in the table below, or leave the placeholder for the teacher to complete in Word.'
-      : 'No Class Profile files were loaded, so there are no drafts. Type each student\'s wording with the Edit button in the table below, or leave the placeholder for the teacher to complete in Word. You can also download this file for teachers to fill in, then add it in step 2.';
-
-  renderGradeFilter();
-  renderClassFilter();
-  renderStudents();
-}
-
-function missingSchoolFields() {
-  const school = schoolFromForm();
-  return SCHOOL_FIELDS.filter(([key]) => !school[key]);
-}
-
-function renderDownload() {
-  const result = state.result;
-  const ok = Boolean(result) && !result.missing_columns.length;
-  const missing = missingSchoolFields();
-  for (const [key] of SCHOOL_FIELDS) $(`f_${key}`).classList.toggle('is-missing', ok && missing.some(([k]) => k === key));
-  $('formNotice').hidden = !(ok && missing.length);
-  if (missing.length) $('formNotice').textContent = `Fill in the ${missing.map(([, label]) => label).join(', ')}. These are printed on the letters.`;
-  const ready = ok && !missing.length;
-  $('downloadBtn').disabled = !ready || state.busy;
+  const groups = classGroups(result);
+  const withLetters = groups.filter((g) => g.counts.letters).length;
   $('downloadName').textContent = ready ? zipName(result.school) : '';
-  if (state.busy) return;
-  if (!ok) setStatus('downloadStatus', HOST ? 'Waiting for the results.' : 'Finish steps 1 to 3 first.');
-  else if (missing.length) setStatus('downloadStatus', `Fill in the school details in step ${HOST ? '1' : '3'} first.`);
-  else {
-    const c = result.counts;
-    const plans = state.plans.plans ? `, ${plural(state.plans.plans, 'home learning plan', 'home learning plans')}` : '';
-    setStatus('downloadStatus', `Ready: ${plural(c.T2 + c.T3 + c.T4, 'student letter', 'student letters')}${plans}, the class print packs, 4 documents for all families and the letter log.`);
+  $('downloadSummary').textContent = `${plural(letters, 'letter', 'letters')} in ${plural(withLetters, 'class', 'classes')}, ${plural(state.booklets.booklets, 'home learning booklet', 'home learning booklets')}, `
+    + 'the four letters for all families and the letter log.';
+  if (!state.busy) {
+    if (missing.length) setStatus('downloadStatus', `The downloads wait for your school details: ${missing.map(([, label]) => label).join(', ')}.`, 'bad');
+    else setStatus('downloadStatus', '');
   }
+
+  const note = $('planNote');
+  note.hidden = !(state.booklets.booklets && state.booklets.unreviewed_sets);
+  note.textContent = 'The activities and questions in the booklets are drafts that a teacher has not yet reviewed. Read one booklet through before you send them home.';
+
+  const free = ready && !state.busy;
+  $('classTable').tBodies[0].replaceChildren(...groups.map((g) => {
+    const action = (label, what, enabled, aria) => {
+      const b = el('button', { className: 'btn small', text: state.busy === `${g.key}|${what}` ? 'Making it…' : label, attrs: { type: 'button', 'aria-label': aria }, on: { click: () => downloadClass(g.key, what) } });
+      b.disabled = !free || !enabled;
+      return b;
+    };
+    const n = (v) => el('td', { className: 'num', text: v ? number(v) : '' });
+    return el('tr', {}, [
+      el('td', { className: 'name', text: g.label }), n(g.counts.letters), n(g.counts.booklets), n(g.counts.held), n(g.counts.no_map),
+      el('td', {}, g.counts.letters ? [el('div', { className: 'row-actions' }, [
+        action('Letters (Word)', 'letters', true, `Download the letters for ${g.label} (Word)`),
+        action('Booklets (PDF)', 'booklets', g.counts.booklets > 0, `Download the booklets for ${g.label} (PDF)`),
+        action('Both (zip)', 'zip', true, `Download the letters, booklets and log for ${g.label} (zip)`),
+      ])] : [el('span', { className: 'wording-label', text: 'No letters' })]),
+    ]);
+  }));
+  if (!groups.length) $('classTable').tBodies[0].append(el('tr', {}, [el('td', { className: 'empty', text: 'No classes with students in Grades 3 to 9.', attrs: { colspan: '6' } })]));
+
+  $('schoolDocs').replaceChildren(...SCHOOL_DOCS.map(([id, label]) => {
+    const b = el('button', { className: 'btn small', text: label, attrs: { type: 'button' }, on: { click: () => downloadSchoolDoc(id) } });
+    b.disabled = !free;
+    return b;
+  }));
+  $('logBtn').disabled = !free;
+  $('wordingBtn').disabled = !letters;
+  const hasProfiles = state.nwea.files.some((f) => f.kind === 'class_profile');
+  $('wordingEdited').textContent = state.edits.size ? `Wording edited on this page for ${plural(state.edits.size, 'student', 'students')}.` : '';
+  $('wordingHelp').textContent = state.wording
+    ? `Teacher wording from ${state.wording.name} is in use. A cell left blank falls back to the draft, or to a placeholder for the teacher to complete in Word.`
+    : hasProfiles
+      ? 'The letter log is your ADEK record. The wording file holds the drafted strengths, skills and goals for teachers to check in Excel: add the edited file in the first step and their wording replaces the drafts.'
+      : 'The letter log is your ADEK record. No Class Profile files were added, so there is no drafted wording: teachers can type it into the wording file, which you then add in the first step.';
 }
 
-function renderPlanNote() {
-  const on = $('planToggle').checked;
-  const note = $('planNote');
-  note.hidden = !(on && state.plans.plans);
-  if (note.hidden) return;
-  note.textContent = `${plural(state.plans.plans, 'letter', 'letters')} will have a home learning plan page. `
-    + (state.plans.unreviewed_sets
-      ? 'The activities and questions come from the teacher MAP dashboard and are still marked as drafts awaiting review. Read the plan pages before you send them.'
-      : 'The activities come from the Family Plan in the teacher MAP dashboard.');
+// ---------- Your pack and the steps ----------
+
+function renderPack() {
+  const result = state.result;
+  const missing = missingSchoolFields();
+  const custom = isCustomBrand(state.brand);
+  const item = (step, tone, title, detail) => el('li', {}, [el('button', {
+    className: `pack-item ${tone}`, attrs: { type: 'button' }, on: { click: () => go(step) },
+  }, [el('span', { className: 'mark', attrs: { 'aria-hidden': 'true' } }), el('strong', { text: title }), el('span', { text: detail })])]);
+  const mapDone = Boolean(state.nwea && state.nwea.students.length);
+  const marksBad = Boolean(state.grades) && (!state.grades.rows.length || Boolean(result && result.missing_columns.length));
+  const c = result && checked() ? result.counts : null;
+  $('packList').replaceChildren(
+    item('data', mapDone ? 'is-done' : state.nwea ? 'is-todo' : '', 'MAP results', mapDone ? `${plural(state.nwea.students.length, 'student', 'students')}${state.nwea.window_label ? `, ${state.nwea.window_label}` : ''}` : state.nwea ? 'No results found in these files' : 'Not added yet'),
+    item('data', marksBad ? 'is-todo' : state.grades ? 'is-done' : '', 'School marks', marksBad ? 'Needs fixing' : state.grades ? plural(state.grades.rows.length, 'row', 'rows') : 'Not added yet'),
+    item('school', missing.length ? (c ? 'is-todo' : '') : 'is-done', 'School details', missing.length ? `${number(missing.length)} still to fill in` : 'Ready for the letters'),
+    item('school', custom ? 'is-done' : '', "Your school's look", state.brand.logo ? (custom ? 'Your logo and colours' : 'Your logo') : custom ? 'Your colours' : 'Standard colours, no logo'),
+    item('review', c ? (c.held || c.missing_teacher_wording ? 'is-todo' : 'is-done') : '', 'Letters', c ? `${number(c.T2 + c.T3 + c.T4)} to print${c.held ? `, ${number(c.held)} held` : ''}` : 'Waiting for your files'),
+    item('print', c && state.booklets.booklets ? 'is-done' : '', 'Home learning booklets', c ? (state.booklets.booklets ? number(state.booklets.booklets) : state.audience === 'none' ? 'Turned off' : 'None needed') : 'Waiting for your files'),
+  );
+}
+
+function stepDone(step) {
+  if (step === 'data') return checked();
+  if (step === 'school') return !missingSchoolFields().length;
+  if (step === 'review') return checked() && !state.result.counts.held && !state.result.counts.missing_teacher_wording && !missingSchoolFields().length;
+  return false;
 }
 
 function renderSteps() {
-  const mapDone = Boolean(state.nwea && state.nwea.students.length);
-  const gradesDone = Boolean(state.result) && !state.result.missing_columns.length;
-  const checkDone = gradesDone && !missingSchoolFields().length;
-  $('step1').classList.toggle('is-done', mapDone);
-  $('step2').classList.toggle('is-done', gradesDone);
-  $('step3').classList.toggle('is-done', checkDone);
-  $('step4').classList.toggle('is-waiting', !checkDone);
-}
-
-// ---------- Print by class ----------
-
-function renderClasses() {
-  const result = state.result;
-  const ok = Boolean(result) && !result.missing_columns.length;
-  $('classCard').hidden = !ok;
-  if (!ok) return;
-  const groups = classGroups(result);
-  const ready = !missingSchoolFields().length && !state.busy && !state.classBusy;
-  const body = $('classTable').tBodies[0];
-  body.replaceChildren(...groups.map((g) => {
-    const button = el('button', { className: 'btn small', text: 'Download (Word)', attrs: { type: 'button', 'aria-label': `Download the letters for ${g.label} (Word)` } });
-    button.disabled = !ready || !g.counts.letters;
-    button.addEventListener('click', () => downloadClass(g.key));
-    const n = (v) => el('td', { className: 'num', text: v ? number(v) : '' });
-    return el('tr', {}, [el('td', { className: 'name', text: g.label }), n(g.counts.letters), n(g.counts.T2), n(g.counts.T3), n(g.counts.T4),
-      n(g.counts.held), n(g.counts.no_map), el('td', {}, g.counts.letters ? [button] : [el('span', { className: 'wording-label', text: 'No letters' })])]);
-  }));
-  if (!groups.length) body.append(el('tr', {}, [el('td', { className: 'empty', text: 'No classes with students in Grades 3 to 9.', attrs: { colspan: '8' } })]));
-  if (!state.classBusy && missingSchoolFields().length) setStatus('classStatus', `Fill in the school details in step ${HOST ? '1' : '3'} first.`);
-  else if (!state.classBusy) setStatus('classStatus', '');
-}
-
-async function downloadClass(key) {
-  if (state.classBusy || !state.result) return;
-  const group = classGroups(state.result).find((g) => g.key === key);
-  if (!group) return;
-  state.classBusy = true;
-  renderClasses();
-  setStatus('classStatus', `Building the letters for ${group.label}.`);
-  await pause();
-  try {
-    const templates = Object.fromEntries(Object.entries(ASSETS.templates).map(([name, b64]) => [name, bytesFromBase64(b64)]));
-    const built = buildClassDocument({ group, result: state.result, rules: RULES, templates, libs });
-    saveFile(built.file, built.name, DOCX_TYPE);
-    state.unsavedEdits = false;
-    setStatus('classStatus', `Done. ${built.name} holds ${plural(group.counts.letters, 'letter', 'letters')}.`, 'good');
-  } catch (error) {
-    setStatus('classStatus', `The letters for ${group.label} could not be built: ${error && error.message ? error.message : 'unknown error'}.`, 'bad');
-  } finally {
-    state.classBusy = false;
-    renderClasses();
+  for (const tab of document.querySelectorAll('.step-tab')) {
+    const step = tab.dataset.step;
+    tab.classList.toggle('is-current', step === state.step);
+    tab.classList.toggle('is-done', step !== state.step && stepDone(step));
+    if (step === state.step) tab.setAttribute('aria-current', 'step'); else tab.removeAttribute('aria-current');
   }
+  for (const view of document.querySelectorAll('.view')) view.hidden = view.dataset.view !== state.step;
+  const at = STEPS.indexOf(state.step);
+  const next = STEPS[at + 1];
+  $('backBtn').hidden = at === 0;
+  $('nextBtn').hidden = !next;
+  $('nextBtn').textContent = next ? `Next: ${STEP_TITLE[next]}` : '';
+  const missing = missingSchoolFields();
+  let hint = '';
+  let canNext = true;
+  if (state.step === 'data') {
+    canNext = checked();
+    hint = canNext ? `${plural(state.result.students.length, 'student', 'students')} matched and ready.`
+      : !state.nwea ? 'Start by adding your MAP Growth exports.'
+      : !state.nwea.students.length ? 'No MAP results were found in those files.'
+      : !state.grades ? 'Now add your school marks.'
+      : 'The school marks file needs fixing before you can go on.';
+  } else if (state.step === 'school') {
+    hint = missing.length ? `${plural(missing.length, 'detail', 'details')} still to fill in. You can come back to them.` : 'All set.';
+  } else if (state.step === 'review') {
+    canNext = checked();
+    hint = canNext ? `${plural(state.result.counts.T2 + state.result.counts.T3 + state.result.counts.T4, 'letter', 'letters')} ready to print.` : '';
+  } else {
+    hint = checked() ? 'Finished with these files? Start again clears the students and keeps your school details.' : '';
+  }
+  $('nextBtn').disabled = !canNext;
+  $('nextHint').textContent = hint;
+  $('resetBtn').hidden = !(state.step === 'print' && (state.nwea || state.grades));
+}
+
+function go(step) {
+  if (!STEPS.includes(step) || step === state.step) return;
+  state.step = step;
+  closeDrawer();
+  render();
+  window.scrollTo(0, 0);
+  $('main').focus({ preventScroll: true });
 }
 
 function render() {
   renderMap();
   renderGrades();
-  renderCheck();
-  renderDownload();
-  renderClasses();
-  renderPlanNote();
+  renderSchool();
+  renderReview();
+  renderPrint();
+  renderPack();
   renderSteps();
+  if (state.open) renderDrawer();
 }
 
-// ---------- Download ----------
+// ---------- Making the files ----------
 
 // Hands control back to the browser so the page can redraw and stay responsive during a long build.
 // A plain timer while the tab is in view, so every other timer and event gets its turn. In a hidden tab the
@@ -598,46 +916,104 @@ const pause = () => new Promise((resolve) => {
   if (document.hidden) { channel.port1.onmessage = () => resolve(); channel.port2.postMessage(0); } else setTimeout(resolve, 0);
 });
 
-async function download() {
+const errorText = (error) => (error && error.message ? error.message : 'unknown error');
+
+/** Runs one download: marks the page busy, reports where asked, and always frees the page again. */
+async function make(what, statusId, task) {
   if (state.busy || !state.result) return;
-  const result = state.result;
-  const bar = $('buildProgress');
-  state.busy = true;
-  $('downloadBtn').disabled = true;
-  bar.hidden = false;
-  bar.value = 0;
-  renderClasses();
-  setStatus('downloadStatus', 'Building the letters. Keep this tab open.');
+  state.busy = what;
+  renderPrint();
+  if (state.open) renderDrawer();
   await pause();
   try {
-    const templates = Object.fromEntries(Object.entries(ASSETS.templates).map(([name, b64]) => [name, bytesFromBase64(b64)]));
-    const built = await buildDownload({
-      result, rules: RULES, templates, libs, output: 'blob', pause,
-      onProgress(done, total) {
-        bar.max = total;
-        bar.value = done;
-        setStatus('downloadStatus', `Building the letters: ${number(done)} of ${number(total)} files.`);
-      },
-    });
-    saveFile(built.file, built.name);
+    await task();
     state.unsavedEdits = false;
-    const n = built.counts;
-    setStatus('downloadStatus', `Done. ${built.name} holds ${plural(n.single, 'individual letter', 'individual letters')}, `
-      + `${plural(n.pack, 'class print pack', 'class print packs')}, ${number(n.school)} documents for all families and the letter log.`, 'good');
-    queueSupportPrompt();
   } catch (error) {
-    setStatus('downloadStatus', `The letters could not be built: ${error && error.message ? error.message : 'unknown error'}. Nothing was downloaded.`, 'bad');
+    setStatus(statusId, `That could not be made: ${errorText(error)}. Nothing was downloaded.`, 'bad');
   } finally {
-    state.busy = false;
-    bar.hidden = true;
-    renderClasses();
-    $('downloadBtn').disabled = !state.result || Boolean(state.result.missing_columns.length) || Boolean(missingSchoolFields().length);
+    state.busy = '';
+    renderPrint();
+    if (state.open) renderDrawer();
   }
+}
+
+function downloadAll() {
+  const result = state.result;
+  const bar = $('buildProgress');
+  return make('all', 'downloadStatus', async () => {
+    bar.hidden = false;
+    bar.value = 0;
+    setStatus('downloadStatus', 'Making the letters and booklets. Keep this tab open.');
+    try {
+      const built = await buildDownload({
+        result, rules: RULES, templates: templates(), libs, theme: bookletTheme(state.brand), duplex: state.duplex, output: 'blob', pause,
+        onProgress(done, total) {
+          bar.max = total;
+          bar.value = done;
+          setStatus('downloadStatus', `Making the files: ${number(done)} of ${number(total)}.`);
+        },
+      });
+      saveFile(built.file, built.name);
+      const n = built.counts;
+      // Set after the page is free again, so the message is not cleared by the redraw.
+      setTimeout(() => setStatus('downloadStatus', `Done. ${built.name} holds ${plural(n.letters, 'letter', 'letters')}, ${plural(n.booklets, 'booklet', 'booklets')}, `
+        + `${plural(n.classes, 'class file', 'class files')}, ${number(n.school)} letters for all families and the letter log.`, 'good'), 0);
+      queueSupportPrompt();
+    } finally {
+      bar.hidden = true;
+    }
+  });
+}
+
+function downloadClass(key, what) {
+  const group = classGroups(state.result).find((g) => g.key === key);
+  if (!group) return undefined;
+  return make(`${key}|${what}`, 'classStatus', async () => {
+    const result = state.result;
+    const theme = bookletTheme(state.brand);
+    setStatus('classStatus', `Making the files for ${group.label}.`);
+    let name;
+    if (what === 'letters') {
+      const built = buildClassDocument({ group, result, rules: RULES, templates: templates(), libs });
+      saveFile(built.file, built.name, DOCX_TYPE);
+      name = built.name;
+    } else if (what === 'booklets') {
+      const built = await buildClassBooklets({ group, result, libs, theme, duplex: state.duplex, pause });
+      saveFile(built.file, built.name, PDF_TYPE);
+      name = built.name;
+    } else {
+      const built = await buildDownload({ result, rules: RULES, templates: templates(), libs, theme, duplex: state.duplex, group, output: 'blob', pause });
+      saveFile(built.file, built.name);
+      name = built.name;
+    }
+    setTimeout(() => setStatus('classStatus', `Done: ${name}.`, 'good'), 0);
+  });
+}
+
+function downloadStudentLetter(s) {
+  return make('student', 'drawerStatus', async () => {
+    const file = renderLetter({ student: s, result: state.result, rules: RULES, templates: templates(), libs });
+    saveFile(file, `${safeName(s.student_id, 'No ID')}_${safeName(s.student_name, 'No name')}_${s.template}.docx`, DOCX_TYPE);
+  });
+}
+
+function downloadStudentBooklet(s) {
+  return make('student', 'drawerStatus', async () => {
+    const built = await buildBooklets(libs.JsPDF, [s.booklet], bookletTheme(state.brand));
+    saveFile(built.file, bookletFileName(s.booklet), PDF_TYPE);
+  });
+}
+
+function downloadSchoolDoc(id) {
+  return make('school', 'classStatus', async () => {
+    const file = RULES.templates[id].file;
+    saveFile(renderDocx(libs, templates()[file], state.result.school), file, DOCX_TYPE);
+  });
 }
 
 // ---------- Support ----------
 
-const hasCoffee = () => !HOST && typeof SUPPORT_LINKS.coffee === 'string' && /^https:\/\//.test(SUPPORT_LINKS.coffee.trim());
+const hasCoffee = () => typeof SUPPORT_LINKS.coffee === 'string' && /^https:\/\//.test(SUPPORT_LINKS.coffee.trim());
 
 function supportPromptOff() {
   try { return localStorage.getItem(SUPPORT_KEY) === 'yes'; } catch { return false; }
@@ -655,7 +1031,6 @@ function setupSupport() {
   // Someone who clicked through has done their bit: stop asking. The link itself opens the page.
   $('supportPromptCoffee').addEventListener('click', () => closeSupportPrompt(true));
   $('supportBackdrop').addEventListener('click', (event) => { if (event.target === $('supportBackdrop')) closeSupportPrompt(false); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('supportBackdrop').hidden) closeSupportPrompt(false); });
 }
 
 function queueSupportPrompt() {
@@ -685,9 +1060,7 @@ function closeSupportPrompt(permanently) {
 function wireDrop(zoneId, inputId, onFiles) {
   const zone = $(zoneId);
   const input = $(inputId);
-  for (const type of ['dragenter', 'dragover']) {
-    zone.addEventListener(type, (event) => { event.preventDefault(); zone.classList.add('is-dragover'); });
-  }
+  for (const type of ['dragenter', 'dragover']) zone.addEventListener(type, (event) => { event.preventDefault(); zone.classList.add('is-dragover'); });
   for (const type of ['dragleave', 'dragend', 'drop']) zone.addEventListener(type, () => zone.classList.remove('is-dragover'));
   zone.addEventListener('drop', (event) => {
     event.preventDefault();
@@ -700,76 +1073,15 @@ function wireDrop(zoneId, inputId, onFiles) {
   });
 }
 
-// ---------- Host mode ----------
-
-function setupHost() {
-  document.body.classList.add('is-host');
-  $('step1').hidden = true;
-  $('step2').hidden = true;
-  // The teacher wording file is the one upload host mode keeps: it moves into the check, beside the wording.
-  $('wordingCard').append($('wordingBlock'));
-  $('wordingBlockHelp').textContent = 'If teachers have edited the Teacher_Wording.xlsx file, add it here. Their wording replaces the drafts.';
-  for (const [id, n] of [['step3', 1], ['step4', 2]]) {
-    $(id).querySelector('.step-number').textContent = String(n);
-    $(id).querySelector('.eyebrow').textContent = `Step ${n}`;
-  }
-  $('lede').textContent = 'Every parent letter for the school, from the MAP results and internal grades already held here. Check the letters, then print them by class or download them all.';
-  $('headPrivacy').hidden = true;
-  $('noGradesHelp').textContent = 'These students have MAP results and no internal grades for English, mathematics or science in the term. They are held until their grades are in PowerSchool.';
-  $('heldHelp').textContent = 'No letter is made for these students. Correct the grades in PowerSchool or the MAP record, and the letters follow when the results next refresh.';
-  $('step3Help').textContent = 'These details are printed on every letter, and remembered on this device for this school. The results stay in this browser: nothing about students is saved or sent anywhere.';
-
-  // The host page's own address does the work of finding the data; this page only receives it.
-  //   ParentLettersHost.load({ nwea, grades, school, schoolKey, hasAreas, note })
-  //     nwea     { students: [...], school_name, window_label, files: [], warnings: [] }, as readNweaFiles returns
-  //     grades   rows with student_id, student_name, grade, class, english_mark, mathematics_mark, science_mark
-  //     school   optional { school_name, assessment_window, principal_name, contact_name_title, contact_details }
-  //     schoolKey optional short code for the school: the details typed in are remembered per school
-  //     hasAreas whether the MAP results carry instructional areas (so the wording can be drafted)
-  //     note     a line saying where the data came from
-  //   ParentLettersHost.waiting(message), ParentLettersHost.empty(message)
-  window.ParentLettersHost = {
-    load(payload) {
-      const nwea = payload && payload.nwea;
-      if (!nwea || !Array.isArray(nwea.students) || !Array.isArray(payload.grades)) return { ok: false, students: 0 };
-      state.host = {
-        nwea: { school_name: '', window_label: '', files: [], warnings: [], ...nwea },
-        hasAreas: Boolean(payload.hasAreas),
-      };
-      state.grades = { name: 'Internal grades', rows: payload.grades };
-      state.wording = null;
-      state.edits.clear();
-      state.editing = '';
-      state.unsavedEdits = false;
-      state.hostMessage = '';
-      const school = payload.school || {};
-      const key = clean(payload.schoolKey).replace(/[^A-Za-z0-9_-]/g, '');
-      const nextKey = key ? `${STORE_KEY}:${key}` : STORE_KEY;
-      if (nextKey !== storeKey) {
-        storeKey = nextKey;
-        const date = $('f_letter_date').value;
-        loadRemembered();
-        $('f_letter_date').value = date || $('f_letter_date').value;
-      }
-      // What the host sends wins over what was remembered: it knows which school and window these are.
-      for (const field of ['school_name', 'assessment_window', 'principal_name', 'contact_name_title', 'contact_details']) {
-        const value = clean(school[field]) || (field === 'school_name' ? nwea.school_name : field === 'assessment_window' ? nwea.window_label : '');
-        if (value) { $(`f_${field}`).value = value; state.auto[field] = value; }
-      }
-      remember();
-      $('lede').textContent = clean(payload.note) || $('lede').textContent;
-      recompute();
-      return { ok: Boolean(state.result), students: state.result ? state.result.students.length : 0 };
-    },
-    waiting(message) { state.host = null; state.grades = null; state.hostMessage = clean(message) || 'Opening the results.'; recompute(); },
-    empty(message) { state.host = null; state.grades = null; state.hostMessage = clean(message) || 'There are no results to make letters from.'; recompute(); },
-  };
-  function clean(v) { return typeof v === 'string' ? v.slice(0, 300) : ''; }
-}
-
 function start() {
-  if (HOST) setupHost();
+  // The action bar's quiet button on the last step.
+  $('backBtn').after(el('button', { className: 'btn', text: 'Start again', attrs: { type: 'button', id: 'resetBtn', hidden: '' }, on: { click: startAgain } }));
+  // The coffee link sits at the foot of the pack, not over the page.
+  $('supportDock').prepend(el('span', { text: 'Free to use, with no accounts. If it saved your school some hours:' }));
+  document.querySelector('.pack').append($('supportDock'));
+
   loadRemembered();
+  setupBrand();
   setupSupport();
   // A file dropped outside a drop area must not make the browser leave the page.
   for (const type of ['dragover', 'drop']) window.addEventListener(type, (event) => event.preventDefault());
@@ -777,6 +1089,7 @@ function start() {
   wireDrop('mapDrop', 'mapInput', addMapFiles);
   wireDrop('gradesDrop', 'gradesInput', (files) => setGradesFile(files[0]));
   wireDrop('wordingDrop', 'wordingInput', (files) => setWordingFile(files[0]));
+  wireDrop('logoDrop', 'logoInput', (files) => setLogoFile(files[0]));
 
   $('sampleBtn').addEventListener('click', loadSample);
   $('clearMapBtn').addEventListener('click', () => { state.mapFiles = []; recompute(); });
@@ -790,25 +1103,51 @@ function start() {
   $('wordingBtn').addEventListener('click', () => {
     if (state.result) { saveFile(writeWorkbook(libs.XLSX, [wordingSheet(state.result)]), 'Teacher_Wording.xlsx', XLSX_TYPE); state.unsavedEdits = false; }
   });
-  $('downloadBtn').addEventListener('click', download);
-  $('planToggle').addEventListener('change', () => {
-    try { localStorage.setItem(PLAN_KEY, $('planToggle').checked ? 'on' : 'off'); } catch { /* storage is off */ }
-    recompute();
+  $('logBtn').addEventListener('click', () => {
+    if (state.result) saveFile(writeWorkbook(libs.XLSX, [letterLog(state.result, RULES)]), 'Letter_Log.xlsx', XLSX_TYPE);
   });
+  $('downloadBtn').addEventListener('click', downloadAll);
+
+  for (const input of document.querySelectorAll('input[name="bookletAudience"]')) {
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      state.audience = input.value;
+      store.set(OPTIONS_KEY, { audience: state.audience, duplex: state.duplex });
+      recompute();
+    });
+  }
+  $('duplexToggle').addEventListener('change', () => { state.duplex = $('duplexToggle').checked; store.set(OPTIONS_KEY, { audience: state.audience, duplex: state.duplex }); });
 
   $('schoolForm').addEventListener('submit', (event) => event.preventDefault());
-  $('schoolForm').addEventListener('input', () => { remember(); recomputeSoon(); });
-  $('filterLetter').addEventListener('change', () => { state.showAll = false; renderStudents(); });
-  $('filterGrade').addEventListener('change', () => { state.showAll = false; renderClassFilter(); renderStudents(); });
-  $('filterClass').addEventListener('change', () => { state.showAll = false; renderStudents(); });
-  $('filterWording').addEventListener('change', () => { state.showAll = false; renderStudents(); });
+  $('schoolForm').addEventListener('input', () => { remember(); renderSchool(); renderPack(); renderSteps(); recomputeSoon(); });
+  const refilter = () => { state.showAll = false; renderCounts(); renderStudents(); };
+  $('filterLetter').addEventListener('change', refilter);
+  $('filterGrade').addEventListener('change', () => { state.showAll = false; renderFilters(); renderStudents(); });
+  $('filterClass').addEventListener('change', refilter);
+  $('filterWording').addEventListener('change', refilter);
+  $('searchInput').addEventListener('input', () => { state.showAll = false; renderStudents(); });
+  $('showAllBtn').addEventListener('click', () => { state.showAll = true; renderStudents(); });
+
+  for (const tab of document.querySelectorAll('.step-tab')) tab.addEventListener('click', () => go(tab.dataset.step));
+  $('backBtn').addEventListener('click', () => go(STEPS[STEPS.indexOf(state.step) - 1]));
+  $('nextBtn').addEventListener('click', () => go(STEPS[STEPS.indexOf(state.step) + 1]));
+
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('drawerBackdrop').addEventListener('click', closeDrawer);
+  $('drawerPrev').addEventListener('click', () => stepStudent(-1));
+  $('drawerNext').addEventListener('click', () => stepStudent(1));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (!$('supportBackdrop').hidden) closeSupportPrompt(false);
+    else if (state.open) closeDrawer();
+  });
+
   // Edits live only on this page, so warn before it closes with edits that have not been downloaded.
   window.addEventListener('beforeunload', (event) => {
     if (!state.unsavedEdits) return;
     event.preventDefault();
     event.returnValue = '';
   });
-  $('showAllBtn').addEventListener('click', () => { state.showAll = true; renderStudents(); });
 
   render();
 }
