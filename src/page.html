@@ -246,7 +246,7 @@
           <div class="tray" id="step4">
             <div class="tray-head">
               <h2>Home learning booklets</h2>
-              <p>A booklet takes a family from where their child is now to the next growth goal: the results in plain words, four weeks of short activities, practice questions and the answers.</p>
+              <p>A booklet takes a family from where their child is now to the next growth goal: the results in plain words, weeks of short activities, practice questions and the answers.</p>
             </div>
             <fieldset class="segmented" id="bookletAudience">
               <legend>Make a booklet for</legend>
@@ -254,6 +254,13 @@
               <label><input type="radio" name="bookletAudience" value="all"><span>Every student with a letter</span></label>
               <label><input type="radio" name="bookletAudience" value="none"><span>Nobody</span></label>
             </fieldset>
+            <fieldset class="segmented" id="bookletWeeks">
+              <legend>It runs for</legend>
+              <label><input type="radio" name="bookletWeeks" value="4" checked><span>4 weeks</span></label>
+              <label><input type="radio" name="bookletWeeks" value="8"><span>8 weeks</span></label>
+              <label><input type="radio" name="bookletWeeks" value="12"><span>12 weeks</span></label>
+            </fieldset>
+            <p class="option-note" id="weeksNote"></p>
             <label class="check-row"><input id="duplexToggle" type="checkbox" checked> We print on both sides of the paper. Each booklet in a class file then starts on a new sheet.</label>
             <p class="notice warn" id="planNote" hidden></p>
           </div>

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { readNweaFiles } from '../src/nwea.js';
 import { prepare } from '../src/prepare.js';
-import { BOOKLET, attachBooklets, bookletFileName, bookletModel, buildBooklets, firstName, pdfText, shareQuestions, tidyName, wantsBooklet } from '../src/booklet.js';
+import { BOOKLET, BOOKLET_LENGTHS, attachBooklets, bookletFileName, bookletModel, buildBooklets, firstName, pdfText, shareQuestions, tidyName, wantsBooklet } from '../src/booklet.js';
 import { bookletTheme, brandColours, brandTemplate, brandTemplates, cleanHex, contrastWithWhite, isCustomBrand, normaliseBrand, readable } from '../src/brand.js';
 import { buildClassBooklets, classGroups, renderLetter } from '../src/letters.js';
 
@@ -75,8 +75,11 @@ test('a booklet works on the subjects its letter is about, weakest first, and sa
   assert.ok(maths.rit > 0 && maths.goal.rit > maths.rit && maths.goal.by === 'Spring 2027');
   assert.match(maths.goal_line, /^From RIT \d+ now to RIT \d+ by Spring 2027: \d+ points? of growth\.$/);
   assert.ok(maths.start_with.length > 3);
-  assert.equal(maths.activities.length, 6);
-  assert.ok(maths.questions.length >= 10 && maths.answers.length === maths.questions.length);
+  assert.equal(maths.blocks.length, 1);
+  assert.deepEqual(maths.then, []);
+  assert.deepEqual([maths.blocks[0].n, maths.blocks[0].from, maths.blocks[0].to], [1, 1, 4]);
+  assert.equal(maths.blocks[0].activities.length, 6);
+  assert.ok(maths.blocks[0].questions.length >= 10 && maths.blocks[0].answers.length === maths.blocks[0].questions.length);
   assert.match(b.scope, /^It works on mathematics and English reading/);
   // No more than three subjects, however many the letter is about.
   assert.equal(by.A03.booklet.subjects.length, BOOKLET.max_subjects);
@@ -90,7 +93,7 @@ test('the four weeks: one activity a subject each week, and every practice quest
     for (const subject of b.subjects) {
       const ranges = b.weeks.flatMap((w) => w.checks.filter((c) => c.key === subject.key));
       const used = ranges.flatMap((c) => Array.from({ length: c.to - c.from + 1 }, (_, i) => c.from + i));
-      assert.deepEqual(used, subject.questions.map((q) => q.n), `${s.student_id} ${subject.key}`);
+      assert.deepEqual(used, subject.blocks[0].questions.map((q) => q.n), `${s.student_id} ${subject.key}`);
     }
     const perWeek = b.subjects.length === 1 ? 2 : b.subjects.length;
     for (const week of b.weeks.slice(0, 3)) assert.equal(week.sessions.length, perWeek, `${s.student_id} week ${week.n}`);
@@ -103,6 +106,53 @@ test('the four weeks: one activity a subject each week, and every practice quest
   assert.equal(by.A06.booklet.weeks[3].sessions[0].kind, 'choice');
   assert.deepEqual(shareQuestions(12, 4), [{ from: 1, to: 3 }, { from: 4, to: 6 }, { from: 7, to: 9 }, { from: 10, to: 12 }]);
   assert.deepEqual(shareQuestions(2, 4), [{ from: 1, to: 1 }, { from: 2, to: 2 }, null, null]);
+});
+
+test('eight or twelve weeks: four-week blocks, each on the next goal area, weakest first', async () => {
+  assert.deepEqual(BOOKLET_LENGTHS, [4, 8, 12]);
+  const mapOf = (id) => nwea.students.find((x) => x.student_id === id);
+  const twelve = bookletModel(by.A02, mapOf('A02'), rules, plan, 12);
+  assert.equal(twelve.weeks.length, 12);
+  assert.deepEqual(twelve.weeks.map((w) => w.block), [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+  assert.match(twelve.intro, /for twelve weeks\.$/);
+  assert.match(twelve.scope, /Every four weeks it moves on to a new area of each subject/);
+  for (const subject of twelve.subjects) {
+    assert.deepEqual(subject.blocks.map((b) => [b.n, b.from, b.to]), [[1, 1, 4], [2, 5, 8], [3, 9, 12]]);
+    assert.equal(new Set(subject.blocks.map((b) => b.area_code)).size, 3, `${subject.key}: three different areas`);
+    assert.equal(subject.start_with, subject.blocks[0].start_with);
+    assert.deepEqual(subject.then, [subject.blocks[1].start_with, subject.blocks[2].start_with]);
+    assert.match(subject.blocks[1].focus_note, /^Weeks 5 to 8 move on to /);
+    for (const block of subject.blocks) {
+      // Every question of a block is used once, in that block's own four weeks.
+      const checks = twelve.weeks.flatMap((w) => w.checks.filter((c) => c.key === subject.key && c.block === block.n).map((c) => ({ week: w.block, ...c })));
+      assert.ok(checks.every((c) => c.week === block.n));
+      assert.deepEqual(checks.flatMap((c) => Array.from({ length: c.to - c.from + 1 }, (_, i) => c.from + i)), block.questions.map((q) => q.n));
+      assert.equal(block.answers.length, block.questions.length);
+    }
+  }
+  const titles = twelve.weeks.flatMap((w) => w.sessions.filter((x) => x.kind === 'activity').map((x) => `${x.key}:${x.title}`));
+  assert.equal(new Set(titles).size, titles.length, 'twelve weeks, and no activity twice');
+  assert.ok(!JSON.stringify(twelve).includes(EM_DASH));
+
+  // Eight weeks is the first two of those blocks; four weeks is the booklet as before.
+  const eight = bookletModel(by.A02, mapOf('A02'), rules, plan, 8);
+  assert.equal(eight.weeks.length, 8);
+  assert.deepEqual(eight.subjects[0].blocks.map((b) => b.area_code), twelve.subjects[0].blocks.slice(0, 2).map((b) => b.area_code));
+  assert.deepEqual(bookletModel(by.A02, mapOf('A02'), rules, plan, 4), by.A02.booklet);
+
+  // One subject: two activities a week for three weeks of each block, then favourites.
+  const one = bookletModel(by.A06, mapOf('A06'), rules, plan, 12);
+  assert.deepEqual(one.weeks.map((w) => w.sessions.length), [2, 2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 1]);
+  assert.deepEqual([3, 7, 11].map((i) => one.weeks[i].sessions[0].kind), ['choice', 'choice', 'choice']);
+
+  // The whole set at once, and the PDFs grow with the weeks.
+  const copy = prepare(school, nwea, grades, [], rules);
+  assert.equal(attachBooklets(copy, nwea, rules, plan, 'support', 12).booklets, 5);
+  assert.ok(copy.students.filter((s) => s.booklet).every((s) => s.booklet.weeks.length === 12));
+  const four = await buildBooklets(libs.JsPDF, [by.A02.booklet]);
+  const long = await buildBooklets(libs.JsPDF, [twelve]);
+  assert.ok(long.pages > four.pages && long.pages <= 60, `${long.pages} pages`);
+  assert.equal(pagesOf(long.file), long.pages);
 });
 
 test('names and text are made safe for the PDF', () => {

@@ -278,6 +278,7 @@ textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
 .segmented span { display: block; padding: 7px 13px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.9rem; font-weight: 600; background: var(--paper); }
 .segmented input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
 .segmented input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; }
+.option-note { margin: -4px 0 2px; font-size: 0.88rem; color: var(--ink-3); }
 .check-row { display: flex; align-items: flex-start; gap: 9px; font-size: 0.94rem; color: var(--ink-2); cursor: pointer; }
 .check-row input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--navy); }
 .hero-download { border-color: var(--navy); box-shadow: inset 4px 0 0 var(--navy); }

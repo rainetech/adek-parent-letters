@@ -7,10 +7,15 @@
 //   buildBooklets()  draws any number of booklets into one PDF with jsPDF, which is passed in
 // The activities and questions come from data/home_activities.json through homeplan.js.
 
-import { gradeBand, planSubject } from './homeplan.js';
+import { BLOCK_WEEKS, gradeBand, planBlocks } from './homeplan.js';
 
 export const BOOKLET = { weeks: 4, max_subjects: 3, minutes: 15, sessions: 3 };
+
+/** How long a booklet can run. Past four weeks it works in four-week blocks, each on the next goal area of a subject. */
+export const BOOKLET_LENGTHS = [4, 8, 12];
+
 const WEEK_THEMES = ['Getting started', 'Building the habit', 'Stretching further', 'Showing what you know'];
+const LATER_THEMES = ['A new area', 'Building on it', 'Stretching further', 'Showing what you know'];
 
 /** The colours and logo a booklet is drawn in. A school's own brand replaces primary, accent and logo. */
 export const DEFAULT_THEME = {
@@ -47,7 +52,7 @@ export function firstName(name) {
 }
 
 const possessive = (name) => `${name}'s`;
-const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six'][n] || String(n);
+const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] || String(n);
 const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Who gets a booklet: 'support' (Templates 3 and 4), 'all' (every child with a letter) or 'none'. */
@@ -75,8 +80,9 @@ export function shareQuestions(count, weeks) {
  *   mapStudent  the same child in readNweaFiles().students, or undefined
  *   rules       data/letter_rules.json
  *   plan        data/home_activities.json with `more` added
+ *   length      4, 8 or 12 weeks
  */
-export function bookletModel(student, mapStudent, rules, plan) {
+export function bookletModel(student, mapStudent, rules, plan, length = 4) {
   if (!student || student.status !== 'letter' || !student.data || !gradeBand(student.grade)) return null;
   const data = student.data;
   const map = (mapStudent && mapStudent.subjects) || {};
@@ -89,9 +95,10 @@ export function bookletModel(student, mapStudent, rules, plan) {
   const chosen = (support ? tested.filter((sub) => student.outcomes[sub.key] === student.template) : tested)
     .slice().sort((a, b) => pct(a.key) - pct(b.key))
     .slice(0, support ? BOOKLET.max_subjects : 2);
-  const parts = chosen.map((sub) => planSubject(plan, sub, map[sub.key], student.grade)).filter(Boolean);
+  const blockCount = Math.max(1, Math.round(length / BLOCK_WEEKS));
+  const parts = chosen.map((sub) => planBlocks(plan, sub, map[sub.key], student.grade, blockCount)).filter((blocks) => blocks.length === blockCount);
   if (!parts.length) return null;
-  const focusKeys = new Set(parts.map((p) => p.key));
+  const focusKeys = new Set(parts.map((blocks) => blocks[0].key));
 
   const name = tidyName(student.student_name);
   const first = firstName(student.student_name);
@@ -117,74 +124,86 @@ export function bookletModel(student, mapStudent, rules, plan) {
   });
   const resultOf = (key) => results.find((r) => r.key === key);
 
-  const subjects = parts.map((p) => {
-    const r = resultOf(p.key);
+  const startOf = (label) => (label ? capital(lowerFirst(label)) : 'All-round practice');
+  const subjects = parts.map((planned) => {
+    const r = resultOf(planned[0].key);
     let goal_line = '';
     if (r.rit !== null && r.goal) {
       goal_line = r.goal.growth > 0
         ? `From RIT ${r.rit} now to RIT ${r.goal.rit}${r.goal.by ? ` by ${r.goal.by}` : ''}: ${r.goal.growth} ${r.goal.growth === 1 ? 'point' : 'points'} of growth.`
         : `To stay at RIT ${r.rit} or above${r.goal.by ? ` in ${r.goal.by}` : ''}.`;
     }
-    return {
-      key: p.key,
-      label: p.subject_label,
-      short: r.short,
-      prose: r.prose,
+    // Four weeks of the subject on one goal area: its activities, a worked example and its practice questions.
+    const blocks = planned.map((p, i) => ({
+      n: i + 1,
+      from: i * BLOCK_WEEKS + 1,
+      to: (i + 1) * BLOCK_WEEKS,
       focus_label: p.focus_label,
-      start_with: p.focus_label ? capital(lowerFirst(p.focus_label)) : 'All-round practice',
+      start_with: startOf(p.focus_label),
       focus_note: p.focus_note,
-      strongest: r.strongest,
-      rit: r.rit,
-      goal: r.goal,
-      goal_line,
       activities: p.activities.map((a) => ({ title: a.title, text: a.text, further: a.further || '' })),
-      example: { question: p.example_question, steps: p.example_steps.map((s) => s.step), answer: p.example_answer },
+      example: { question: p.example_question, steps: p.example_steps.map((x) => x.step), answer: p.example_answer },
       passages: p.passages.map((pa) => ({ title: pa.title, paragraphs: pa.paragraphs.map((x) => x.text) })),
       questions: p.questions.map((q) => ({ n: Number(q.number), q: q.q, options: q.options.map((o) => ({ letter: o.letter, text: o.text })) })),
       answers: p.answers.map((a) => ({ n: Number(a.number), text: a.answer })),
       area_code: p.area_code,
       reviewed: p.reviewed,
+    }));
+    return {
+      key: planned[0].key,
+      label: planned[0].subject_label,
+      short: r.short,
+      prose: r.prose,
+      start_with: blocks[0].start_with,
+      then: blocks.slice(1).map((b) => b.start_with),
+      strongest: r.strongest,
+      rit: r.rit,
+      goal: r.goal,
+      goal_line,
+      blocks,
+      reviewed: blocks.every((b) => b.reviewed),
     };
   });
 
-  // Four weeks. Each week has one activity for each subject (two when the booklet is about one subject), then a
-  // quick check: a few of the practice questions. The last week of a one-subject booklet repeats favourites.
+  // The weeks, four to a block. Each week has one activity for each subject (two when the booklet is about one
+  // subject), then a quick check: a few of the block's practice questions. The last week of a block in a
+  // one-subject booklet repeats favourites.
   const single = subjects.length === 1;
-  const checks = subjects.map((s) => shareQuestions(s.questions.length, BOOKLET.weeks));
+  const range = (c) => (c.from === c.to ? `question ${c.from}` : `questions ${c.from} to ${c.to}`);
   const weeks = [];
-  for (let w = 0; w < BOOKLET.weeks; w += 1) {
+  for (let w = 0; w < blockCount * BLOCK_WEEKS; w += 1) {
+    const b = Math.floor(w / BLOCK_WEEKS);
+    const at = w % BLOCK_WEEKS;
     const sessions = [];
     subjects.forEach((s) => {
-      const picks = single ? (w < 3 ? [s.activities[w], s.activities[3 + w]] : []) : [s.activities[w]];
+      const activities = s.blocks[b].activities;
+      const picks = single ? (at < 3 ? [activities[at], activities[3 + at]] : []) : [activities[at]];
       picks.filter(Boolean).forEach((a) => sessions.push({ kind: 'activity', subject: s.short, key: s.key, title: a.title, text: a.text, further: a.further }));
     });
     if (!sessions.length) {
       sessions.push({
         kind: 'choice', subject: subjects[0].short, key: subjects[0].key, title: 'Your favourites, one step harder',
-        text: `Choose the two activities ${first} enjoyed most and do them again. This time make them a little harder: bigger numbers, a longer text, or less help from you.`,
+        text: `Choose the two activities ${first} enjoyed most${b ? ' in the last three weeks' : ''} and do them again. This time make them a little harder: bigger numbers, a longer text, or less help from you.`,
         further: '',
       });
     }
-    weeks.push({
-      n: w + 1,
-      theme: WEEK_THEMES[w] || `Week ${w + 1}`,
-      sessions,
-      checks: subjects.map((s, i) => (checks[i][w] ? { subject: s.short, key: s.key, from: checks[i][w].from, to: checks[i][w].to } : null)).filter(Boolean),
-      check_text: '',
-    });
-    const week = weeks[weeks.length - 1];
-    const range = (c) => (c.from === c.to ? `question ${c.from}` : `questions ${c.from} to ${c.to}`);
-    if (week.checks.length === 1) week.check_text = `Quick check: ${range(week.checks[0])}.`;
-    else if (week.checks.length) week.check_text = `Quick check: ${week.checks.map((c) => `${c.subject} ${range(c)}`).join(', ')}.`;
+    const checks = subjects.map((s) => {
+      const share = shareQuestions(s.blocks[b].questions.length, BLOCK_WEEKS)[at];
+      return share ? { subject: s.short, key: s.key, block: b + 1, from: share.from, to: share.to } : null;
+    }).filter(Boolean);
+    let check_text = '';
+    if (checks.length === 1) check_text = `Quick check: ${range(checks[0])}.`;
+    else if (checks.length) check_text = `Quick check: ${checks.map((c) => `${c.subject} ${range(c)}`).join(', ')}.`;
+    weeks.push({ n: w + 1, block: b + 1, theme: (b ? LATER_THEMES : WEEK_THEMES)[at], sessions, checks, check_text });
   }
 
   const others = results.filter((r) => !r.in_booklet && student.outcomes[r.key] !== 'T2').map((r) => r.prose);
   const intro = support
-    ? `${possessive(capital(first))} letter explains the results in full. This booklet turns them into a plan you can follow at home: about ${BOOKLET.minutes} minutes, ${numberWord(BOOKLET.sessions)} times a week, for ${numberWord(BOOKLET.weeks)} weeks.`
-    : `${capital(first)} is on track. This booklet gives you short activities to keep that progress going at home: about ${BOOKLET.minutes} minutes, ${numberWord(BOOKLET.sessions)} times a week, for ${numberWord(BOOKLET.weeks)} weeks.`;
+    ? `${possessive(capital(first))} letter explains the results in full. This booklet turns them into a plan you can follow at home: about ${BOOKLET.minutes} minutes, ${numberWord(BOOKLET.sessions)} times a week, for ${numberWord(weeks.length)} weeks.`
+    : `${capital(first)} is on track. This booklet gives you short activities to keep that progress going at home: about ${BOOKLET.minutes} minutes, ${numberWord(BOOKLET.sessions)} times a week, for ${numberWord(weeks.length)} weeks.`;
   const scope = `It works on ${joinList(subjects.map((s) => s.prose))}${support && others.length
     ? `, where a little regular practice will help most. ${possessive(capital(first))} teachers will talk through ${joinList(others)} with you.`
-    : '.'}`;
+    : '.'}${blockCount > 1 ? ` Every ${numberWord(BLOCK_WEEKS)} weeks it moves on to a new area of each subject, starting with the one that needs the most practice.` : ''}`;
 
   return {
     student_id: clean(student.student_id),
@@ -222,16 +241,16 @@ function joinList(items) {
  * Gives every student in a prepare() result their booklet, in place: student.booklet (the model, or null) and
  * student.home_plan (for the letter log). Returns { booklets, unreviewed_sets } for the page to report.
  */
-export function attachBooklets(result, nwea, rules, plan, audience = 'support') {
+export function attachBooklets(result, nwea, rules, plan, audience = 'support', length = 4) {
   const byId = new Map(((nwea && nwea.students) || []).map((s) => [s.id_key, s]));
   const unreviewed = new Set();
   let booklets = 0;
   for (const s of result.students) {
-    s.booklet = wantsBooklet(s, audience) ? bookletModel(s, byId.get(idKey(s.student_id)), rules, plan) : null;
+    s.booklet = wantsBooklet(s, audience) ? bookletModel(s, byId.get(idKey(s.student_id)), rules, plan, length) : null;
     s.home_plan = Boolean(s.booklet);
     if (!s.booklet) continue;
     booklets += 1;
-    s.booklet.subjects.forEach((sub) => { if (!sub.reviewed) unreviewed.add(`${sub.label}, ${gradeBand(s.grade)}, ${sub.area_code}`); });
+    s.booklet.subjects.forEach((sub) => sub.blocks.forEach((block) => { if (!block.reviewed) unreviewed.add(`${sub.label}, ${gradeBand(s.grade)}, ${block.area_code}`); }));
   }
   return { booklets, unreviewed_sets: unreviewed.size };
 }
@@ -435,7 +454,8 @@ function cover(pen, model) {
   // The school at the top: its logo, or its name when there is no logo.
   if (!drawLogo(pen, PAGE.left, 16, 70, 20)) pen.label(model.school_name, PAGE.left, 20, 13, 'bold', theme.primary);
   pen.label('Home learning booklet', PAGE.left, 60, 30, 'bold', theme.primary);
-  pen.label(`${capital(numberWord(BOOKLET.weeks))} weeks of short activities for`, PAGE.left, 78, 13, 'normal', SOFT);
+  const total = model.weeks.length;
+  pen.label(`${capital(numberWord(total))} weeks of short activities for`, PAGE.left, 78, 13, 'normal', SOFT);
   const nameHeight = pen.drawLines(pen.wrap(model.student_name, 25, pen.width, 'bold'), PAGE.left, 87, 25, INK);
   const where = [model.grade ? `Grade ${model.grade}` : '', model.class_name ? `class ${model.class_name}` : ''].filter(Boolean).join(', ');
   if (where) pen.label(where, PAGE.left, 89 + nameHeight, 13, 'normal', SOFT);
@@ -452,13 +472,19 @@ function cover(pen, model) {
   doc.setLineDashPattern([], 0);
   doc.setLineCap('butt');
   const at = (t) => [0, 1].map((i) => ((1 - t) ** 3) * start[i] + 3 * ((1 - t) ** 2) * t * c1[i] + 3 * (1 - t) * t * t * c2[i] + (t ** 3) * end[i]);
-  for (let w = 1; w <= BOOKLET.weeks; w += 1) {
-    const [px, py] = at(w / (BOOKLET.weeks + 1));
+  // A longer booklet has a smaller stop for each week, with no room for a label under it. The small stops are
+  // spread a little further from "Now", which they would otherwise touch.
+  const small = total > BOOKLET.weeks;
+  for (let w = 1; w <= total; w += 1) {
+    const [px, py] = at(small ? 0.1 + ((w - 1) * 0.81) / (total - 1) : w / (total + 1));
     pen.fill('FFFFFF');
-    pen.stroke(theme.primary, 0.6);
-    doc.circle(px, py, 4.8, 'FD');
-    pen.label(String(w), px - 4.8, py - 2.1, 10, 'bold', theme.primary, 'center', 9.6);
-    pen.label(`Week ${w}`, px - 12, py + 6.4, 8, 'normal', SOFT, 'center', 24);
+    pen.stroke(theme.primary, small ? 0.45 : 0.6);
+    doc.circle(px, py, small ? 3.4 : 4.8, 'FD');
+    if (small) pen.label(String(w), px - 3.4, py - 1.6, 7.5, 'bold', theme.primary, 'center', 6.8);
+    else {
+      pen.label(String(w), px - 4.8, py - 2.1, 10, 'bold', theme.primary, 'center', 9.6);
+      pen.label(`Week ${w}`, px - 12, py + 6.4, 8, 'normal', SOFT, 'center', 24);
+    }
   }
   pen.fill(tint(theme.primary, 0.86));
   doc.circle(start[0], start[1], 8.5, 'F');
@@ -541,7 +567,11 @@ function resultsPage(pen, model) {
   const gap = 4;
   const cardW = (pen.width - gap * (perRow - 1)) / perRow;
   const keyW = 27;
-  const rowsOf = (s) => [['Start with', s.start_with], s.strongest ? ['Already strong', s.strongest] : null].filter(Boolean);
+  const rowsOf = (s) => [
+    ['Start with', s.start_with],
+    ...s.blocks.slice(1).map((block) => [`Weeks ${block.from} to ${block.to}`, block.start_with]),
+    s.strongest ? ['Already strong', s.strongest] : null,
+  ].filter(Boolean);
   const hasPath = (s) => s.rit !== null && s.goal && s.goal.growth > 0;
   const heightOfCard = (s) => 9.5 + rowsOf(s).reduce((sum, [, t]) => sum + pen.heightOf(t, 10, cardW - 9 - keyW) + 1.2, 0) + (hasPath(s) ? 12.5 : 0) + 2.5;
   for (let i = 0; i < model.subjects.length; i += perRow) {
@@ -598,7 +628,7 @@ function resultsPage(pen, model) {
 
 function glancePage(pen, model) {
   const { theme, doc } = pen;
-  heading(pen, `The ${numberWord(BOOKLET.weeks)} weeks at a glance`,
+  heading(pen, `The ${numberWord(model.weeks.length)} weeks at a glance`,
     `${capital(numberWord(BOOKLET.sessions))} short sessions a week, about ${BOOKLET.minutes} minutes each. Choose days that suit your family and tick each one off here.`);
   const several = model.subjects.length > 1;
   const labelW = 22;
@@ -606,6 +636,7 @@ function glancePage(pen, model) {
   const textX = pen.x + labelW + 11 + tagW;
   const textW = pen.width - labelW - 14 - tagW;
   for (const week of model.weeks) {
+    blockOpening(pen, model, week, 34);
     const rows = [...week.sessions.map((s) => ({ tag: several ? s.subject : '', text: s.title })),
       ...(week.check_text ? [{ tag: '', text: week.check_text, wide: true }] : [])];
     const widthOf = (r) => (r.wide ? textW + tagW : textW);
@@ -646,6 +677,27 @@ function bullet(pen, text, size = 10.5) {
   pen.y += h + 1.5;
 }
 
+/** Where a block's practice questions are looked up: by subject and block. */
+const blockKey = (subject, block) => `${subject}#${block}`;
+
+/**
+ * In a booklet of more than four weeks, the first week of each block is introduced: which weeks these are and
+ * the area each subject works on in them. `keep` is the room to keep below it, so it is never left alone at the
+ * foot of a page.
+ */
+function blockOpening(pen, model, week, keep) {
+  if (model.weeks.length <= BLOCK_WEEKS || (week.n - 1) % BLOCK_WEEKS) return;
+  const several = model.subjects.length > 1;
+  const areas = model.subjects.map((subject) => {
+    const area = lowerFirst(subject.blocks[week.block - 1].start_with);
+    return several ? `${subject.short}: ${area}` : capital(area);
+  }).join('. ');
+  pen.need(9 + pen.heightOf(areas, 10, pen.width) + 3 + keep);
+  pen.y += week.block > 1 ? 3 : 0;
+  subheading(pen, `Weeks ${week.n} to ${week.n + BLOCK_WEEKS - 1}`, 0);
+  pen.para(`${areas}.`, { size: 10, color: SOFT, after: 3 });
+}
+
 function weekBlock(pen, model, week, refs) {
   const { theme } = pen;
   const several = model.subjects.length > 1;
@@ -653,6 +705,7 @@ function weekBlock(pen, model, week, refs) {
   const sessionHeight = (s) => 6.4 + pen.heightOf(s.text, 10.5, inner) + (s.further ? pen.heightOf(`Go further: ${s.further}`, 10, inner, 'italic') + 1.4 : 0) + 4;
   const checkH = week.check_text ? pen.heightOf(week.check_text, 10, inner - 8, 'bold') + pen.lineHeight(9) + 5.5 : 0;
   // A week's heading is never left alone at the foot of a page: its first activity comes with it.
+  blockOpening(pen, model, week, 13 + Math.min(sessionHeight(week.sessions[0]), 46));
   pen.need(13 + Math.min(sessionHeight(week.sessions[0]), 46));
 
   pen.box(pen.x, pen.y, pen.width, 9.5, theme.primary, 2);
@@ -679,7 +732,7 @@ function weekBlock(pen, model, week, refs) {
     pen.box(pen.x + 14, pen.y, inner, checkH, tint(theme.accent, 0.88), 2);
     const h = pen.drawLines(pen.wrap(week.check_text, 10, inner - 8, 'bold'), pen.x + 18, pen.y + 2.6, 10);
     // Where the questions and answers are is only known once those pages are drawn, so it is written in afterwards.
-    refs.push({ page: pen.page, x: pen.x + 18, y: pen.y + 2.6 + h + 0.4, keys: week.checks.map((c) => c.key) });
+    refs.push({ page: pen.page, x: pen.x + 18, y: pen.y + 2.6 + h + 0.4, keys: week.checks.map((c) => blockKey(c.key, c.block)) });
     pen.y += checkH + 6;
   }
 }
@@ -695,7 +748,7 @@ function reflection(pen, model) {
   const h = 12.5 + 2 * 21.5 + closeH + 4;
   pen.need(h + 4);
   pen.box(pen.x, pen.y, pen.width, h, null, 2, theme.primary);
-  pen.label(`After ${numberWord(BOOKLET.weeks)} weeks`, pen.x + 5, pen.y + 4, 12.5, 'bold', theme.primary);
+  pen.label(`After ${numberWord(model.weeks.length)} weeks`, pen.x + 5, pen.y + 4, 12.5, 'bold', theme.primary);
   let y = pen.y + 12.5;
   for (const prompt of [`Something ${model.first_name} can do now that was hard before`, 'Something we would like more help with']) {
     pen.label(prompt, pen.x + 5, y, 10, 'bold');
@@ -716,17 +769,18 @@ function reflection(pen, model) {
   }
 }
 
-function practiceSection(pen, model, subject, pages) {
+function practiceSection(pen, model, subject, block, pages) {
   const { theme } = pen;
-  // A new subject starts a new page unless a good part of this one is still free.
+  const blocks = subject.blocks.length > 1;
+  // A new set of questions starts a new page unless a good part of this one is still free.
   if (pen.room < pen.full * 0.45) pen.newPage();
   else pen.y += 6;
-  pages[subject.key] = pen.page;
-  heading(pen, `Practice questions: ${subject.prose}`,
-    `${subject.questions.length} questions at Grade ${model.grade} level. Each week's quick check uses a few of them. Let ${model.first_name} read each one twice before answering.`);
+  pages[blockKey(subject.key, block.n)] = pen.page;
+  heading(pen, `Practice questions: ${subject.prose}${blocks ? `, weeks ${block.from} to ${block.to}` : ''}`,
+    `${blocks && block.focus_label ? `${block.start_with}. ` : ''}${block.questions.length} questions at Grade ${model.grade} level. Each week's quick check uses a few of them. Let ${model.first_name} read each one twice before answering.`);
 
   // A worked example to do together first.
-  const ex = subject.example;
+  const ex = block.example;
   if (ex && ex.question) {
     const inner = pen.width - 10;
     const steps = ex.steps.map((s, i) => `${i + 1}. ${s}`);
@@ -742,13 +796,13 @@ function practiceSection(pen, model, subject, pages) {
     pen.y = top + h + 6;
   }
 
-  for (const passage of subject.passages) {
+  for (const passage of block.passages) {
     subheading(pen, passage.title, 24);
     for (const paragraph of passage.paragraphs) pen.para(paragraph, { size: 10.5, after: 2.4 });
     pen.y += 2;
   }
 
-  for (const q of subject.questions) {
+  for (const q of block.questions) {
     const inner = pen.width - 9;
     const optionH = q.options.reduce((sum, o) => sum + pen.heightOf(o.text, 10.5, inner - 9) + 0.8, 0);
     const h = pen.heightOf(q.q, 10.5, inner) + 1.5 + (q.options.length ? optionH + 2.7 : 12.5);
@@ -773,15 +827,22 @@ function practiceSection(pen, model, subject, pages) {
   }
 }
 
+/** A booklet's sets of practice questions in the order they are used: block by block, and within a block by subject. */
+function practiceSets(model) {
+  const count = model.subjects.length ? model.subjects[0].blocks.length : 0;
+  return Array.from({ length: count }, (_, b) => model.subjects.map((subject) => ({ subject, block: subject.blocks[b] })))
+    .flat()
+    .filter((entry) => entry.block.questions.length);
+}
+
 function answersPage(pen, model) {
   pen.newPage();
   const page = pen.page;
   heading(pen, 'Answers, for the adult', 'Check the answers together after each quick check. Where an answer is wrong, the note shows the step to look at again.');
-  const several = model.subjects.filter((s) => s.answers.length).length > 1;
-  for (const s of model.subjects) {
-    if (!s.answers.length) continue;
-    if (several) subheading(pen, s.label, 20);
-    for (const a of s.answers) {
+  const sets = practiceSets(model).filter((entry) => entry.block.answers.length);
+  for (const { subject, block } of sets) {
+    if (sets.length > 1) subheading(pen, subject.blocks.length > 1 ? `${subject.label}, weeks ${block.from} to ${block.to}` : subject.label, 20);
+    for (const a of block.answers) {
       const h = pen.heightOf(a.text, 10, pen.width - 9);
       pen.need(h + 1);
       pen.label(`${a.n}.`, pen.x, pen.y, 10, 'bold', pen.theme.primary);
@@ -824,13 +885,13 @@ function drawBooklet(pen, model, firstInDocument, duplex) {
   reflection(pen, model);
 
   const practicePages = {};
-  const withQuestions = model.subjects.filter((s) => s.questions.length);
-  if (withQuestions.length) pen.newPage();
-  withQuestions.forEach((subject, i) => {
+  const sets = practiceSets(model);
+  if (sets.length) pen.newPage();
+  sets.forEach((entry, i) => {
     if (i === 0) pen.y = PAGE.top - 6; // practiceSection adds the space a section needs above it
-    practiceSection(pen, model, subject, practicePages);
+    practiceSection(pen, model, entry.subject, entry.block, practicePages);
   });
-  const answers = model.subjects.some((s) => s.answers.length) ? answersPage(pen, model) : 0;
+  const answers = sets.some((entry) => entry.block.answers.length) ? answersPage(pen, model) : 0;
   if (duplex && (pen.page - start + 1) % 2) notesPage(pen);
   const end = pen.page;
   const count = end - start + 1;
@@ -841,7 +902,7 @@ function drawBooklet(pen, model, firstInDocument, duplex) {
     if (!found.length) continue;
     doc.setPage(ref.page);
     const where = found.length === 1 ? `The questions are on page ${found[0]}` : `The questions start on pages ${joinList(found.map(String))}`;
-    pen.label(`${where}${answers ? `, and the answers on page ${answers - start + 1}` : ''}.`, ref.x, ref.y, 9, 'normal', SOFT);
+    pen.label(`${where}${answers ? `, and the answers ${sets.length > model.subjects.length ? 'from' : 'on'} page ${answers - start + 1}` : ''}.`, ref.x, ref.y, 9, 'normal', SOFT);
   }
   for (let p = start + 1; p <= end; p += 1) {
     doc.setPage(p);
