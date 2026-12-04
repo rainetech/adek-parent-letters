@@ -1,0 +1,12 @@
+TermName,DistrictName,District_StateID,SchoolName,School_StateID,StudentLastName,StudentFirstName,StudentMI,StudentID,Student_StateID,StudentDateOfBirth,StudentEthnicGroup,NWEAStandard_EthnicGroup,StudentGender,Grade,NWEAStandard_Grade,NWEAStandard_Gender
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT A,SAMPLE,,A01,,1/1/2013,Not Specified or Other,Not Specified or Other,M,7,7,M
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT B,SAMPLE,,A02,,1/2/2013,Not Specified or Other,Not Specified or Other,F,7,7,F
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT C,SAMPLE,,A03,,1/3/2012,Not Specified or Other,Not Specified or Other,M,8,8,M
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT D,SAMPLE,,A04,,1/4/2014,Not Specified or Other,Not Specified or Other,F,6,6,F
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT F,SAMPLE,,A06,,1/5/2015,Not Specified or Other,Not Specified or Other,M,5,5,M
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT G,SAMPLE,,A07,,1/6/2016,Not Specified or Other,Not Specified or Other,F,4,4,F
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT H,SAMPLE,,A08,,1/7/2017,Not Specified or Other,Not Specified or Other,M,3,3,M
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT I,SAMPLE,,A09,,1/8/2013,Not Specified or Other,Not Specified or Other,F,7,7,F
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT J,SAMPLE,,A10,,1/9/2018,Not Specified or Other,Not Specified or Other,M,2,2,M
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT K,SAMPLE,,A11,,1/10/2012,Not Specified or Other,Not Specified or Other,F,8,8,F
+Fall 2026-2027,Sample District,,Sample Campus,,STUDENT L,SAMPLE,,A12,,1/11/2014,Not Specified or Other,Not Specified or Other,M,6,6,M

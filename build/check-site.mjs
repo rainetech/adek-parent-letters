@@ -4,7 +4,7 @@
 //   TARGET=https://example.github.io/adek-parent-letters/ npm run check     (the live site)
 //   BROWSER=webkit npm run check                                            (Safari's engine)
 //   PW_CHANNEL=chrome npm run check                                         (an installed Chrome instead of Playwright's)
-//   BIG=0 npm run check                                                     (leave out the 3,000 student run)
+//   BIG=0 npm run check                                                     (leave out the 3,000 student run and the district export)
 //   SLOWDOWN=6 npm run check                                                (the 3,000 student run on a slower computer)
 //
 // What it holds the page to:
@@ -20,10 +20,14 @@
 //   - booklets go to Templates 3 and 4 by default, to everyone or to nobody when chosen;
 //   - a school's logo and colours are carried by the letters and remembered, and student data is never stored;
 //   - the two ASG files alone still route everyone, with wording to write: 7;
+//   - the Comprehensive Data File, added as its zip, gives the same letters as the six report files; with two
+//     schools in the files nothing is made until one is chosen; results without the student list take their
+//     names from the marks file;
 //   - a marks file with a missing column is named and stops the download;
 //   - a student name that looks like HTML is shown as text;
 //   - the page fits a 1366 px wide laptop screen and a phone, and contains no em dash;
-//   - a school of 3,000 students builds while the page keeps responding.
+//   - a school of 3,000 students builds while the page keeps responding;
+//   - a district's data export (six schools, 36,000 results) reads with a progress line, and one school is made.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -373,6 +377,118 @@ page.once('dialog', async (d) => { leaveAsked = d.type() === 'beforeunload'; awa
 await page.close({ runBeforeUnload: true });
 await page.waitForEvent('close', { timeout: 5000 }).catch(() => {});
 check(leaveAsked, 'closing the page with edits that were not downloaded asks first');
+
+// ---------- 2b. The Comprehensive Data File ----------
+console.log('\nThe Comprehensive Data File');
+const exportDir = path.join(root, 'sample', 'comprehensive');
+const exportFile = (name) => path.join(exportDir, name);
+// The zip as the Data Export Scheduler delivers it, with one of the files a school does not need.
+const exportZip = new PizZip();
+for (const name of fs.readdirSync(exportDir)) exportZip.file(name, fs.readFileSync(exportFile(name)));
+exportZip.file('StudentTestAccommodations.csv', 'TermName,TestID,StudentID,AccommodationCategory,Accommodations\r\nFall 2026-2027,9001,A01,Presentation,Text to speech\r\n');
+const zipFile = path.join(tmp, 'Sample_District_Fall_2026.zip');
+fs.writeFileSync(zipFile, exportZip.generate({ type: 'nodebuffer', compression: 'DEFLATE' }));
+// A second school, as in an export for a whole district: the same results under another name and other IDs.
+const north = (name) => {
+  const file = path.join(tmp, `North_${name}`);
+  fs.writeFileSync(file, fs.readFileSync(exportFile(name), 'utf8').replace(/Sample Campus/g, 'Sample Campus North').replace(/,A(\d\d),/g, ',N$1,'));
+  return file;
+};
+const northFiles = ['AssessmentResults.csv', 'StudentsBySchool.csv', 'ClassAssignments.csv'].map(north);
+const northGrades = path.join(tmp, 'North_grades.csv');
+fs.writeFileSync(northGrades, XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(sheetRows(fs.readFileSync(sample('Internal_Grades.xlsx'))).map((r) => ({ ...r, student_id: String(r.student_id).replace(/^A/, 'N') })))));
+
+page = await openPage(context);
+check(/\.zip/.test(await page.$eval('#mapInput', (n) => n.accept)) && /Comprehensive Data File/.test(await text(page, '#step1')), 'the first step asks for the Comprehensive Data File or the reports, and takes a zip');
+await page.setInputFiles('#mapInput', zipFile);
+await page.waitForFunction(() => document.querySelectorAll('#mapFilesTable tbody tr').length === 4);
+const exportKinds = await page.$$eval('#mapFilesTable tbody tr', (rows) => Object.fromEntries(rows.map((r) => [r.cells[0].textContent.replace(/^.*: /, ''), r.cells[1].textContent])));
+check(same(exportKinds, { 'AssessmentResults.csv': 'Assessment results', 'StudentsBySchool.csv': 'Student list', 'ClassAssignments.csv': 'Class list', 'StudentTestAccommodations.csv': 'Not needed' }),
+  `the zip opens to its files, each read for what it is (got ${JSON.stringify(exportKinds)})`);
+check(await text(page, '#statWindow') === 'Fall 2026' && await text(page, '#statStudents') === '11' && await page.$eval('#mapStatus', (n) => n.classList.contains('is-good')),
+  'window found: Fall 2026, with 11 students, and the file that is not needed is no cause for alarm');
+check(await page.$eval('#schoolPick', (n) => n.hidden), 'one school in the files: no school to choose');
+const exportRoster = sheetRows(fs.readFileSync((await saveDownload(page, '#filledTemplateBtn', 'filled_export.xlsx')).file));
+check(same(Object.fromEntries(exportRoster.map((r) => [r.student_id, `${r.student_name}|${r.grade}|${r.class}`])), Object.fromEntries(filledRows.map((r) => [r.student_id, `${r.student_name}|${r.grade}|${r.class}`]))),
+  'the marks template is filled in with the same names, grades and classes as from the reports');
+await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
+await page.waitForFunction(() => !document.getElementById('nextBtn').disabled);
+await step(page, 'review');
+const cExport = await counts(page);
+check(same(cExport, want), `the export gives the same letters and drafted wording as the six report files (got ${JSON.stringify(cExport)})`);
+await page.click('#studentsTable tbody tr[data-id="A02"] .link-btn');
+await page.waitForSelector('#drawer:not([hidden])');
+check(/Sample Student B/.test(await text(page, '#drawerName')) && /18th/.test(await text(page, '#drawerBody')) && /RIT/.test(await text(page, '#drawerBody')), 'a student opens with their name from the student list and their results');
+await page.click('#drawerClose');
+await step(page, 'data');
+check(/sat a subject more than once/.test(await text(page, '#warningsList')) && /screening test row/.test(await text(page, '#warningsList')), 'the notes say a second sitting and a screening test were set aside');
+
+// A second school arrives: nothing is made until one is chosen.
+await page.setInputFiles('#mapInput', northFiles);
+await page.waitForFunction(() => !document.getElementById('schoolPick').hidden);
+check(/hold 2 schools/.test(await text(page, '#mapStatus')) && await page.$eval('#nextBtn', (n) => n.disabled) && /Choose the school/.test(await text(page, '#nextHint')),
+  'with two schools in the files the page asks which one, and waits');
+check(await page.$eval('#filledTemplateBtn', (n) => n.hidden) && await page.$eval('#downloadBtn', (n) => n.disabled) && /Choose the school/.test(await text(page, '#packList')), 'no template, check or download is offered for two schools at once');
+check(same(await page.$$eval('#schoolSelect option', (list) => list.map((o) => o.textContent)), ['Choose a school', 'Sample Campus (11 students)', 'Sample Campus North (11 students)']), 'each school is offered with its number of students');
+await page.selectOption('#schoolSelect', 'Sample Campus North');
+await page.waitForFunction(() => /at Sample Campus North/.test(document.getElementById('mapStatus').textContent));
+check(await text(page, '#statStudents') === '11' && await page.$eval('#schoolSelect', (n) => n.value) === 'Sample Campus North' && !(await page.$eval('#filledTemplateBtn', (n) => n.hidden)),
+  'choosing a school reads that school only, and offers its marks template');
+await step(page, 'review');
+check(/: 11$/.test(await text(page, '#noGradesTitle')) && (await counts(page)).T2 === 0, 'the marks still loaded are the other school\'s, so its 11 students are listed as not in the marks file');
+await step(page, 'data');
+await page.setInputFiles('#gradesInput', northGrades);
+await page.waitForFunction(() => /North_grades\.csv read/.test(document.getElementById('gradesStatus').textContent));
+await step(page, 'review');
+check(same(await counts(page), want) && await page.$$eval('#studentsTable tbody tr[data-id]', (rows) => rows.every((r) => r.dataset.id.startsWith('N'))), 'the letters are for the chosen school alone');
+await step(page, 'school');
+check(await page.inputValue('#f_school_name') === 'Sample Campus North' && await page.inputValue('#f_principal_name') === '' && await page.inputValue('#f_contact_details') === '' && !(await page.$eval('#formNotice', (n) => n.hidden)),
+  'the chosen school is named on the letters, and the other school\'s principal and contact are not carried over');
+await step(page, 'print');
+check(await page.$eval('#downloadBtn', (n) => n.disabled), 'so nothing downloads until this school\'s details are typed');
+await step(page, 'school');
+await page.fill('#f_principal_name', 'Principal North');
+await page.fill('#f_contact_name_title', 'Mr North, Head of Primary');
+await page.fill('#f_contact_details', 'north.contact@example.com');
+await page.fill('#f_letter_date', '2027-01-05');
+await step(page, 'print');
+await page.waitForFunction(() => !document.getElementById('downloadBtn').disabled);
+const northPack = await saveDownload(page, '#downloadBtn', 'letters_north.zip');
+const northNames = Object.keys(new PizZip(fs.readFileSync(northPack.file)).files);
+const northLetter = docXml(new PizZip(fs.readFileSync(northPack.file)), northNames.find((n) => n.startsWith('3_Individual_letters/')));
+check(northLetter.includes('Principal North') && northLetter.includes('Sample Campus North') && !northLetter.includes('Principal Name'), 'its letters carry its own principal');
+check(/Sample Campus North/.test(northPack.suggested) && northNames.filter((n) => n.startsWith('3_Individual_letters/')).length === 7 && northNames.every((n) => !/\/A\d\d_/.test(n)),
+  `the download holds the 7 letters of the chosen school and nobody from the other (got ${northPack.suggested}, ${northNames.filter((n) => n.startsWith('3_Individual_letters/')).length} letters)`);
+await step(page, 'data');
+await page.selectOption('#schoolSelect', 'Sample Campus');
+await page.waitForFunction(() => /at Sample Campus\./.test(document.getElementById('mapStatus').textContent));
+check(await page.inputValue('#f_school_name') === 'Sample Campus' && await page.inputValue('#f_principal_name') === 'Principal Name' && await page.inputValue('#f_contact_details') === 'sample.contact@example.com',
+  'changing back to the first school brings back the details typed for it');
+await page.selectOption('#schoolSelect', 'Sample Campus North');
+await page.waitForFunction(() => /at Sample Campus North/.test(document.getElementById('mapStatus').textContent));
+check(await page.inputValue('#f_principal_name') === 'Principal North' && await page.inputValue('#f_contact_name_title') === 'Mr North, Head of Primary', 'and each school keeps its own');
+check(await page.evaluate(() => !/N0\d|Sample Student/.test(JSON.stringify(Object.entries(localStorage)))), 'what is kept on the device is the schools\' details, and nothing about students');
+await page.selectOption('#schoolSelect', 'Sample Campus');
+await page.waitForFunction(() => /at Sample Campus\./.test(document.getElementById('mapStatus').textContent));
+
+// The results on their own, and a zip that is not one.
+await page.click('#clearMapBtn');
+await page.setInputFiles('#mapInput', exportFile('AssessmentResults.csv'));
+await page.setInputFiles('#gradesInput', sample('Internal_Grades.xlsx'));
+await page.waitForFunction(() => !document.getElementById('nextBtn').disabled);
+check(/carry no student names/.test(await text(page, '#warningsList')), 'results added without the student list say that the names are missing');
+await step(page, 'review');
+check(same(await counts(page), want) && /Sample Student B/.test(await text(page, '#studentsTable tbody tr[data-id="A02"]')) && /7A/.test(await text(page, '#studentsTable tbody tr[data-id="A02"]')),
+  'and the names, grades and classes are taken from the school marks file');
+await step(page, 'data');
+const notZip = path.join(tmp, 'broken.zip');
+fs.writeFileSync(notZip, 'this is not a zip');
+await page.setInputFiles('#mapInput', notZip);
+await page.waitForFunction(() => /broken\.zip/.test(document.getElementById('mapStatus').textContent));
+check(/no CSV files could be read from this zip/.test(await text(page, '#mapStatus')) && await page.$eval('#mapStatus', (n) => n.classList.contains('is-bad')) && await text(page, '#statStudents') === '11',
+  'a zip that cannot be opened is named, and the files already added stay');
+await page.close();
+
 page = await openPage(context);
 await page.setInputFiles('#mapInput', csvNames.filter((n) => n.startsWith('ASG')).map(sample)); // the bad-input checks start from the ASG files
 
@@ -512,6 +628,71 @@ if (process.env.BIG !== '0') {
   const longest = longTasks.length ? longTasks[0] : gap;
   const limit = 1000 * slowdown;
   check(longest < limit, `the page kept responding: longest task ${Math.round(longest)} ms, under ${limit} ms (timer gap ${Math.round(gap)} ms)`);
+
+  // ---------- 4b. A district's data export: six schools in one zip ----------
+  console.log('\nA district export');
+  const SCHOOLS = 6;
+  const EACH = 1500;
+  const head = fs.readFileSync(exportFile('AssessmentResults.csv'), 'utf8').split('\r\n')[0].split(',');
+  const at = Object.fromEntries(head.map((c, i) => [c, i]));
+  const resultLines = [head.join(',')];
+  const studentLines = ['TermName,DistrictName,SchoolName,StudentLastName,StudentFirstName,StudentID,StudentDateOfBirth,StudentEthnicGroup,StudentGender,Grade'];
+  const classLines = ['TermName,DistrictName,SchoolName,StudentID,ClassName,TeacherID,TeacherName'];
+  const districtMarks = ['student_id,student_name,grade,class,english_mark,mathematics_mark,science_mark'];
+  for (let school = 1; school <= SCHOOLS; school += 1) {
+    for (let i = 0; i < EACH; i += 1) {
+      const grade = 3 + (i % 7);
+      const cls = `${grade}${'ABCDEFGH'[Math.floor(i / 7) % 8]}`;
+      const id = `D${school}${String(i).padStart(4, '0')}`;
+      subjects.forEach(([subject, course], k) => {
+        const cells = head.map(() => '12'); // a real export fills most of its columns, and almost none are read
+        Object.entries({
+          TermName: 'Fall 2026-2027', DistrictName: 'Big Sample District', SchoolName: `District School ${school}`, StudentID: id, Subject: subject, Course: course,
+          TestType: 'Survey With Goals', TestName: `Growth: ${course} CCSS 2010 V2`, TestStartDate: '9/22/2026', TestRITScore: 190 + ((i * 7 + k * 11) % 50),
+          TestPercentile: 1 + ((i * 13 + k * 17) % 99), GrowthMeasureYN: 'TRUE', Goal1Name: 'Operations and Algebraic Thinking', Goal1RitScore: 205, Goal2Name: 'Geometry', Goal2RitScore: 221,
+          Goal3Name: 'Measurement and Data', Goal3RitScore: 213, Goal4Name: '', Goal5Name: '', Goal6Name: '', Goal7Name: '', Goal8Name: '', TypicalFallToSpringGrowth: 6, FallToSpringObservedGrowth: '',
+        }).forEach(([name, value]) => { cells[at[name]] = value; });
+        resultLines.push(cells.join(','));
+      });
+      studentLines.push(`Fall 2026-2027,Big Sample District,District School ${school},FAMILY ${i},STUDENT,${id},1/1/2015,Not Specified or Other,F,${grade}`);
+      classLines.push(`Fall 2026-2027,Big Sample District,District School ${school},${id},${cls},T${school},"Teacher, Sample"`);
+      if (school === 3) districtMarks.push(`${id},Student Family ${i},${grade},${cls},${55 + (i % 40)},${50 + (i % 45)},${60 + (i % 35)}`);
+    }
+  }
+  const districtZip = new PizZip();
+  districtZip.file('AssessmentResults.csv', resultLines.join('\r\n'));
+  districtZip.file('StudentsBySchool.csv', studentLines.join('\r\n'));
+  districtZip.file('ClassAssignments.csv', classLines.join('\r\n'));
+  const districtFile = path.join(tmp, 'Big_Sample_District.zip');
+  fs.writeFileSync(districtFile, districtZip.generate({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  const districtMarksFile = path.join(tmp, 'district_marks.csv');
+  fs.writeFileSync(districtMarksFile, `${districtMarks.join('\n')}\n`);
+  const megabytes = (resultLines.join('\r\n').length / 1048576).toFixed(0);
+
+  await step(page, 'data');
+  await page.click('#clearMapBtn');
+  await page.evaluate(() => { window.__long = []; window.__said = new Set(); window.__watch = new MutationObserver(() => window.__said.add(document.getElementById('mapStatus').textContent)); window.__watch.observe(document.getElementById('mapStatus'), { childList: true, characterData: true, subtree: true }); });
+  started = Date.now();
+  await page.setInputFiles('#mapInput', districtFile);
+  await page.waitForFunction(() => !document.getElementById('schoolPick').hidden, null, { timeout: 180000 * slowdown });
+  const readSeconds = (Date.now() - started) / 1000;
+  const readTasks = await page.evaluate(() => window.__long.slice().sort((a, b) => b - a));
+  const said = await page.evaluate(() => { window.__watch.disconnect(); return [...window.__said]; });
+  check(await text(page, '#statStudents') === (SCHOOLS * EACH).toLocaleString('en-US') && /hold 6 schools/.test(await text(page, '#mapStatus')),
+    `a district export of ${(resultLines.length - 1).toLocaleString('en-US')} results in ${head.length} columns (${megabytes} MB) read in ${readSeconds.toFixed(1)} s, and the page asks which school`);
+  check(said.some((line) => /^Opening /.test(line)) && said.filter((line) => /AssessmentResults\.csv: \d+%$/.test(line)).length > 5, 'while it reads, the page says which file it is on and how far through');
+  const readLimit = 2000 * slowdown;
+  check(!readTasks.length || readTasks[0] < readLimit, `the page kept responding while it read: longest task ${readTasks[0] || 0} ms, under ${readLimit} ms`);
+  await page.selectOption('#schoolSelect', 'District School 3');
+  await page.waitForFunction(() => /at District School 3/.test(document.getElementById('mapStatus').textContent), null, { timeout: 60000 * slowdown });
+  check(await text(page, '#statStudents') === '1,500', 'choosing one school gives its 1,500 students');
+  await page.setInputFiles('#gradesInput', districtMarksFile);
+  await page.waitForFunction(() => /district_marks\.csv read/.test(document.getElementById('gradesStatus').textContent) && !document.getElementById('nextBtn').disabled, null, { timeout: 60000 * slowdown });
+  await step(page, 'review');
+  const c4 = await counts(page);
+  check(c4.T2 + c4.T3 + c4.T4 + c4.held === EACH && c4.no_map === 0 && c4.wording_drafted === c4.T2 + c4.T3 + c4.T4,
+    `that school's 1,500 students are routed, each letter with drafted wording (${c4.T2 + c4.T3 + c4.T4} letters, ${c4.held} held)`);
+  check(/Student Family/.test(await text(page, '#studentsTable tbody tr[data-id]')) && await page.$$eval('#studentsTable tbody tr[data-id]', (rows) => rows.every((r) => r.dataset.id.startsWith('D3'))), 'and nobody from another school is among them');
 }
 
 // ---------- 5. Across the whole run ----------

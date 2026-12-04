@@ -44,7 +44,7 @@ export function zipName(school) {
 export function gradesRoster(nwea) {
   return nwea.students.map((s) => {
     const grade = parseGrade(s.grade);
-    return { student_id: s.student_id, student_name: s.student_name, grade: grade === null ? s.grade : grade, class: s.class };
+    return { student_id: s.student_id, student_name: s.student_name, grade: grade === null ? s.grade : grade, class: s.class || (s.classes && s.classes[0]) || '' };
   }).sort((a, b) => natural.compare(String(a.grade), String(b.grade)) || natural.compare(a.class, b.class) || natural.compare(a.student_name, b.student_name));
 }
 

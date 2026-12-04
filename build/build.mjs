@@ -11,7 +11,7 @@ const base64 = (p) => readFileSync(new URL(p, root)).toString('base64');
 const sha256 = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 
 // Our own text must not contain em dashes (house style). The libraries are not checked.
-const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/excel.js', 'src/letters.js', 'src/zipwriter.js', 'src/homeplan.js', 'src/booklet.js', 'src/brand.js', 'data/home_activities.json', 'data/home_activities_more.json', 'README.md'];
+const own = ['src/page.html', 'src/styles.css', 'src/app.js', 'src/nwea.js', 'src/mapfiles.js', 'src/prepare.js', 'src/excel.js', 'src/letters.js', 'src/zipwriter.js', 'src/homeplan.js', 'src/booklet.js', 'src/brand.js', 'data/home_activities.json', 'data/home_activities_more.json', 'README.md'];
 for (const file of own) {
   let text = '';
   try { text = read(file); } catch { continue; }

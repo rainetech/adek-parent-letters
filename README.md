@@ -16,25 +16,66 @@ child's school marks with their MAP percentile in each subject. That comparison 
 Everything runs in the browser. There is no server, no database, no login and no analytics. The published site is
 one self-contained `index.html` with every script, style, library and Word template inline. It makes no network
 requests, and its Content-Security-Policy (`default-src 'none'`, `connect-src 'none'`) means it cannot. School
-details, the school's logo and colours, and the booklet choices are remembered on the device. Student data is
-never stored.
+details (for each school, where a district makes several), the school's logo and colours, and the booklet
+choices are remembered on the device. Student data is never stored.
+
+A data export from NWEA also carries each student's date of birth, gender and ethnic group. The page does not
+read those columns: a file is read row by row, keeping only the columns the letters use.
 
 This repository is public. It must never hold real student data. The sample files are fictional.
 
-## The three kinds of file a school needs
+## The files a school needs
+
+MAP Growth results, in either of two forms, and the school's marks.
+
+### MAP results: the Comprehensive Data File
+
+One export for the whole school. In NWEA MAP Growth open MAP Growth Reports, then the Data Export Scheduler
+(it needs the District or School Assessment Coordinator role). Choose the Comprehensive Data File and the term,
+and include the class assignments file. NWEA delivers a zip. Add the zip to the page as it is, or the CSV files
+inside it:
+
+| File | What the page takes from it |
+| --- | --- |
+| `AssessmentResults.csv` | Each test's percentile and RIT score, the instructional area scores (`Goal1Name`, `Goal1RitScore` and so on) and the growth projection (`TypicalFallToSpringGrowth` and its neighbours) |
+| `StudentsBySchool.csv` | Names and grades |
+| `ClassAssignments.csv` | Classes, for printing class by class. Optional in the export |
+
+The other files a zip can hold (test accommodations, programme assignments) are set aside. The Combined Data
+File, one CSV with the names beside the results, is read by the same rules, though it has no classes.
+
+What the page does with an export:
+
+- An export for a district holds every school. The page lists them and makes one school at a time. Choosing a
+  school names it on the letters and empties the principal and contact details, so one school's principal never
+  signs another's letters. The details typed for each school are remembered on the device and come back when
+  that school is chosen again.
+- A student who sat a subject more than once gets the test NWEA counts towards growth (`GrowthMeasureYN`), or
+  else the latest. Screening tests are left out.
+- Without `StudentsBySchool.csv` the results have no names: the names and grades in the school marks file are
+  used. Without `ClassAssignments.csv`, so is its class column.
+- A student in more than one class is printed with the class named in the school marks file, or else with their
+  first class by name.
+
+`sample/comprehensive/` holds the sample school as such an export.
+
+### MAP results: the reports
 
 1. ASG exports (Achievement Status and Growth), one or more, usually one per class. In NWEA MAP Growth open
    MAP Reports, choose Achievement Status and Growth, pick the term and the class, and export as CSV.
 2. Class Profile exports, one per subject per class. In MAP Reports choose Class Profile, pick the class and the
    subject, and export as CSV. These are optional. With them, the site drafts the wording about strengths and
    skills to develop from each student's instructional areas.
-3. One internal grades file from the school, as .xlsx or .csv, with these columns: `student_id`, `student_name`,
-   `grade`, `class`, `english_mark`, `mathematics_mark`, `science_mark`. The site offers a blank template. Once the
-   MAP files are loaded it also offers the template with every student's ID, name, grade and class filled in, so
-   the school only types the marks.
-   Student IDs must match the IDs in NWEA.
 
-These are the same ASG and Class Profile files the teacher MAP dashboard reads.
+These are the same ASG and Class Profile files the teacher MAP dashboard reads. Reports and a data export can be
+added together: a student's rows are folded into one result, and a difference between the files is named.
+
+### The school's marks
+
+One internal grades file, as .xlsx or .csv, with these columns: `student_id`, `student_name`, `grade`, `class`,
+`english_mark`, `mathematics_mark`, `science_mark`. The site offers a blank template. Once the MAP files are
+loaded it also offers the template with every student's ID, name, grade and class filled in, so the school only
+types the marks. Student IDs must match the IDs in NWEA.
 
 ## What the school gets
 
@@ -90,8 +131,9 @@ pages, made by `src/booklet.js`:
 
 - a cover with the child's name and the school's logo;
 - where the child is now, and the goal: each subject's school mark, MAP percentile and RIT score, and the score
-  NWEA projects by the end of the growth period (read from `ProjectedRIT` in the ASG file), with where to start in
-  each subject the booklet works on and what is already strong;
+  NWEA projects by the end of the growth period (read from `ProjectedRIT` in the ASG file, or worked out from the
+  typical growth in a data export), with where to start in each subject the booklet works on and what is already
+  strong;
 - the weeks at a glance, to tick off;
 - week by week: one short activity for each subject each week (two when the booklet is about one subject), each
   with a way to go further, then a quick check of a few practice questions;
@@ -106,10 +148,10 @@ booklet says the growth goal is agreed with the teacher.
 The built-in PDF fonts cover Western European text. A few mathematical signs are drawn from the Symbol font, and
 any other character is reduced to its base letter, so a name written in another script is not drawn.
 
-The goal area is picked the dashboard's way: the weakest instructional area in the Class Profile file, named only
-if it is more than 8 RIT below the student's overall score. Then the activities and all the questions are for that
-area. Otherwise, or without Class Profile files, the activities are the all-round set and the questions are three
-from each area (Reading keeps to one section, because its questions are about that section's texts). This rule is
+The goal area is picked the dashboard's way: the weakest instructional area in the Class Profile file or the data
+export, named only if it is more than 8 RIT below the student's overall score. Then the activities and all the
+questions are for that area. Otherwise, or with no instructional area scores in the files, the activities are the
+all-round set and the questions are three from each area (Reading keeps to one section, because its questions are about that section's texts). This rule is
 separate from the letter's own wording, which names the lowest area.
 
 Where the content lives:
@@ -163,6 +205,9 @@ npm run check       loads the sample files into the built page in a real browser
 `npm run check` also takes `BROWSER=webkit` for Safari's engine, `PW_CHANNEL=chrome` to use an installed Chrome,
 and `TARGET=<url>` to check the live site.
 
+`node tools/make-comprehensive-sample.mjs` writes `sample/comprehensive/` again from the sample report files, so
+the two forms of export stay the same school. The tests hold them to giving the same letters.
+
 The GitHub Actions workflow in `.github/workflows/pages.yml` runs all of this on every push to `main` and
 deploys `dist/` to GitHub Pages.
 
@@ -170,7 +215,8 @@ deploys `dist/` to GitHub Pages.
 
 | Path | What it is |
 | --- | --- |
-| `src/nwea.js` | Reads ASG and Class Profile CSV files together. |
+| `src/nwea.js` | Reads the MAP files together: ASG and Class Profile reports, and the files of a Comprehensive Data File. |
+| `src/mapfiles.js` | Opens the zip a data export arrives in. |
 | `src/prepare.js` | Joins MAP results to internal grades, drafts wording and routes every student. |
 | `src/routing.js` | Decides each student's letter and builds the data for the Word template. |
 | `src/excel.js` | Reads the grades and wording files and writes the Excel files. |

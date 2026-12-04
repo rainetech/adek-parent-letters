@@ -58,14 +58,18 @@
         <div class="tray" id="step1">
           <div class="tray-head">
             <h2>MAP Growth exports</h2>
-            <p>Achievement Status and Growth (ASG) reports and Class Profile reports, saved from NWEA as CSV. Add them all at once.</p>
+            <p>Either the Comprehensive Data File from NWEA's Data Export Scheduler, as the zip it arrives in, or Achievement Status and Growth (ASG) and Class Profile reports saved as CSV. Add them all at once.</p>
           </div>
           <label class="dropzone" id="mapDrop">
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15v3a1.5 1.5 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 18v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            <span class="dropzone-text"><strong>Drop your MAP CSV files here</strong><small>or choose them from your computer. ASG and Class Profile files can be mixed, and you can add more later.</small></span>
-            <input id="mapInput" type="file" accept=".csv,text/csv" multiple>
+            <span class="dropzone-text"><strong>Drop your MAP files here</strong><small>or choose them from your computer. A Comprehensive Data File zip or its CSV files, or ASG and Class Profile CSV files. You can add more later.</small></span>
+            <input id="mapInput" type="file" accept=".csv,.zip,text/csv,application/zip" multiple>
           </label>
           <div class="status-line" id="mapStatus" role="status" aria-live="polite">No MAP files yet.</div>
+          <div class="school-pick" id="schoolPick" hidden>
+            <label class="select" for="schoolSelect">Make the letters for<select id="schoolSelect"><option value="">Choose a school</option></select></label>
+            <p class="field-note">A data export can hold every school in a district. The letters, the booklets and the letter log are made for one school at a time, each with its own details in the next step.</p>
+          </div>
           <dl class="facts" id="mapStats" hidden>
             <div><dt>Window</dt><dd id="statWindow"></dd></div>
             <div><dt>Students</dt><dd id="statStudents"></dd></div>

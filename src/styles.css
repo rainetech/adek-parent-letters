@@ -159,6 +159,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .status-line.is-bad { color: var(--bad); font-weight: 600; }
 .status-line.pad { padding: 10px 24px 14px; }
 
+.school-pick { display: grid; gap: 6px; max-width: 520px; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px 34px; }
 .facts dt { font-size: 0.8rem; color: var(--ink-3); }
 .facts dd { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
