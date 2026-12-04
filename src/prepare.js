@@ -1,5 +1,5 @@
 // Joins the three inputs (NWEA files, internal grades, optional teacher wording) into the rows that
-// routing.js expects, drafts wording from the Class Profile instructional areas, and routes everyone.
+// routing.js expects, drafts wording from the instructional areas in the MAP files, and routes everyone.
 // Pure functions, no dependencies beyond routing.js and nwea.js.
 
 import { routeAll, parseGrade, joinAnd } from './routing.js';
@@ -68,7 +68,12 @@ export function buildRows(nwea, grades, wording, rules) {
     seen.add(s.id_key);
     const g = grades.get(s.id_key);
     const w = wording.get(s.id_key) || {};
-    const row = { student_id: s.student_id, student_name: s.student_name, grade: s.grade, class: s.class || clean(g && g.class) };
+    // A data export added without its student list has no names or grades, and its class list can give a student
+    // several classes. The school marks file settles both.
+    const row = {
+      student_id: s.student_id, student_name: s.student_name || clean(g && g.student_name), grade: clean(s.grade) === '' && g ? g.grade : s.grade,
+      class: s.class || clean(g && g.class) || (s.classes && s.classes[0]) || '',
+    };
     for (const sub of rules.subjects) {
       row[sub.pct_column] = s.subjects[sub.key] ? s.subjects[sub.key].percentile : null;
       row[sub.mark_column] = g ? g[sub.mark_column] : null;
@@ -90,7 +95,7 @@ export function buildRows(nwea, grades, wording, rules) {
 }
 
 /**
- * Draft parent-friendly wording from the Class Profile instructional areas.
+ * Draft parent-friendly wording from the instructional areas (from a Class Profile file or a data export).
  * Only states what the files show: the highest and lowest scoring area in a subject.
  * Returns {} for any field it cannot draft, so the routing placeholder is used instead.
  */
@@ -158,7 +163,7 @@ export function prepare(school, nwea, gradeRows, wordingRows, rules) {
   result.warnings = [...nwea.warnings, ...g.warnings, ...result.warnings];
   result.missing_columns = g.missing_columns;
   result.unmatched = {
-    no_grades: noGrades.map((s) => ({ student_id: s.student_id, student_name: s.student_name, grade: parseGrade(s.grade), class: s.class })),
+    no_grades: noGrades.map((s) => ({ student_id: s.student_id, student_name: s.student_name, grade: parseGrade(s.grade), class: s.class || (s.classes && s.classes[0]) || '' })),
     no_map: noMap,
   };
   return result;

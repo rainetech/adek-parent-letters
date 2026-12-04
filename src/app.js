@@ -1,8 +1,9 @@
 // The page. Reads the files the user picks, calls prepare(), shows the check and builds the downloads.
 // All logic that is not about the page lives in nwea.js, prepare.js, routing.js, excel.js, letters.js,
-// homeplan.js, booklet.js and brand.js. User content is only ever put into the page with textContent.
+// homeplan.js, booklet.js, brand.js and mapfiles.js. User content is only ever put into the page with textContent.
 
-import { normaliseId, readNweaFiles } from './nwea.js';
+import { normaliseId, readNweaFile, readNweaFileInSteps, readNweaFiles } from './nwea.js';
+import { csvFilesInZip, isCsv, isZip } from './mapfiles.js';
 import { prepare, readGrades, readWording } from './prepare.js';
 import { attachBooklets, BOOKLET_LENGTHS, bookletFileName, buildBooklets } from './booklet.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
@@ -26,6 +27,8 @@ const SCHOOL_FIELDS = [
 ];
 const REMEMBERED = ['school_name', 'principal_name', 'contact_name_title', 'contact_details'];
 const STORE_KEY = 'adek-parent-letters.school';
+const SCHOOLS_KEY = 'adek-parent-letters.schools';
+const SCHOOLS_KEPT = 60;
 const BRAND_KEY = 'adek-parent-letters.brand';
 const OPTIONS_KEY = 'adek-parent-letters.booklets';
 const TABLE_LIMIT = 200;
@@ -44,7 +47,8 @@ const SUPPORT_KEY = 'adek-parent-letters.support-prompt-off';
 
 const state = {
   step: 'data',
-  mapFiles: [], // [{ name, text }]
+  mapFiles: [], // the MAP files as readNweaFile leaves them: read once, their text let go
+  school: '', // the school chosen, when the MAP files hold more than one
   nwea: null,
   grades: null, // { name, rows }
   gradesById: new Map(),
@@ -136,6 +140,34 @@ function loadRemembered() {
 
 function remember() {
   store.set(STORE_KEY, Object.fromEntries(REMEMBERED.map((key) => [key, $(`f_${key}`).value.trim()])));
+}
+
+// A district makes one school after another from the same export, so each school's details are also kept under
+// the school's name as the export gives it, and come back when that school is chosen again.
+const schoolKey = (name) => String(name).trim().toLowerCase().replace(/\s+/g, ' ');
+
+function keepSchoolDetails(name) {
+  const details = Object.fromEntries(REMEMBERED.map((key) => [key, $(`f_${key}`).value.trim()]));
+  if (!schoolKey(name) || !REMEMBERED.some((key) => key !== 'school_name' && details[key])) return;
+  const all = store.get(SCHOOLS_KEY) || {};
+  delete all[schoolKey(name)];
+  all[schoolKey(name)] = details;
+  const names = Object.keys(all);
+  for (const old of names.slice(0, Math.max(0, names.length - SCHOOLS_KEPT))) delete all[old];
+  store.set(SCHOOLS_KEY, all);
+}
+
+// The school chosen is named on the letters, with the details last typed for it. One school's principal must
+// never sign another's letters, so with nothing kept for this school the details are emptied to be typed.
+function useSchool(name, before) {
+  keepSchoolDetails(before || $('f_school_name').value);
+  if (!name) return;
+  const saved = (store.get(SCHOOLS_KEY) || {})[schoolKey(name)];
+  if (!saved && schoolKey($('f_school_name').value) === schoolKey(name)) return;
+  for (const key of REMEMBERED) $(`f_${key}`).value = saved && typeof saved[key] === 'string' ? saved[key].slice(0, 200) : '';
+  if (!$('f_school_name').value.trim()) $('f_school_name').value = name;
+  state.auto.school_name = $('f_school_name').value;
+  remember();
 }
 
 const schoolFromForm = () => Object.fromEntries(SCHOOL_FIELDS.map(([key]) => [key, $(`f_${key}`).value.trim()]));
@@ -261,18 +293,50 @@ function swatch(primary, accent) {
 
 // ---------- Reading files ----------
 
-async function addMapFiles(fileList) {
+// Reading a large data export takes a moment, so it is read a batch of rows at a time, and between batches the
+// page is given a turn to say how far it has got.
+const paint = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+async function readMapFile(file) {
+  const job = readNweaFileInSteps(file);
+  let shown = -1;
+  setStatus('mapStatus', `Reading ${file.name}`);
+  await paint();
+  while (job.step()) {
+    const percent = Math.floor(job.progress() * 100);
+    if (percent !== shown) { shown = percent; setStatus('mapStatus', `Reading ${file.name}: ${percent}%`); }
+    await paint();
+  }
+  state.mapFiles = state.mapFiles.filter((f) => f.name !== file.name);
+  state.mapFiles.push(job.finish());
+}
+
+// Files added while others are still being read wait their turn, so none is lost and none is read twice at once.
+let mapQueue = Promise.resolve();
+function addMapFiles(fileList) {
   const files = [...fileList];
-  if (!files.length) return;
+  if (files.length) mapQueue = mapQueue.then(() => readMapFiles(files)).catch((error) => setStatus('mapStatus', `Those files could not be read: ${errorText(error)}.`, 'bad'));
+  return mapQueue;
+}
+
+async function readMapFiles(files) {
   const skipped = [];
+  const unopened = [];
   for (const file of files) {
-    if (!/\.(csv|txt)$/i.test(file.name)) { skipped.push(file.name); continue; }
-    const text = await file.text();
-    state.mapFiles = state.mapFiles.filter((f) => f.name !== file.name);
-    state.mapFiles.push({ name: file.name, text });
+    if (isCsv(file.name)) { await readMapFile({ name: file.name, text: await file.text() }); continue; }
+    if (!isZip(file.name)) { skipped.push(file.name); continue; }
+    setStatus('mapStatus', `Opening ${file.name}`);
+    await paint();
+    let inside = null;
+    try { inside = csvFilesInZip(libs.PizZip, new Uint8Array(await file.arrayBuffer()), file.name); } catch { inside = null; }
+    if (!inside || !inside.length) { unopened.push(file.name); continue; }
+    // The same zip added again replaces what it gave before.
+    state.mapFiles = state.mapFiles.filter((f) => !f.name.startsWith(`${file.name}: `));
+    for (const entry of inside) await readMapFile(entry);
   }
   recompute();
-  if (skipped.length) setStatus('mapStatus', `${skipped.join(', ')}: not a CSV file, so it was not used. Export the report from NWEA as CSV.`, 'bad');
+  if (unopened.length) setStatus('mapStatus', `${unopened.join(', ')}: no CSV files could be read from this zip, so it was not used. Add the zip as NWEA delivered it, or the CSV files inside it.`, 'bad');
+  else if (skipped.length) setStatus('mapStatus', `${skipped.join(', ')}: not a CSV file or a zip of them, so it was not used. Export from NWEA as CSV.`, 'bad');
 }
 
 function readSheetFile(bytes) {
@@ -301,7 +365,8 @@ async function setWordingFile(file) {
 }
 
 function loadSample() {
-  state.mapFiles = ASSETS.sample.csv.map((f) => ({ name: f.name, text: f.text }));
+  state.mapFiles = ASSETS.sample.csv.map((f) => readNweaFile({ name: f.name, text: f.text }));
+  state.school = '';
   state.grades = { name: 'Internal_Grades.xlsx (sample)', rows: readRows(libs.XLSX, bytesFromBase64(ASSETS.sample.grades)) };
   state.wording = null;
   state.edits.clear();
@@ -310,6 +375,7 @@ function loadSample() {
 
 function startAgain() {
   state.mapFiles = [];
+  state.school = '';
   state.grades = null;
   state.wording = null;
   state.edits.clear();
@@ -322,12 +388,13 @@ function startAgain() {
 // ---------- The pipeline ----------
 
 function recompute() {
-  state.nwea = state.mapFiles.length ? readNweaFiles(state.mapFiles) : null;
-  if (state.nwea) {
+  state.nwea = state.mapFiles.length ? readNweaFiles(state.mapFiles, { school: state.school }) : null;
+  if (!state.nwea || !state.nwea.school_chosen) state.school = '';
+  if (state.nwea && !needsSchool()) {
     prefill('school_name', state.nwea.school_name);
     prefill('assessment_window', state.nwea.window_label);
   }
-  const ready = state.nwea && state.nwea.students.length && state.grades && state.grades.rows.length;
+  const ready = state.nwea && state.nwea.students.length && !needsSchool() && state.grades && state.grades.rows.length;
   state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, wordingRows(), RULES) : null;
   state.gradesById = state.grades ? readGrades(state.grades.rows).grades : new Map();
   state.booklets = state.result ? attachBooklets(state.result, state.nwea, RULES, ASSETS.homePlan, state.audience, state.weeks) : { booklets: 0, unreviewed_sets: 0 };
@@ -345,14 +412,28 @@ function wordingRows() {
 let timer = 0;
 function recomputeSoon() {
   clearTimeout(timer);
-  timer = setTimeout(recompute, 200);
+  timer = setTimeout(() => { timer = 0; recompute(); }, 200);
+}
+// What was typed a moment ago is taken in at once when the field is left, so a download never runs on the details
+// as they stood before the last keystroke.
+function settle() {
+  if (!timer) return;
+  clearTimeout(timer);
+  timer = 0;
+  recompute();
 }
 
 const checked = () => Boolean(state.result) && !state.result.missing_columns.length;
+// A data export can hold a whole district. Nothing is made until the page knows which school the letters are for.
+const needsSchool = () => Boolean(state.nwea) && state.nwea.schools.length > 1 && !state.nwea.school_chosen;
 
 // ---------- Step 1: the files ----------
 
-const KIND_LABEL = { asg: 'ASG', class_profile: 'Class Profile', not_recognised: 'Not recognised' };
+const KIND_LABEL = {
+  asg: 'ASG', class_profile: 'Class Profile', results: 'Assessment results', students: 'Student list', classes: 'Class list',
+  not_needed: 'Not needed', not_recognised: 'Not recognised',
+};
+const hasAreas = (nwea) => nwea.students.some((s) => Object.values(s.subjects).some((subject) => subject.areas.length));
 
 function renderMap() {
   const body = $('mapFilesTable').tBodies[0];
@@ -361,6 +442,7 @@ function renderMap() {
   $('mapStats').hidden = !nwea;
   $('mapFilesWrap').hidden = !nwea;
   $('clearMapBtn').hidden = !nwea;
+  $('schoolPick').hidden = !nwea || nwea.schools.length < 2;
   if (!nwea) { setStatus('mapStatus', 'No MAP files yet.'); return; }
   for (const f of nwea.files) {
     const remove = el('button', {
@@ -377,14 +459,31 @@ function renderMap() {
   $('statWindow').textContent = nwea.window_label || 'Not found';
   $('statStudents').textContent = number(nwea.students.length);
   $('statFiles').textContent = number(nwea.files.length);
+
+  // The school choice, shown only when the files hold more than one.
+  const pick = $('schoolSelect');
+  if (nwea.schools.length > 1) {
+    pick.replaceChildren(
+      el('option', { text: 'Choose a school', attrs: { value: '' } }),
+      ...nwea.schools.map((school) => el('option', { text: `${school.name} (${plural(school.students, 'student', 'students')})`, attrs: { value: school.name } })),
+    );
+    pick.value = nwea.school_chosen;
+  }
+
   const bad = nwea.files.filter((f) => f.kind === 'not_recognised').length;
-  if (!nwea.students.length) {
-    setStatus('mapStatus', 'No MAP Growth results were found in these files. Add an ASG or Class Profile CSV export.', 'bad');
+  const lists = nwea.files.some((f) => f.kind === 'students' || f.kind === 'classes');
+  if (needsSchool()) {
+    setStatus('mapStatus', `These files hold ${plural(nwea.schools.length, 'school', 'schools')}. Choose the school the letters are for.`);
+  } else if (!nwea.students.length) {
+    setStatus('mapStatus', lists && !nwea.files.some((f) => f.kind === 'results')
+      ? 'These files list students and classes but hold no results. Add AssessmentResults.csv from the same export.'
+      : 'No MAP Growth results were found in these files. Add a Comprehensive Data File, or ASG and Class Profile CSV exports.', 'bad');
   } else if (bad) {
     setStatus('mapStatus', `${plural(bad, 'file was', 'files were')} not recognised and not used. ${plural(nwea.students.length, 'student', 'students')} read from the rest.`, 'bad');
   } else {
     const where = nwea.window_label ? ` in ${nwea.window_label}` : '';
-    setStatus('mapStatus', `${plural(nwea.files.length, 'file', 'files')} read. ${plural(nwea.students.length, 'student', 'students')} with MAP Growth results${where}.`, 'good');
+    const at = nwea.school_chosen ? ` at ${nwea.school_chosen}` : '';
+    setStatus('mapStatus', `${plural(nwea.files.length, 'file', 'files')} read. ${plural(nwea.students.length, 'student', 'students')} with MAP Growth results${where}${at}.`, 'good');
   }
 }
 
@@ -399,7 +498,7 @@ function renderGrades() {
     $('columnsNotice').textContent = `The school marks file has no column for ${missing.join(', ')}. `
       + 'Add the missing column, using the heading shown here or the blank template, then add the file again. No letters can be made until then.';
   }
-  $('filledTemplateBtn').hidden = !(state.nwea && state.nwea.students.length);
+  $('filledTemplateBtn').hidden = !(state.nwea && state.nwea.students.length) || needsSchool();
   $('clearWordingBtn').hidden = !state.wording;
   if (!state.wording) setStatus('wordingStatus', 'No teacher wording file added.');
   else setStatus('wordingStatus', `${state.wording.name} read. ${plural(state.wording.rows.length, 'row', 'rows')}. Teacher wording replaces the drafts.`, 'good');
@@ -587,6 +686,7 @@ function renderReview() {
   $('checkBody').hidden = !ok;
   if (!ok) {
     $('checkWaiting').textContent = !state.nwea ? 'Add the MAP files and the school marks in the first step to see the check.'
+      : needsSchool() ? 'Choose the school in the first step to see the check.'
       : !state.grades ? 'Add the school marks file in the first step to see the check.'
       : state.result && state.result.missing_columns.length ? 'The school marks file is missing a column. The first step says which one.'
       : 'Add files with student rows to see the check.';
@@ -827,13 +927,13 @@ function renderPrint() {
   }));
   $('logBtn').disabled = !free;
   $('wordingBtn').disabled = !letters;
-  const hasProfiles = state.nwea.files.some((f) => f.kind === 'class_profile');
+  const drafts = hasAreas(state.nwea);
   $('wordingEdited').textContent = state.edits.size ? `Wording edited on this page for ${plural(state.edits.size, 'student', 'students')}.` : '';
   $('wordingHelp').textContent = state.wording
     ? `Teacher wording from ${state.wording.name} is in use. A cell left blank falls back to the draft, or to a placeholder for the teacher to complete in Word.`
-    : hasProfiles
+    : drafts
       ? 'The letter log is your ADEK record. The wording file holds the drafted strengths, skills and goals for teachers to check in Excel: add the edited file in the first step and their wording replaces the drafts.'
-      : 'The letter log is your ADEK record. No Class Profile files were added, so there is no drafted wording: teachers can type it into the wording file, which you then add in the first step.';
+      : 'The letter log is your ADEK record. These MAP files hold no instructional area scores, so there is no drafted wording: teachers can type it into the wording file, which you then add in the first step.';
 }
 
 // ---------- Your pack and the steps ----------
@@ -845,11 +945,11 @@ function renderPack() {
   const item = (step, tone, title, detail) => el('li', {}, [el('button', {
     className: `pack-item ${tone}`, attrs: { type: 'button' }, on: { click: () => go(step) },
   }, [el('span', { className: 'mark', attrs: { 'aria-hidden': 'true' } }), el('strong', { text: title }), el('span', { text: detail })])]);
-  const mapDone = Boolean(state.nwea && state.nwea.students.length);
+  const mapDone = Boolean(state.nwea && state.nwea.students.length) && !needsSchool();
   const marksBad = Boolean(state.grades) && (!state.grades.rows.length || Boolean(result && result.missing_columns.length));
   const c = result && checked() ? result.counts : null;
   $('packList').replaceChildren(
-    item('data', mapDone ? 'is-done' : state.nwea ? 'is-todo' : '', 'MAP results', mapDone ? `${plural(state.nwea.students.length, 'student', 'students')}${state.nwea.window_label ? `, ${state.nwea.window_label}` : ''}` : state.nwea ? 'No results found in these files' : 'Not added yet'),
+    item('data', mapDone ? 'is-done' : state.nwea ? 'is-todo' : '', 'MAP results', mapDone ? `${plural(state.nwea.students.length, 'student', 'students')}${state.nwea.window_label ? `, ${state.nwea.window_label}` : ''}` : needsSchool() ? 'Choose the school' : state.nwea ? 'No results found in these files' : 'Not added yet'),
     item('data', marksBad ? 'is-todo' : state.grades ? 'is-done' : '', 'School marks', marksBad ? 'Needs fixing' : state.grades ? plural(state.grades.rows.length, 'row', 'rows') : 'Not added yet'),
     item('school', missing.length ? (c ? 'is-todo' : '') : 'is-done', 'School details', missing.length ? `${number(missing.length)} still to fill in` : 'Ready for the letters'),
     item('school', custom ? 'is-done' : '', "Your school's look", state.brand.logo ? (custom ? 'Your logo and colours' : 'Your logo') : custom ? 'Your colours' : 'Standard colours, no logo'),
@@ -885,6 +985,7 @@ function renderSteps() {
     canNext = checked();
     hint = canNext ? `${plural(state.result.students.length, 'student', 'students')} matched and ready.`
       : !state.nwea ? 'Start by adding your MAP Growth exports.'
+      : needsSchool() ? 'Choose the school these letters are for.'
       : !state.nwea.students.length ? 'No MAP results were found in those files.'
       : !state.grades ? 'Now add your school marks.'
       : 'The school marks file needs fixing before you can go on.';
@@ -1107,7 +1208,8 @@ function start() {
   wireDrop('logoDrop', 'logoInput', (files) => setLogoFile(files[0]));
 
   $('sampleBtn').addEventListener('click', loadSample);
-  $('clearMapBtn').addEventListener('click', () => { state.mapFiles = []; recompute(); });
+  $('clearMapBtn').addEventListener('click', () => { state.mapFiles = []; state.school = ''; recompute(); });
+  $('schoolSelect').addEventListener('change', () => { const before = state.school; state.school = $('schoolSelect').value; useSchool(state.school, before); closeDrawer(); recompute(); });
   $('clearWordingBtn').addEventListener('click', () => { state.wording = null; recompute(); });
   $('templateBtn').addEventListener('click', () => saveFile(bytesFromBase64(ASSETS.gradesTemplate), 'Internal_Grades_Template.xlsx', XLSX_TYPE));
   $('filledTemplateBtn').addEventListener('click', () => {
@@ -1143,6 +1245,7 @@ function start() {
 
   $('schoolForm').addEventListener('submit', (event) => event.preventDefault());
   $('schoolForm').addEventListener('input', () => { remember(); renderSchool(); renderPack(); renderSteps(); recomputeSoon(); });
+  $('schoolForm').addEventListener('change', () => { settle(); if (state.school) keepSchoolDetails(state.school); });
   const refilter = () => { state.showAll = false; renderCounts(); renderStudents(); };
   $('filterLetter').addEventListener('change', refilter);
   $('filterGrade').addEventListener('change', () => { state.showAll = false; renderFilters(); renderStudents(); });
