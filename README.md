@@ -92,7 +92,7 @@ pages, made by `src/booklet.js`:
 - where the child is now, and the goal: each subject's school mark, MAP percentile and RIT score, and the score
   NWEA projects by the end of the growth period (read from `ProjectedRIT` in the ASG file), with where to start in
   each subject the booklet works on and what is already strong;
-- the four weeks at a glance, to tick off;
+- the weeks at a glance, to tick off;
 - week by week: one short activity for each subject each week (two when the booklet is about one subject), each
   with a way to go further, then a quick check of a few practice questions;
 - a worked example and the practice questions at the student's grade, with a reading text where they need one;

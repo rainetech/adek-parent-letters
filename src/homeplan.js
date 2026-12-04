@@ -67,31 +67,15 @@ export function practiceFor(plan, code, grade, focusCode, weakestCode, perArea =
   return { passages: [], items: mixed, example: null, reviewed: sections.every((x) => x.sec.reviewed) };
 }
 
-/**
- * One subject of the plan. subject: an entry of rules.subjects. nweaSubject: { rit, areas } from nwea.js, or
- * undefined. grade: the student's grade (3 to 9). Returns the data the template needs, or null when there is
- * no activity set for this grade.
- */
-export function planSubject(plan, subject, nweaSubject, grade) {
-  const band = gradeBand(grade);
-  const code = SUBJECT_CODE[subject.key];
-  const areas = nweaSubject ? nweaSubject.areas.map((a) => ({ ...a, code: areaCode(plan, code, a.name) })) : [];
-  const focus = nweaSubject ? pickFocusArea(areas, nweaSubject.rit, plan.area_gap_rit) : null;
-  const known = focus && !focus.balanced && focus.code ? (plan.areas[code] || []).find((a) => a.code === focus.code && a.bands.includes(band)) : null;
-  const setKey = `${code}.${band}.${known ? known.code : 'bal'}`;
-  const set = band && plan.sets[setKey];
-  if (!set) return null;
-  let focus_note;
-  if (known) focus_note = `The area to work on first is ${known.label.charAt(0).toLowerCase()}${known.label.slice(1)}. These activities and questions practise it.`;
-  else if (focus) focus_note = 'No single area stands out in the results, so these activities and questions build all-round skills in this subject.';
-  else focus_note = 'These activities and questions build all-round skills in this subject.';
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
+/** Puts one activity set and its practice questions into the shape a booklet reads. */
+function assemble(plan, subject, setKey, area, practice, focus_note, grade) {
+  const set = plan.sets[setKey];
+  if (!set) return null;
   const more = (plan.more && Array.isArray(plan.more[setKey]) && plan.more[setKey]) || [];
   const activities = [...set.activities.map((a) => ({ ...a, further: '' })), ...more]
     .map((a, i) => ({ n: String(i + 1), title: a.title.replace(/\.$/, ''), text: a.text, further: a.further || '', has_further: Boolean(a.further) }));
-
-  const weakest = areas.filter((a) => a.code && Number.isFinite(a.rit)).sort((a, b) => a.rit - b.rit)[0];
-  const practice = practiceFor(plan, code, Number(grade), known ? known.code : null, weakest ? weakest.code : null);
   const example = (practice && practice.example) || set.example;
   const questions = practice ? practice.items.map((item, i) => ({
     number: String(i + 1),
@@ -102,7 +86,7 @@ export function planSubject(plan, subject, nweaSubject, grade) {
   return {
     key: subject.key,
     subject_label: subject.label,
-    focus_label: known ? known.label : '',
+    focus_label: area ? area.label : '',
     focus_note,
     activities,
     example_question: example.question,
@@ -115,7 +99,75 @@ export function planSubject(plan, subject, nweaSubject, grade) {
     passages: practice ? practice.passages.map((pa) => ({ title: pa.title, paragraphs: pa.paragraphs.map((text) => ({ text })) })) : [],
     questions,
     answers: practice ? practice.items.map((item, i) => ({ number: String(i + 1), answer: answerText(item) })) : [],
-    area_code: known ? known.code : 'bal',
+    area_code: area ? area.code : 'bal',
     reviewed: set.reviewed && (!practice || practice.reviewed),
   };
+}
+
+/**
+ * One subject of the plan. subject: an entry of rules.subjects. nweaSubject: { rit, areas } from nwea.js, or
+ * undefined. grade: the student's grade (3 to 9). Returns the data a booklet needs, or null when there is
+ * no activity set for this grade.
+ */
+export function planSubject(plan, subject, nweaSubject, grade) {
+  const band = gradeBand(grade);
+  if (!band) return null;
+  const code = SUBJECT_CODE[subject.key];
+  const areas = nweaSubject ? nweaSubject.areas.map((a) => ({ ...a, code: areaCode(plan, code, a.name) })) : [];
+  const focus = nweaSubject ? pickFocusArea(areas, nweaSubject.rit, plan.area_gap_rit) : null;
+  const known = focus && !focus.balanced && focus.code ? (plan.areas[code] || []).find((a) => a.code === focus.code && a.bands.includes(band)) : null;
+  let focus_note;
+  if (known) focus_note = `The area to work on first is ${lowerFirst(known.label)}. These activities and questions practise it.`;
+  else if (focus) focus_note = 'No single area stands out in the results, so these activities and questions build all-round skills in this subject.';
+  else focus_note = 'These activities and questions build all-round skills in this subject.';
+  const weakest = areas.filter((a) => a.code && Number.isFinite(a.rit)).sort((a, b) => a.rit - b.rit)[0];
+  const practice = practiceFor(plan, code, Number(grade), known ? known.code : null, weakest ? weakest.code : null);
+  return assemble(plan, subject, `${code}.${band}.${known ? known.code : 'bal'}`, known || null, practice, focus_note, grade);
+}
+
+/** How many weeks one block of a booklet runs: each block works on one goal area. */
+export const BLOCK_WEEKS = 4;
+
+/**
+ * One subject over several four-week blocks, each on a different goal area: the student's own areas weakest
+ * first, then any the results do not score, in the plan's order. One block is the plan as planSubject makes it.
+ * Returns an empty list when there is no activity set for the grade.
+ */
+export function planBlocks(plan, subject, nweaSubject, grade, blocks) {
+  if (blocks <= 1) {
+    const one = planSubject(plan, subject, nweaSubject, grade);
+    return one ? [one] : [];
+  }
+  const band = gradeBand(grade);
+  if (!band) return [];
+  const code = SUBJECT_CODE[subject.key];
+  const available = (plan.areas[code] || []).filter((area) => area.bands.includes(band) && plan.sets[`${code}.${band}.${area.code}`]);
+  const scored = nweaSubject ? nweaSubject.areas.map((a) => ({ ...a, code: areaCode(plan, code, a.name) })) : [];
+  const order = [];
+  for (const mine of scored.filter((a) => a.code && Number.isFinite(a.rit)).sort((a, b) => a.rit - b.rit)) {
+    const area = available.find((entry) => entry.code === mine.code);
+    if (area && !order.includes(area)) order.push(area);
+  }
+  for (const area of available) if (!order.includes(area)) order.push(area);
+  const focus = nweaSubject ? pickFocusArea(scored, nweaSubject.rit, plan.area_gap_rit) : null;
+  const standsOut = Boolean(focus && !focus.balanced && focus.code && order[0] && focus.code === order[0].code);
+
+  const out = [];
+  for (const area of order.slice(0, blocks)) {
+    const n = out.length;
+    const label = lowerFirst(area.label);
+    let focus_note;
+    if (n > 0) focus_note = `Weeks ${n * BLOCK_WEEKS + 1} to ${(n + 1) * BLOCK_WEEKS} move on to ${label}.`;
+    else if (standsOut) focus_note = `The area to work on first is ${label}. These activities and questions practise it.`;
+    else focus_note = `No single area stands out in the results, so the booklet works through each area in turn, starting with ${label}.`;
+    const part = assemble(plan, subject, `${code}.${band}.${area.code}`, area, practiceFor(plan, code, Number(grade), area.code, area.code), focus_note, grade);
+    if (part) out.push(part);
+  }
+  // A subject with fewer areas than blocks ends on all-round practice, then goes round its areas again.
+  if (out.length && out.length < blocks) {
+    const allRound = assemble(plan, subject, `${code}.${band}.bal`, null, practiceFor(plan, code, Number(grade), null, order[0] ? order[0].code : null), 'These weeks build all-round skills in this subject.', grade);
+    if (allRound) out.push(allRound);
+    for (let i = 0; out.length < blocks; i += 1) out.push(out[i]);
+  }
+  return out.slice(0, blocks);
 }

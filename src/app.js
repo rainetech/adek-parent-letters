@@ -4,7 +4,7 @@
 
 import { normaliseId, readNweaFiles } from './nwea.js';
 import { prepare, readGrades, readWording } from './prepare.js';
-import { attachBooklets, bookletFileName, buildBooklets } from './booklet.js';
+import { attachBooklets, BOOKLET_LENGTHS, bookletFileName, buildBooklets } from './booklet.js';
 import { fillGradesTemplate, readRows, writeWorkbook } from './excel.js';
 import {
   buildClassBooklets, buildClassDocument, buildDownload, classGroups, gradesRoster, letterLabel, letterLog, renderDocx, renderLetter,
@@ -60,6 +60,7 @@ const state = {
   shown: [], // the students in the table as filtered, for Previous and Next
   brand: { ...DEFAULT_BRAND },
   audience: 'support',
+  weeks: 4,
   duplex: true,
   branded: { key: '', templates: null },
   supportSnoozed: false,
@@ -118,6 +119,8 @@ function todayISO() {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
+const saveOptions = () => store.set(OPTIONS_KEY, { audience: state.audience, duplex: state.duplex, weeks: state.weeks });
+
 function loadRemembered() {
   const saved = store.get(STORE_KEY) || {};
   for (const key of REMEMBERED) $(`f_${key}`).value = typeof saved[key] === 'string' ? saved[key].slice(0, 200) : '';
@@ -125,7 +128,9 @@ function loadRemembered() {
   const options = store.get(OPTIONS_KEY) || {};
   if (['support', 'all', 'none'].includes(options.audience)) state.audience = options.audience;
   if (typeof options.duplex === 'boolean') state.duplex = options.duplex;
+  if (BOOKLET_LENGTHS.includes(options.weeks)) state.weeks = options.weeks;
   for (const input of document.querySelectorAll('input[name="bookletAudience"]')) input.checked = input.value === state.audience;
+  for (const input of document.querySelectorAll('input[name="bookletWeeks"]')) input.checked = Number(input.value) === state.weeks;
   $('duplexToggle').checked = state.duplex;
 }
 
@@ -325,7 +330,7 @@ function recompute() {
   const ready = state.nwea && state.nwea.students.length && state.grades && state.grades.rows.length;
   state.result = ready ? prepare(schoolFromForm(), state.nwea, state.grades.rows, wordingRows(), RULES) : null;
   state.gradesById = state.grades ? readGrades(state.grades.rows).grades : new Map();
-  state.booklets = state.result ? attachBooklets(state.result, state.nwea, RULES, ASSETS.homePlan, state.audience) : { booklets: 0, unreviewed_sets: 0 };
+  state.booklets = state.result ? attachBooklets(state.result, state.nwea, RULES, ASSETS.homePlan, state.audience, state.weeks) : { booklets: 0, unreviewed_sets: 0 };
   if (state.open && !(state.result && state.result.students.some((s) => normaliseId(s.student_id) === state.open))) closeDrawer();
   render();
 }
@@ -673,6 +678,8 @@ function wordingForm(s) {
   ]);
 }
 
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
 function bookletCard(s) {
   if (s.status !== 'letter') return null;
   const ready = !missingSchoolFields().length;
@@ -691,7 +698,7 @@ function bookletCard(s) {
     el('div', { className: 'booklet-card' }, [
       el('ul', {}, s.booklet.subjects.map((sub) => el('li', {}, [
         el('b', { text: `${sub.label}. ` }),
-        el('span', { text: `Starts with ${sub.start_with.charAt(0).toLowerCase()}${sub.start_with.slice(1)}. ${sub.goal_line || 'The growth goal is agreed with the teacher.'}` }),
+        el('span', { text: `Starts with ${lowerFirst(sub.start_with)}. ${sub.blocks.slice(1).map((block) => `Weeks ${block.from} to ${block.to}: ${lowerFirst(block.start_with)}. `).join('')}${sub.goal_line || 'The growth goal is agreed with the teacher.'}` }),
       ]))),
       el('div', { className: 'btn-row' }, [button]),
     ]),
@@ -760,6 +767,13 @@ const SCHOOL_DOCS = [
   ['FAQ', 'Parent FAQ (Word)'],
 ];
 
+// What each length of booklet holds. The page counts are for one to three subjects, measured on sample booklets.
+const WEEKS_NOTE = {
+  4: 'One area of each subject: the one to work on first. About 9 to 14 pages.',
+  8: 'Two areas of each subject, four weeks on each, the weakest first. About 16 to 28 pages.',
+  12: 'Three areas of each subject, four weeks on each: about the time between two MAP windows. About 22 to 39 pages.',
+};
+
 function renderPrint() {
   const ok = checked();
   const result = state.result;
@@ -768,6 +782,7 @@ function renderPrint() {
   $('printWaiting').hidden = ok;
   $('printBody').hidden = !ok;
   $('downloadBtn').disabled = !ready || Boolean(state.busy);
+  $('weeksNote').textContent = WEEKS_NOTE[state.weeks] || '';
   if (!ok) return;
 
   const c = result.counts;
@@ -1112,11 +1127,19 @@ function start() {
     input.addEventListener('change', () => {
       if (!input.checked) return;
       state.audience = input.value;
-      store.set(OPTIONS_KEY, { audience: state.audience, duplex: state.duplex });
+      saveOptions();
       recompute();
     });
   }
-  $('duplexToggle').addEventListener('change', () => { state.duplex = $('duplexToggle').checked; store.set(OPTIONS_KEY, { audience: state.audience, duplex: state.duplex }); });
+  for (const input of document.querySelectorAll('input[name="bookletWeeks"]')) {
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      state.weeks = Number(input.value);
+      saveOptions();
+      recompute();
+    });
+  }
+  $('duplexToggle').addEventListener('change', () => { state.duplex = $('duplexToggle').checked; saveOptions(); });
 
   $('schoolForm').addEventListener('submit', (event) => event.preventDefault());
   $('schoolForm').addEventListener('input', () => { remember(); renderSchool(); renderPack(); renderSteps(); recomputeSoon(); });

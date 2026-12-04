@@ -287,6 +287,16 @@ check(Object.keys(none.files).every((n) => !n.endsWith('.pdf')), 'with booklets 
 await page.check('input[name="bookletAudience"][value="support"]');
 await page.waitForFunction(() => /5 home learning booklets/.test(document.getElementById('downloadSummary').textContent));
 
+// How long a booklet runs.
+check(/9 to 14 pages/.test(await text(page, '#weeksNote')), 'four weeks is the length to start with, and the page says what it holds');
+await page.check('input[name="bookletWeeks"][value="12"]');
+await page.waitForFunction(() => /22 to 39 pages/.test(document.getElementById('weeksNote').textContent));
+const longBooklets = await saveDownload(page, '#classTable button[aria-label^="Download the booklets for"]:not([disabled])', 'class_12_weeks.pdf');
+const longPages = Number(fs.readFileSync(longBooklets.file).toString('latin1').match(/\/Type \/Pages[\s\S]*?\/Count (\d+)/)[1]);
+check(longPages >= 20, `a twelve-week class file of booklets is made (${longPages} pages)`);
+await page.check('input[name="bookletWeeks"][value="4"]');
+await page.waitForFunction(() => /9 to 14 pages/.test(document.getElementById('weeksNote').textContent));
+
 // The school's own look.
 const logoFile = path.join(tmp, 'logo.png');
 fs.writeFileSync(logoFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNkYPhfz0AEYBxVSF+FAP5FDvcfRYWgAAAAAElFTkSuQmCC', 'base64'));
