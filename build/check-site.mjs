@@ -484,7 +484,7 @@ await step(page, 'data');
 const notZip = path.join(tmp, 'broken.zip');
 fs.writeFileSync(notZip, 'this is not a zip');
 await page.setInputFiles('#mapInput', notZip);
-await page.waitForFunction(() => /broken\.zip/.test(document.getElementById('mapStatus').textContent));
+await page.waitForFunction(() => /broken\.zip: no CSV files/.test(document.getElementById('mapStatus').textContent)); // not the "Opening broken.zip" that comes first
 check(/no CSV files could be read from this zip/.test(await text(page, '#mapStatus')) && await page.$eval('#mapStatus', (n) => n.classList.contains('is-bad')) && await text(page, '#statStudents') === '11',
   'a zip that cannot be opened is named, and the files already added stay');
 await page.close();
