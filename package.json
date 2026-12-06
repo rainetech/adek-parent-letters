@@ -14,7 +14,7 @@
     "esbuild": "0.28.2",
     "jspdf": "4.2.1",
     "pizzip": "3.3.0",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }
